@@ -32,3 +32,8 @@ Open the auction in the game and keep its window visible. The overlay reads the 
 ```
 
 The standard and compatibility builds appear in `dist`. The compatibility build uses Windows’ default capture border, cursor, and update interval. See [notices](notices/) for third-party and catalog sources.
+
+
+## Capture diagnostics
+
+If the overlay keeps showing **Board obscured** while the board is clear, focus the overlay and press **Ctrl+Shift+F9** while it is running. This saves one normalized game frame to `%LOCALAPPDATA%\Auction Price Calculator\capture-diagnostic.png` and prints the detected stage, turn, and row count to the terminal. Each request replaces the previous diagnostic image. The image stays on your machine and can contain in-game names or identifiers.

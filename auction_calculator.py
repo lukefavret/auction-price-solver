@@ -629,6 +629,7 @@ class OperatorBid:
 class Calculator:
     def __init__(self,history_path=None,legacy_path=None,*,previous_folder=None):
         self.stop=Event();self.paused=Event()
+        self.capture_diagnostic=Event()
         self.output=Display('等待拍卖画面')
         self.room_choice=0
         self.live=None
@@ -1658,10 +1659,33 @@ class Calculator:
                 view=render(result)
                 self.output=self.obscured_view() if self.board_hidden else view
 
+    def save_capture_diagnostic(self,image,stamp,frame):
+        folder=Path(os.environ['LOCALAPPDATA'])/'Auction Price Calculator'
+        path=folder/'capture-diagnostic.png'
+        missing=image is None
+        details='no frame' if missing else f'frame age: {max(0,time.monotonic()-stamp):.2f}s'
+        if frame is None:
+            details+=', auction frame unrecognized'
+        else:
+            marks=frame.get('marks')
+            details+=f", stage: {english(frame['stage'])}, turn: {frame.get('turn')}, rows: {frame.get('rows')}"
+            details+=f", marks: {len(marks) if marks is not None else 'unread'}, complete: {frame.get('board_complete')}"
+        print(f'Capture diagnostic ({details})',flush=True)
+        if missing:return
+        try:
+            folder.mkdir(parents=True,exist_ok=True)
+            encoded,png=cv2.imencode('.png',image)
+            if not encoded:raise OSError('PNG encoding failed')
+            path.write_bytes(png.tobytes())
+        except (OSError,cv2.error) as error:
+            print(f'Could not save capture diagnostic: {error}',flush=True)
+        else:
+            print(f'Saved capture diagnostic: {path}',flush=True)
+
     def run(self):
         self.live=LiveForecast()
         source=GameSource(minimum_update_interval=75)
-        stamp_used=0;last_lookup=0;hwnd=None;attached=0
+        stamp_used=0;last_lookup=0;hwnd=None;attached=0;frame=None
         try:
             vision=CalculatorVision()
             while not self.stop.wait(.04):
@@ -1680,7 +1704,7 @@ class Calculator:
                     try:source.attach(hwnd)
                     except (OSError,RuntimeError):
                         self.output=Display('正在连接游戏窗口');self.stop.wait(.6);continue
-                    attached=now;stamp_used=0
+                    attached=now;stamp_used=0;frame=None
                 if (self.final_board and self.final_view and
                         self.final_settings!=(self.room_choice or self.detected_entry,self.manual_red,self.manual_cells)):
                     self.settings_edit.clear()
@@ -1700,6 +1724,9 @@ class Calculator:
                     source.close()
                     continue
                 if image is None or now-stamp>2:
+                    if self.capture_diagnostic.is_set():
+                        self.capture_diagnostic.clear()
+                        self.save_capture_diagnostic(image,stamp,frame if stamp==stamp_used else None)
                     if now-max(attached,stamp)>6:source.close()
                     if self.previous_stage=='结算' and self.output.stage=='结算':continue
                     waiting=self.obscured_view()
@@ -1715,6 +1742,9 @@ class Calculator:
                         frame['_read_started']=now
                     self.output=self.feed(frame)
                     stamp_used=stamp
+                if self.capture_diagnostic.is_set():
+                    self.capture_diagnostic.clear()
+                    self.save_capture_diagnostic(image,stamp,frame)
         except Exception as e:self.output=Display('读取已停止',note=str(e)[:120])
         finally:
             self.live.close()
@@ -1761,6 +1791,7 @@ class Panel:
                                      bd=0,pady=5,cursor='hand2',takefocus=True)
         self.review_button.pack(fill='x',pady=(4,0))
         root.bind('<F8>',lambda event:self.toggle_review())
+        root.bind('<Control-Shift-F9>',lambda event:self.reader.capture_diagnostic.set())
         self.review_bar=tk.Frame(body,bg=hud.PANEL)
         self.earlier=tk.Button(self.review_bar,text=english('‹ 上一阶段'),command=lambda:self.step_review(-1),bg=hud.PANEL,fg=hud.TEXT,bd=0)
         self.earlier.pack(side='left')
