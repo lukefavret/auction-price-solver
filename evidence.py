@@ -220,6 +220,14 @@ class Evidence:
         enlarged=cv2.resize(boosted,None,fx=2,fy=2,interpolation=cv2.INTER_CUBIC)
         retry,quality=self.reader.read(enlarged,card=True)
         if quality>.78 and recognize(retry):return retry,quality
+        # Remove the card's broad highlights and textured background while
+        # retaining the thin strokes shared by white and colored lettering.
+        intensity=roi.max(axis=2)
+        local=cv2.morphologyEx(intensity,cv2.MORPH_TOPHAT,np.ones((9,9),np.uint8))
+        strokes=np.where((intensity>145)&(local>38),intensity,0).astype(np.uint8)
+        clean=cv2.cvtColor(strokes,cv2.COLOR_GRAY2BGR)
+        retry,quality=self.reader.read(clean,card=True,tight_lines=True)
+        if quality>.78 and recognize(retry):return retry,quality
         return text,confidence
 
     def offers(self,im,stage,own_only=False,counter=None):

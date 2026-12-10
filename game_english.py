@@ -96,6 +96,15 @@ def canonical_text(text):
     # Small text can lose spaces between words in OCR. These patterns still
     # require the full clue, including its count and any grade qualifier.
     compact = re.sub(r'[\s‐‑–—-]', '', english)
+    rank_outline = re.fullmatch(r'revealthes(?:i|l)lhouettes?ofall([cbasz])rankitems',compact)
+    if rank_outline:
+        return f'显示所有{rank_outline[1].upper()}级藏品的轮廓'
+    category_value = re.fullmatch(r'(?:the)?averagevalueperitemin(.+?)is(\d+(?:,\d{3})*(?:\.\d{1,2})?|\?)',compact)
+    if category_value:
+        name=category_value[1].removesuffix('items')
+        for label,category in CATEGORY_ALIASES.items():
+            if words(label)==words(name):
+                return f'{category}类藏品的平均单件价值为{category_value[2]}'
     footprint = re.fullmatch(r'1randomtopqualityitemtakesup(\d{1,3}|\?)tiles?', compact)
     if footprint:
         return '随机1件最高品质藏品的占格数为' + footprint[1] + '格'
