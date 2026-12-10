@@ -494,9 +494,12 @@ class Vision:
         stages=['线索购买','公共线索','线索拍卖']
         phases=[score(im,a['p'+str(i)],700,69) for i in range(3)]
         stage=stages[int(np.argmax(phases))] if max(phases)>.70 else '竞拍界面'
-        if max(phases)<.88:
-            label,confidence=self.reader.read(im[62:100,680:814])
-            if confidence>=.80 and label in stages:stage=label
+        phase_confirmed=max(phases)>=.88
+        if not phase_confirmed:
+            label,confidence=self.reader.read(im[62:100,671:814])
+            if confidence>=.80 and label in stages:
+                stage=label
+                phase_confirmed=True
         rounds=[score(im,a['r'+str(i)],491,69) for i in range(1,5)]
         turn=int(np.argmax(rounds))+1 if max(rounds)>.83 else 0
         if not turn:
@@ -510,6 +513,8 @@ class Vision:
             coins=np.flatnonzero(((b>r+35)&(b>138)&(g>72)).sum(0)>=3)
             right=828+coins[0] if len(coins) and coins[0]>=105 else 1053
             panel=self.reads_label(im,(828,151,right,175),'本局投入')
+        if not panel and stage=='公共线索' and phase_confirmed and header and grid_rows(im) is not None:
+            panel=True
         reference=self.reference(im) if header or stage in stages or turn else None
         counter=None
         if self.own_only and not official and (not panel or not header or stage=='竞拍界面'):
