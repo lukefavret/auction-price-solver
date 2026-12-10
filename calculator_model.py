@@ -1806,8 +1806,8 @@ class FinalQuote:
 
 
 def final_quote(interval,caption,entry,final,spent,wallet,center=None):
+    if entry not in ROOMS:return FinalQuote('终拍报价 · 当前场次无出价模型')
     if not interval:return FinalQuote('终拍报价 · 等待有效估值')
-    if entry not in ROOMS:return FinalQuote('终拍报价 · 请选择新贵场或富豪场')
     opening,step=price_grid(final,entry)
     highest=final.get('highest')
     if highest and final.get('preview') and (highest-final['preview'])%step:

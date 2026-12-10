@@ -1666,7 +1666,7 @@ class Calculator:
                 self.operator.state=None
                 view=replace(view,caption='游戏参考范围' if reference else '等待读取游戏参考范围',
                              amount=span(reference) if reference else '—',bands=(),red_cases=(),reliability_pct=None,
-                             reliability_source='',hit_window=None)
+                             reliability_source='',hit_window=None,red_info='')
                 self.last_priced_view=view
                 if stage=='最终拍卖':
                     self.final_quote_basis=(None,'游戏参考范围',None)
@@ -2122,7 +2122,7 @@ class Panel:
             elif v.accepted_trials==0:
                 reliability='本次推演尚未找到符合全部线索的组合'
             else:reliability='本盘模拟的概率尚未算稳'
-        elif v.caption in ('游戏参考范围','盘面与游戏参考范围'):
+        elif v.entry in ROOMS and v.caption in ('游戏参考范围','盘面与游戏参考范围'):
             reliability='当前线索下的有效样本不足，暂显示参考范围'
         elif v.amount!='—' and v.caption.startswith(('预计藏品总值','藏品总值')):
             reliability='有效估值样本不足，暂不显示概率'
