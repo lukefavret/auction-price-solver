@@ -210,7 +210,7 @@ class Evidence:
     def offers(self,im,stage,own_only=False,counter=None):
         rows=[]
         for i,top in enumerate((201,346,493)):
-            text,conf=self.reader.read(im[top+6:top+62,903:1202])
+            text,conf=self.reader.read(im[top+6:top+67,903:1202],card=True)
             clue=self.clue(text) if conf>.70 else None
             price=after_coin(self.reader,im,929,top+102,1052,top+136)
             # If no next-price coin is visible, keep the offer unknown.

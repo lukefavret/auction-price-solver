@@ -537,7 +537,7 @@ def shop_rows(offers,quotes,last_rows=()):
             elif former and missing:
                 rank=former
         q['rank']=rank
-        q['name']=short_clue(TEXT[q['cid']]) if q['cid'] in TEXT else '—'
+        q['name']=short_clue(TEXT[q['cid']]) if q['cid'] in TEXT else '线索待识别'
         if q.get('detail'):q['name']+=' · '+q['detail']
     if missing:
         for q in last_rows:
@@ -548,6 +548,11 @@ def shop_rows(offers,quotes,last_rows=()):
         order={q['slot']:i for i,q in enumerate(last_rows)}
         ranked.sort(key=lambda q:order.get(q['slot'],len(order)))
     return ranked
+
+
+def shop_cards(rows):
+    return tuple((f"{q['slot']} 号　{q['name']}",'免费' if q['cost']==0 else amount(q['cost']),q['rank'])
+                 for q in rows)
 
 
 def detail_tables(state,quotes,revealed=(),read_counts=()):
@@ -1210,7 +1215,11 @@ class Calculator:
                 self.output=self.last_priced_view=self.preview
         preview,preview_hit=self.preview,self.preview_hit
         if not (preview or state.tiles or state.facts) and self.last_priced_view and not marks:
-            return self.obscured_view()
+            view=self.obscured_view()
+            if eligible_stage and r.get('offers'):
+                cards=shop_cards(shop_rows(r['offers'],[]))
+                view=replace(view,cards=cards,shop_until=self.shop_until,action='等待盘面后推荐线索')
+            return view
         self.refresh=None
         if apply_position_facts(state,active_marks,category_rows,direct_stats):
             state=board_state(inferred_stats,active_marks)
@@ -1335,8 +1344,7 @@ class Calculator:
         offers=r.get('offers',[])
         ranked=shop_rows(offers,quotes,last_menu) if eligible_stage else []
         if eligible_stage and ranked:self.shop_menus[market_key]=ranked
-        cards=tuple((f"{q['slot']} 号　{q['name']}",'免费' if q['cost']==0 else amount(q['cost']),q['rank'])
-                    for q in ranked)
+        cards=shop_cards(ranked)
         evidence=f'已见 {len(active_marks)} 件　·　数值线索 {len(s.stats)} 条'
         if receipts:evidence+=f'　·　已按 {len(receipts)} 条线索记录核对估值'
         if reconciled:evidence+='（已排除不相容的旧识别）'

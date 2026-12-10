@@ -296,10 +296,13 @@ def board(im,assets,rows=10,gold_art=None):
         marks.append(dict(x=x+1,y=y+1,w=w,h=h,q='' if q=='?' else q,cat=cat,id=0,owner='1P'))
     return sorted(marks+art,key=lambda m:(m['y'],m['x']))
 
-def line_images(im):
+def line_images(im,*,card=False):
     # Segment the white and amber card labels into their one or two printed lines.
     b,g,r=cv2.split(im)
-    mask=((r>155)&((b<115)|((b>142)&(g>145)))).astype(np.uint8)
+    mask=(r>155)&((b<115)|((b>142)&(g>145)))
+    if card:
+        mask|=(g>155)&(b>125)&(r<155)
+    mask=mask.astype(np.uint8)
     ys=np.flatnonzero(mask.sum(axis=1)>=3)
     if not len(ys):return []
     groups=np.split(ys,np.where(np.diff(ys)>3)[0]+1);out=[]
@@ -324,13 +327,13 @@ class Reader:
         self.keys=['']+self.session.get_modelmeta().custom_metadata_map['character'].splitlines()+[' ']
         self.cache=OrderedDict()
         self.input=self.session.get_inputs()[0].name
-    def read(self,im):
-        token=im.shape,blake2s(im.tobytes(),digest_size=16).digest()
+    def read(self,im,*,card=False):
+        token=card,im.shape,blake2s(im.tobytes(),digest_size=16).digest()
         if token in self.cache:
             self.cache.move_to_end(token)
             return self.cache[token]
         result=[];confidence=[]
-        for line in line_images(im):
+        for line in line_images(im,card=card):
             width=max(12,round(48*line.shape[1]/line.shape[0]))
             norm=cv2.resize(line,(width,48)).astype('float32').transpose(2,0,1)/127.5-1
             pred=self.session.run(None,{self.input:norm[None]})[0][0]
@@ -504,7 +507,7 @@ class Vision:
             counter=self.evidence.personal_counter(im,require_label=True)
             if counter:
                 stage='线索购买';panel=True
-            elif turn and (stage=='线索购买' or stage=='竞拍界面'):
+            elif (turn or header or panel) and stage in ('线索购买','竞拍界面'):
                 # Confirm the shop independently of its headings. The buttons
                 # stay visible while the turn timer and clue card text change.
                 buttons=sum(self.reads_label(im,(1076,top+106,1175,top+125),'购买','免费','上限')
@@ -758,13 +761,13 @@ class Vision:
             result['clue_visible']=True
             if on_clue:on_clue('正在读取线索',i,im[top+6:top+62,903:1202])
             roi=im[top+6:top+62,903:1202]
-            txt,conf=self.reader.read(roi)
+            txt,conf=self.reader.read(roi,card=True)
             if conf>.78 and names_red_grade(txt):result['red_clue_visible']=True
             if not txt or conf<=.78 or '?' in txt or '？' in txt:continue
             reveal=reveal_message(txt) or grade_reveal(txt)
             if self.own_only and reveal:
                 enlarged=cv2.resize(roi,None,fx=1.5,fy=1.5,interpolation=cv2.INTER_CUBIC)
-                checked,quality=self.reader.read(enlarged)
+                checked,quality=self.reader.read(enlarged,card=True)
                 if quality>.88 and (reveal_message(checked) or grade_reveal(checked))==reveal:
                     result.setdefault('confirmed_reveals',[]).append(txt)
             fact=parse_stat(txt)
@@ -781,7 +784,7 @@ class Vision:
                 on_clue('已识别　'+txt,i,roi)
     def verify_fact(self,roi,fact,result):
         enlarged=cv2.resize(roi,None,fx=1.5,fy=1.5,interpolation=cv2.INTER_CUBIC)
-        txt,conf=self.reader.read(enlarged);again=parse_stat(txt)
+        txt,conf=self.reader.read(enlarged,card=True);again=parse_stat(txt)
         if again and conf>.92 and all(again[k]==fact[k] for k in ('scope','kind','value')):
             result.setdefault('verified_stats',[]).append(fact)
 
