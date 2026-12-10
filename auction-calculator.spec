@@ -13,6 +13,6 @@ pyz=PYZ(a.pure)
 def build_exe(scripts,name):
     return EXE(pyz,scripts,files(a.binaries),files(a.datas),[],name=name,console=False,upx=False)
 
-exe=build_exe(a.scripts,'拍卖计算器')
+exe=build_exe(a.scripts,'Auction Price Calculator')
 compat_hook=('compat_capture',str(Path(SPECPATH)/'compat_capture.py'),'PYSOURCE')
-compat=build_exe([*a.scripts[:-1],compat_hook,a.scripts[-1]],'拍卖计算器-兼容版')
+compat=build_exe([*a.scripts[:-1],compat_hook,a.scripts[-1]],'Auction Price Calculator - Compatibility')

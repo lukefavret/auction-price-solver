@@ -11,6 +11,7 @@ from evidence import Evidence,after_coin,number,receipt_amount
 from gold_art import GoldArt
 from category_evidence import reveal_message,grade_reveal
 from clue_rules import names_red_grade
+from game_english import canonical_text
 
 BASE = Path(__file__).resolve().parent
 CATS = ['工业物资','日用服饰','战术装备','珠宝饰品','收藏纪念','音像文件']
@@ -288,7 +289,7 @@ def board(im,assets,rows=10,gold_art=None):
 def line_images(im):
     # Segment the white and amber card labels into their one or two printed lines.
     b,g,r=cv2.split(im)
-    mask=((r>155)&(g>78)&((b<115)|((b>142)&(g>145)))).astype(np.uint8)
+    mask=((r>155)&((b<115)|((b>142)&(g>145)))).astype(np.uint8)
     ys=np.flatnonzero(mask.sum(axis=1)>=3)
     if not len(ys):return []
     groups=np.split(ys,np.where(np.diff(ys)>3)[0]+1);out=[]
@@ -307,6 +308,7 @@ def line_images(im):
 
 class Reader:
     def __init__(self,model):
+        ort.disable_telemetry_events()
         opts=ort.SessionOptions();opts.intra_op_num_threads=3;opts.inter_op_num_threads=1
         self.session=ort.InferenceSession(str(model),opts,providers=['CPUExecutionProvider'])
         self.keys=['']+self.session.get_modelmeta().custom_metadata_map['character'].splitlines()+[' ']
@@ -324,12 +326,18 @@ class Reader:
             pred=self.session.run(None,{self.input:norm[None]})[0][0]
             indices=pred.argmax(1);keep=(indices!=0)&np.r_[True,indices[1:]!=indices[:-1]]
             result.append(''.join(self.keys[i] for i in indices[keep]));confidence.extend(pred.max(1)[keep])
-        value=''.join(result).replace(' ','').replace('轮廊','轮廓').replace('减品','藏品'),float(np.mean(confidence)) if confidence else 0.
+        text=' '.join(result)
+        if re.search(r'[\u3400-\u9fff]',text):
+            text=text.replace(' ','').replace('轮廊','轮廓').replace('减品','藏品')
+        else:
+            text=canonical_text(text).replace(' ','')
+        value=text,float(np.mean(confidence)) if confidence else 0.
         self.cache[token]=value
         if len(self.cache)>300:self.cache.popitem(last=False)
         return value
 
 def parse_stat(text):
+    text=canonical_text(text)
     text=text.replace('，',',').replace('．','.').replace('：','为').replace('服饰日用','日用服饰')
     top=re.fullmatch(r'本场藏品的最高品质为([CBASZ])级?[。.]?',text)
     if top:return dict(scope='全部',kind='最高品质',value=str('CBASZ'.index(top[1])),owner='1P')
@@ -371,7 +379,7 @@ class Vision:
         self.manual_roles=None
         self.valuation_only=False
         self.own_only=False
-        self.assets=dict(np.load(root/'templates.npz'))
+        self.assets=dict(np.load(root/'templates.npz',allow_pickle=False))
         self.reader=Reader(root/'reader.onnx')
         self.evidence=Evidence(root,self.reader,self.assets)
         self.gold_art=GoldArt(root)
@@ -398,12 +406,19 @@ class Vision:
         result['spent']=after_coin(self.reader,im,929,148,1130,178,retry=True)
         return result
 
+    def reads_label(self,im,box,*labels,minimum=.83):
+        x,y,right,bottom=box
+        text,confidence=self.reader.read(im[y:bottom,x:right])
+        return confidence>=minimum and text in labels
+
     def inspect(self,im,on_clue=None,*,saved_board=False,final_locked=False):
         a=self.assets
         labels=self.evidence.extra
         receipt_screen=(score(im,labels['settlement'],305,338)>.89 and np.std(im[338:359,305:389])>22
                         or score(im,labels['settlementExpense'],451,340)>.89
-                        and score(im,labels['settlementGain'],375,407)>.89)
+                        and score(im,labels['settlementGain'],375,407)>.89
+                        or self.reads_label(im,(275,327,418,365),'盲盒价值')
+                        and self.reads_label(im,(425,327,560,365),'获拍者花费'))
         if receipt_screen:
             if self.valuation_only:return dict(stage='结算')
             pending=dict(stage='结算',total=None,final_ready=False)
@@ -431,7 +446,8 @@ class Vision:
             return dict(stage='结算',total=total if receipt['final_ready'] else None,**receipt)
         self.receipt_board=self.receipt_candidate=None
         banner=self.evidence.extra.get('early_enter')
-        if banner is not None and score(cv2.cvtColor(im,cv2.COLOR_BGR2GRAY),banner,639,426)>.87:
+        if (banner is not None and score(cv2.cvtColor(im,cv2.COLOR_BGR2GRAY),banner,639,426)>.87
+                or self.reads_label(im,(600,418,1025,457),'即将进入终拍环节')):
             matched=[]
             if not (self.valuation_only or self.own_only):
                 gray=cv2.cvtColor(im,cv2.COLOR_BGR2GRAY)
@@ -441,7 +457,11 @@ class Vision:
                         rows=None,marks=None,stats=[],text=['即将进入终拍环节'],spent=None,reference=None,
                         roles=['']*4,offers=[],fee=None,wallet=None,final={})
         header=score(im,a['header'],410,130)>.76 and np.std(im[130:150,410:485])>np.std(a['header'])*.48
+        if not header:
+            header=self.reads_label(im,(328,121,580,154),'参考估值')
         official=score(im,self.evidence.extra['finalTitle'],486,70)>.89 or score(im,self.evidence.extra['finalStage'],701,70)>.90
+        if not official:
+            official=self.reads_label(im,(467,64,620,99),'最终拍卖') or self.reads_label(im,(680,64,829,99),'最终拍卖','出价阶段')
         if self.own_only and saved_board and official:
             return self.read_final_bid(im,dict(stage='最终拍卖',turn=0,rows=None,marks=None,
                                                reference=None,stats=[],text=[],offers=[],fee=None))
@@ -452,8 +472,15 @@ class Vision:
         stages=['线索购买','公共线索','线索拍卖']
         phases=[score(im,a['p'+str(i)],700,69) for i in range(3)]
         stage=stages[int(np.argmax(phases))] if max(phases)>.70 else '竞拍界面'
+        if stage=='竞拍界面':
+            label,confidence=self.reader.read(im[57:106,679:861])
+            if confidence>=.83 and label in stages:stage=label
         rounds=[score(im,a['r'+str(i)],491,69) for i in range(1,5)]
         turn=int(np.argmax(rounds))+1 if max(rounds)>.83 else 0
+        if not turn and (stage in stages or header):
+            label,confidence=self.reader.read(im[61:97,458:611])
+            round_label=re.fullmatch(r'第([1-4])回合',label)
+            if confidence>=.83 and round_label:turn=int(round_label[1])
         if final_locked and not (turn and stage in stages):
             # Stickers and open drawers can hide the title. Only read prices
             # when the bid controls themselves identify the final auction.
@@ -463,6 +490,14 @@ class Vision:
                                                    reference=None,stats=[],text=[],offers=[],fee=None))
             return None
         panel=float(cv2.matchTemplate(im[149:177,853:1030],a['spentHeader'],cv2.TM_CCOEFF_NORMED).max())>.75
+        if not panel and (header or official or stage in stages):
+            invested=im[143:178,808:1128]
+            b,g,r=cv2.split(invested.astype(float))
+            coins=np.flatnonzero(((b>r+35)&(b>138)&(g>72)).sum(0)>=3)
+            right=808+coins[0] if len(coins) and coins[0]>=105 else 1066
+            panel=self.reads_label(im,(808,143,right,178),'本局投入')
+        if not header and stage in stages and turn and panel:
+            header=grid_rows(im) is not None
         counter=None
         if self.own_only and not official and (not panel or not header) and stage in ('线索购买','竞拍界面'):
             # The floating window may cover the investment header. The personal
@@ -569,17 +604,23 @@ class Vision:
             y=round(y+48+(h-43*scale)/2)
             px=lambda dx:x+round(dx*scale)
             py=lambda dy:y+round(dy*scale)
-            if px(523)>im.shape[1]:continue
+            if px(144)>im.shape[1]:continue
             label=im[py(9):py(33),px(54):px(122)]
             tab,conf=self.reader.read(label)
             if tab!='记录' or conf<.85:
                 ink=label.max(axis=2)<.55*np.percentile(label.max(axis=2),85)
                 tab,conf=self.reader.read(cv2.cvtColor(np.uint8(ink)*255,cv2.COLOR_GRAY2BGR))
+            if tab!='记录' or conf<.85:
+                wider=im[py(9):py(33),px(32):px(144)]
+                tab,conf=self.reader.read(wider)
+                if tab!='记录' or conf<.85:
+                    ink=wider.max(axis=2)<.55*np.percentile(wider.max(axis=2),85)
+                    tab,conf=self.reader.read(cv2.cvtColor(np.uint8(ink)*255,cv2.COLOR_GRAY2BGR))
             if tab!='记录' or conf<.85:continue
             break
         else:return False
         roles=result['roles']=self.seat_names(im)
-        top=py(86);panel=im[top:py(642),px(63):px(521)]
+        top=py(86);panel=im[top:py(642),px(63):min(px(521),im.shape[1])]
         # Separate card backgrounds from the dark gaps. Whole cards can wrap to
         # several lines or scroll, so their vertical positions are not fixed.
         # The right part of the drawer may be under the calculator. The left
@@ -591,7 +632,7 @@ class Vision:
         # places that auction in a completed round.
         newer_personal=False
         for group in np.split(ys,np.where(np.diff(ys)>max(2,round(3*scale)))[0]+1):
-            if not 32*scale<=len(group)<=120*scale:continue
+            if not 32*scale<=len(group)<=145*scale:continue
             if group[0]==0 or group[-1]==len(panel)-1:continue
             roi=panel[group[0]:group[-1]+1]
             text,confidence=self.reader.read(roi)
@@ -728,7 +769,7 @@ class Vision:
 
     def reference(self,im):
         txt,sc=self.reader.read(im[153:182,313:594])
-        ref=re.search(r'([\d,]+)[~～一\-—至]([\d,]+)',txt)
+        ref=re.search(r'([\d,]+)[~～一\-–—至]([\d,]+)',txt)
         if ref and sc>.80:
             if any(',' in v and not re.fullmatch(r'\d{1,3}(?:,\d{3})+',v) for v in ref.groups()):return None
             lo,hi=[int(v.replace(',','')) for v in ref.groups()]

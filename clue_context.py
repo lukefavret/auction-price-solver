@@ -10,7 +10,7 @@ ROOT=Path(__file__).resolve().parent
 
 @lru_cache(maxsize=2)
 def room_model(entry):
-    with np.load(ROOT/f'clue-context-{entry}.npz') as archive:
+    with np.load(ROOT/f'clue-context-{entry}.npz',allow_pickle=False) as archive:
         return {key:archive[key] for key in archive.files if not key.startswith('coef')}
 
 

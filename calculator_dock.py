@@ -6,6 +6,7 @@ import tkinter as tk
 
 from calculator_backdrop import user32, gdi32
 import hud_theme as hud
+from english_ui import english
 from live_tables import RedCaseTable
 
 
@@ -41,7 +42,7 @@ class EdgeDock:
         self.strip=tk.Frame(root,bg=hud.PANEL,padx=8,pady=3)
         title=tk.Frame(self.strip,bg=hud.PANEL)
         title.pack(fill='x')
-        self.caption=tk.Label(title,text='期望总值',bg=hud.PANEL,fg=hud.TEXT,font=(hud.UI,9))
+        self.caption=tk.Label(title,text=english('期望总值'),bg=hud.PANEL,fg=hud.TEXT,font=(hud.UI,9))
         self.caption.pack(side='left')
         self.value=tk.Label(title,bg=hud.PANEL,fg=hud.LIME,font=(hud.NUM,15,'bold'))
         self.value.pack(side='left',padx=(5,0))
@@ -92,10 +93,10 @@ class EdgeDock:
         if self.content==content:return
         self.content=content
         self.case_table.show(view.red_cases,view.stage=='结算')
-        self.caption.configure(text=caption)
-        self.value.configure(text=amount)
+        self.caption.configure(text=english(caption))
+        self.value.configure(text=english(amount))
         if detail:
-            self.risk.configure(text=detail)
+            self.risk.configure(text=english(detail))
             self.risk.pack(fill='x',after=self.caption.master)
         else:self.risk.pack_forget()
         for index,line in enumerate(self.lines):
@@ -103,7 +104,7 @@ class EdgeDock:
                 line.pack_forget()
                 continue
             name,rank=rows[index]
-            line.configure(text=f'{rank}  {name}',fg=hud.CLUE_COLORS[hud.clue_priority(rank)])
+            line.configure(text=english(f'{rank}  {name}'),fg=hud.CLUE_COLORS[hud.clue_priority(rank)])
             line.pack(fill='x')
 
     def expand(self):

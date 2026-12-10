@@ -41,9 +41,14 @@ class CalculatorBackdrop:
         self.hwnd = None
         self.percent = 0
         self.compact=False
-        self.preferences = preferences or Path(os.environ['LOCALAPPDATA'])/'拍卖计算器'/'外观.json'
+        if preferences is None:
+            appdata = Path(os.environ['LOCALAPPDATA'])
+            self.preferences = appdata/'Auction Price Calculator'/'appearance.json'
+            read_path = self.preferences if self.preferences.exists() else appdata/'拍卖计算器'/'外观.json'
+        else:
+            self.preferences = read_path = preferences
         try:
-            data=json.loads(self.preferences.read_bytes())
+            data=json.loads(read_path.read_bytes())
         except (OSError,ValueError):data={}
         self.settings=data if isinstance(data,dict) else {}
         self.show_recommendations=self.settings.get('show_recommendations') is not False

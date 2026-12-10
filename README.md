@@ -1,35 +1,34 @@
-# 拍卖价格计算
+# Auction Price Calculator
 
-用于《绝区零》拍卖玩法的 Windows 悬浮计算器。它读取简体中文游戏窗口里的藏品轮廓、品质与已获得的线索，在出价前给出本局估值。
+A Windows overlay for the auction mode in *Zenless Zone Zero*. It reads the items, grades, and acquired clues visible in the game window and estimates their total value before bidding. You buy clues and place bids in the game.
 
-## 下载 Windows 版
+The overlay uses English. The game reader accepts Simplified Chinese and has English recognition for supported auction labels and clue formats. English labels and clue formats are based on the supplied gameplay screenshots. The full clue table still uses a Chinese template. Live Windows capture has yet to be verified in English.
 
-从 [最新发行版](https://github.com/Nerou2/auction-price-solver/releases/latest) 下载 `auction-price-solver-windows-x64.zip`，解压后运行标准版 `拍卖计算器.exe`，或运行同一压缩包中的 `拍卖计算器-兼容版.exe`。游戏进入拍卖界面后，悬浮窗会自动读取盘面。购买线索和出价由玩家操作。
+## Run from source
 
-## 估值方式
-
-- 读到全箱每格均价时，直接按占格数和图鉴价格步长列出候选总价。
-- 从第二回合开始，按当前已见藏品、可用位置、件数与价格线索生成多种摆放和候选总价。每批允许候选权重围绕场次图鉴权重浮动。以同一批可行结果计算预测期望、价格区间概率排名和期望 ±10% 的预估命中率。复杂线索采用求解器找到的可行分组作粗估。首帧可读时先显示盘面初估，再更新完整推演结果。各回合优先使用本局已确认信息最完整的盘面，结合后来读到的线索继续计算。仓库总格数按实际行列固定。从盘面最下方有藏品的一行往上数，之前各行默认占满；该行从第 1 列数到最右已见藏品的右边缘。按当前清晰画面更新行列边界。若第 9 行只见第 1 列且第 10 行全暗，当前从 8 × 12 + 1 = 97 格起算。若随后第 10 行第 1 列出现藏品，就改从 109 格起算。占格显示和价格推演共用这个范围。确认实际占格后，点击占格栏旁的「格子数已确定」，即可用输入框内的格数估值。可直接修改格数后按回车，或点「恢复自动」。设置只对本局有效，明确的游戏线索优先。底部候选空格在不同回合持续可见且全暗时，后续估值更倾向这些位置仍为空。同一回合只计一次，有藏品出现就清除相应位置的判空记录。进入最终拍卖后固定这份盘面，约每秒读取一次报价和结算状态。手动修改红件数时，仍按固定盘面计算。遇到线索冲突，打开游戏「已有线索」的「记录」页并上下滚动。计算器核实可见记录后自动校正旧读数并重算。终拍核对时继续使用固定盘面。
-- 对有红的组合小幅上调相对权重，第一件和第二件各乘 1.10。第四回合起及最终拍卖，若全局未见 Z 级线索，预测默认 0 红。有红件或线索能排除 0 红时按盘面求解。
-- 音像文件和收藏纪念各自判断。某类总价仍不确定且未读到相关线索时，提示可适当上调估价。读到该类线索但总价仍不确定，或 1～2 格紫色工业物资的货值仍有变数时，提示估值可能不准。仅能取参考区间中点时，单独标为「参考区间中点」。
-- 「本局红件数」支持一键选自动、0、1、2，也可以输入其他件数后按回车。自动模式下，尚未锁数时同时列出 0、1、2 红各自的整盘期望。手选随本局结束清除。
-- 兼容版使用 Windows 默认的捕获边框、光标及更新间隔，和标准版共用同一套估值算法。
-- 结算页可对照拍前估值与实际总价。实价差按「结算实价 − 拍前参考值」计算。红数未锁定时按 0、1、2 红分别列出拍前期望和实价差。结算准确度按 1 − |拍前预测 − 实价| / 实价计算。
-
-## 从源码运行
-
-使用 Windows x64、Python 3.13 和 PowerShell。仓库自带运行所需的模型和图鉴。
+Use Windows x64, Python 3.13, and PowerShell. English Windows works without a Chinese language pack or region setting. The repository includes the local OCR model and auction catalog.
 
 ```powershell
 py -3.13 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pip install --index-url https://pypi.org/simple --only-binary=:all: -r requirements.txt
 .\.venv\Scripts\python.exe auction_calculator.py
 ```
 
-## 构建 Windows 成品
+Open the auction in the game and keep its window visible. The overlay reads the board as information becomes available. It captures the game window for local OCR and saves settings and recent auction results under `%LOCALAPPDATA%\Auction Price Calculator`. Run it with your normal user account.
+
+## Using the estimate
+
+- An average value per cell gives candidate totals based on possible occupied-cell counts and the catalog’s price increment.
+- From round two onward, the calculator simulates layouts and values consistent with visible items and acquired clues. The overlay can show the expected value, probable price bands, and the estimated chance of landing within 10% of the expected value. Complex combinations can produce a rough estimate.
+- By default, the occupied-cell estimate starts from the rightmost visible item on the lowest visible occupied row and treats preceding rows as full. Use **Confirm cell count** when you know the actual count. **Reset to auto** restores automatic estimation. Explicit game clues take precedence.
+- **Red items** accepts **Auto**, **0**, **1**, **2**, or a typed count. Manual settings apply to the current auction.
+- During final bidding, the calculator uses its most complete verified board and continues reading bids and settlement status. If clues conflict, open the game’s acquired-clues history and scroll through the entries so the overlay can check them again.
+- Settlement shows the actual item value and compares it with the estimate from before bidding. The signed difference is actual value minus the pre-auction reference value.
+
+## Build Windows executables
 
 ```powershell
-.\.venv\Scripts\python.exe -m PyInstaller --noconfirm "拍卖计算器.spec"
+.\.venv\Scripts\python.exe -m PyInstaller --noconfirm auction-calculator.spec
 ```
 
-成品位于 `dist/拍卖计算器.exe`。第三方组件说明和图鉴来源见 [notices](notices/)。
+The standard and compatibility builds appear in `dist`. The compatibility build uses Windows’ default capture border, cursor, and update interval. See [notices](notices/) for third-party and catalog sources.

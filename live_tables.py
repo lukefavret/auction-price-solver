@@ -5,6 +5,7 @@ from grade_forecast import short_clue
 from clue_prices import public_order
 from clue_rules import personal_price, personal_exhausted
 import hud_theme as hud
+from english_ui import english
 
 
 def amount(value):
@@ -144,7 +145,7 @@ class OfferComparison(tk.Frame):
                 cell=self.cells[index]
                 num=0<j<len(row)-1 and i>0
                 fg=hud.MUTED if i==0 else hud.LIME if primary else hud.TEXT
-                cell.configure(text=value,bg=bg,fg=fg,anchor='e' if num else 'w',
+                cell.configure(text=english(value),bg=bg,fg=fg,anchor='e' if num else 'w',
                                font=(hud.NUM if num else hud.UI,9,'bold' if primary else 'normal'))
                 cell.grid(row=i,column=j,sticky='nsew')
 
@@ -171,13 +172,13 @@ class RedCaseTable(tk.Frame):
             self.pack_forget()
             return
         for j,title in enumerate(('红数','拍前期望' if settled else '预测期望','实价差')):
-            self.cells[0][j].configure(text=title)
+            self.cells[0][j].configure(text=english(title))
         for row,(n,value,kind,delta) in enumerate(cases,1):
             price=kind if value is None else f'{value:,}'
             if kind=='粗估' and value is not None:price+=' · 粗估'
             for j,text in enumerate((f'{n} 红',price,'—' if delta is None else f'{delta:+,}')):
                 cell=self.cells[row][j]
-                cell.configure(text=text,fg=hud.MUTED if value is None else hud.TEXT)
+                cell.configure(text=english(text),fg=hud.MUTED if value is None else hud.TEXT)
                 cell.grid()
         for line in self.cells[len(cases)+1:]:
             for cell in line:cell.grid_remove()
@@ -198,11 +199,11 @@ class LiveTables(tk.Frame):
         tabs=tk.Frame(self,bg=bg)
         tabs.pack(fill='x',pady=(6,3))
         for title in titles:
-            b=tk.Button(tabs,text=title,relief='flat',bd=0,padx=9,pady=2,
+            b=tk.Button(tabs,text=english(title),relief='flat',bd=0,padx=9,pady=2,
                         cursor='hand2',font=(hud.UI,9,'bold'),command=lambda t=title:self.open_tab(t))
             b.pack(side='left',padx=(0,3))
             self.buttons[title]=b
-        self.fold=tk.Button(tabs,text='收起 ▴',bg=bg,fg=hud.MUTED,bd=0,relief='flat',font=(hud.UI,9),
+        self.fold=tk.Button(tabs,text=english('收起 ▴'),bg=bg,fg=hud.MUTED,bd=0,relief='flat',font=(hud.UI,9),
                             activebackground=hud.PANEL,activeforeground=hud.TEXT,cursor='hand2',command=self.toggle)
         self.fold.pack(side='right')
         style=hud.table_style(self)
@@ -235,7 +236,7 @@ class LiveTables(tk.Frame):
 
     def toggle(self):
         self.collapsed=not self.collapsed
-        self.fold.configure(text='展开 ▾' if self.collapsed else '收起 ▴')
+        self.fold.configure(text=english('展开 ▾' if self.collapsed else '收起 ▴'))
         if self.collapsed:
             self.area.pack_forget();self.scroll.pack_forget()
         else:
@@ -268,17 +269,17 @@ class LiveTables(tk.Frame):
         cols=self.table['columns']
         self.table.configure(show='tree headings' if grades else 'headings',displaycolumns=cols[1:] if grades else cols[:len(headers)])
         for i,(key,name) in enumerate(zip(self.table['columns'],headers)):
-            width=max(self.heading_face.measure(name),*(self.face.measure(str(r[i])) for r in rows))+18
+            width=max(self.heading_face.measure(english(name)),*(self.face.measure(str(english(r[i]))) for r in rows))+18
             if grades and i==0:key='#0';width+=self.swatches['Z'].width()+12
             align='w' if i==0 or (title=='在售' and i==1) else 'e'
-            self.table.heading(key,text=name,anchor=align)
+            self.table.heading(key,text=english(name),anchor=align)
             self.table.column(key,width=width,minwidth=width,anchor=align)
         for i,row in enumerate(rows):
             options={'image':self.swatches[row[0]]} if grades and row[0] in self.swatches else {}
             tags=['even' if i%2==0 else 'odd']
             if title=='在售' and headers[-1]=='推荐' and (rank:=hud.clue_priority(row[-1])):
                 tags.append(rank)
-            self.table.insert('','end',text=row[0],values=row,tags=tags,**options)
+            self.table.insert('','end',text=english(row[0]),values=tuple(map(english,row)),tags=tags,**options)
         self.table.configure(height=min(7,len(rows)))
         if len(rows)>7:self.vertical.pack(side='right',fill='y',before=self.table)
         else:self.vertical.pack_forget()

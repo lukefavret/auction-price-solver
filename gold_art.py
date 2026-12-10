@@ -10,7 +10,7 @@ import numpy as np
 class GoldArt:
     def __init__(self,root):
         items=json.loads((root/'auction-data-3.4.json').read_bytes())['items']
-        with np.load(root/'gold-icons.npz') as refs:
+        with np.load(root/'gold-icons.npz',allow_pickle=False) as refs:
             self.refs={int(cid):refs[cid] for cid in refs.files}
         self.groups={}
         self.atlas={a['id']:a for a in items}

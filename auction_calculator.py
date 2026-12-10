@@ -12,6 +12,7 @@ from tkinter import font
 import cv2
 import numpy as np
 import hud_theme as hud
+from english_ui import english
 from calculator_model import (ROOT, ROLES, TEXT, GRADES, CATEGORIES, FORECAST_TOLERANCE_PCT, state_for, valuation,apply_position_facts,tail_distribution,bounds,with_outlines,with_peak_counts,resolve_outline_grade,category_inventory,
                               offers_for, usable_marks, space_estimate, covered_area, final_quote, forecast_center, bank, sample_key, situation, weighted_quantiles, PriceDistribution,price_distribution,price_samples,peak_evidence,room_red_counts,board_count_limits)
 from calculator_rooms import ROOMS
@@ -32,7 +33,7 @@ from match import Match
 from source import GameSource,find_game,u
 from vision import Vision,number,score,tile_quality,red_art_absent,X0,Y0,DX,DY
 
-TITLE='拍卖计算器'
+TITLE='Auction Price Calculator'
 REVIEW_CLUES='打开游戏的「已有线索」，在「记录」页上下滚动。计算器会按读到的线索自动核对并重算。'
 PICKER='挽昼 蕾米埃尔 雅 薇薇安 卡芙卡 南宫羽 佩洛伊斯 艾莲 赛维里安 叶瞬光 菲欧妮 妮可'.split()
 ITEM_BY_ID={item['id']:item for item in ITEMS}
@@ -50,7 +51,8 @@ class CalculatorVision(Vision):
 
     def detail_candidates(self,im):
         template=self.evidence.extra.get('detailTitle')
-        if template is None or score(im,template,748,71)<.85:return None
+        chinese_title=template is not None and score(im,template,748,71)>=.85
+        if not chinese_title and not self.reads_label(im,(730,65,1018,108),'藏品详情'):return None
         coin=self.evidence.extra['detailCoin']
         pane=im[148:582,751:1183]
         heat=cv2.matchTemplate(pane,coin,cv2.TM_CCOEFF_NORMED)
@@ -624,15 +626,20 @@ class OperatorBid:
 
 
 class Calculator:
-    def __init__(self,history_path=None,legacy_path=None):
+    def __init__(self,history_path=None,legacy_path=None,*,previous_folder=None):
         self.stop=Event();self.paused=Event()
         self.output=Display('等待拍卖画面')
         self.room_choice=0
         self.live=None
         self.history_path=history_path
         self.last_game=load_replay(history_path)
-        self.final_path=history_path.with_name('终拍暂存.json') if history_path else None
+        self.final_path=history_path.with_name('final-auction.json') if history_path else None
         self.last_final=load_replay(self.final_path)
+        if previous_folder:
+            if history_path and not history_path.exists():
+                self.last_game=load_replay(previous_folder/'上局结算.json')
+            if self.final_path and not self.final_path.exists():
+                self.last_final=load_replay(previous_folder/'终拍暂存.json')
         if legacy_path and (not self.last_game or not self.last_final):
             old=load_replay(legacy_path)
             if old and old[-1].stage=='结算' and old[-1].amount.replace(',','').isdigit():
@@ -1721,42 +1728,42 @@ class Panel:
         header=tk.Frame(body,bg=hud.BG);header.pack(fill='x')
         self.role=self.label(header,hud.LIME,11);self.role.pack(side='left')
         self.status=self.label(header,hud.MUTED,10);self.status.pack(side='right')
-        self.room_name=tk.StringVar(value='自动选场')
+        self.room_name=tk.StringVar(value=english('自动选场'))
         picker=tk.Menubutton(header,textvariable=self.room_name,bg=hud.PANEL,fg=hud.TEXT,bd=0,padx=5,
                              indicatoron=True,font=(hud.UI,9),cursor='hand2',activebackground=hud.EDGE)
         menu=tk.Menu(picker,tearoff=0)
         for entry,name in [(0,'自动选场'),*((e,r[0]) for e,r in ROOMS.items())]:
-            menu.add_command(label=name,command=lambda e=entry:self.choose_room(e))
+            menu.add_command(label=english(name),command=lambda e=entry:self.choose_room(e))
         picker.configure(menu=menu);picker.pack(side='left',padx=6)
         self.picker=picker
         red_bar=tk.Frame(body,bg=hud.BG)
         red_bar.pack(fill='x',pady=(3,0))
         self.red_bar=red_bar
-        tk.Label(red_bar,text='本局红件数',bg=hud.BG,fg=hud.TEXT,font=(hud.UI,10)).pack(side='left',padx=(0,4))
+        tk.Label(red_bar,text=english('本局红件数'),bg=hud.BG,fg=hud.TEXT,font=(hud.UI,10)).pack(side='left',padx=(0,4))
         self.red_buttons={}
         for n in (None,0,1,2):
-            btn=tk.Button(red_bar,text='自动' if n is None else str(n),width=4,bd=0,
+            btn=tk.Button(red_bar,text='Auto' if n is None else str(n),width=4,bd=0,
                           cursor='hand2',command=lambda value=n:self.select_red(value))
             btn.pack(side='left',padx=1);self.red_buttons[n]=btn
         self.red_input=tk.Entry(red_bar,width=4,justify='center')
         self.red_input.pack(side='left',padx=(7,1))
         self.red_input.bind('<Return>',self.apply_red_input)
         self.red_input.bind('<FocusIn>',lambda e:self.red_input.select_range(0,'end'))
-        tk.Button(red_bar,text='应用',bd=0,cursor='hand2',command=self.apply_red_input).pack(side='left')
+        tk.Button(red_bar,text=english('应用'),bd=0,cursor='hand2',command=self.apply_red_input).pack(side='left')
         self.red_error=self.label(red_bar,hud.RARITY['Z'],9)
         self.red_error.pack(side='left',padx=4)
         self.last_red=object()
-        self.review_button=tk.Button(body,text='上局结算',command=self.toggle_review,font=(hud.UI,11,'bold'),
+        self.review_button=tk.Button(body,text=english('上局结算'),command=self.toggle_review,font=(hud.UI,11,'bold'),
                                      bg=hud.EDGE,fg=hud.TEXT,activebackground=hud.MUTED,activeforeground=hud.INK,
                                      bd=0,pady=5,cursor='hand2',takefocus=True)
         self.review_button.pack(fill='x',pady=(4,0))
         root.bind('<F8>',lambda event:self.toggle_review())
         self.review_bar=tk.Frame(body,bg=hud.PANEL)
-        self.earlier=tk.Button(self.review_bar,text='‹ 上一阶段',command=lambda:self.step_review(-1),bg=hud.PANEL,fg=hud.TEXT,bd=0)
+        self.earlier=tk.Button(self.review_bar,text=english('‹ 上一阶段'),command=lambda:self.step_review(-1),bg=hud.PANEL,fg=hud.TEXT,bd=0)
         self.earlier.pack(side='left')
-        self.later=tk.Button(self.review_bar,text='下一阶段 ›',command=lambda:self.step_review(1),bg=hud.PANEL,fg=hud.TEXT,bd=0)
+        self.later=tk.Button(self.review_bar,text=english('下一阶段 ›'),command=lambda:self.step_review(1),bg=hud.PANEL,fg=hud.TEXT,bd=0)
         self.later.pack(side='right')
-        self.switch_review=tk.Button(self.review_bar,text='终拍暂存',command=self.switch_record,bg=hud.PANEL,fg=hud.MINT,bd=0)
+        self.switch_review=tk.Button(self.review_bar,text=english('终拍暂存'),command=self.switch_record,bg=hud.PANEL,fg=hud.MINT,bd=0)
         self.switch_review.pack(side='right')
         self.page_number=self.label(self.review_bar,hud.MUTED,9);self.page_number.config(anchor='center',bg=hud.PANEL)
         self.page_number.pack(fill='x',expand=True)
@@ -1799,10 +1806,10 @@ class Panel:
         self.cell_input.pack(side='left',padx=(0,3))
         self.cell_input.bind('<Return>',self.confirm_cells)
         self.cell_input.bind('<FocusIn>',lambda event:self.cell_input.select_range(0,'end'))
-        self.cell_confirm=tk.Button(self.cell_bar,text='格子数已确定',command=self.confirm_cells,
+        self.cell_confirm=tk.Button(self.cell_bar,text=english('格子数已确定'),command=self.confirm_cells,
                                     bg=hud.PANEL,fg=hud.TEXT,bd=0,padx=5,cursor='hand2')
         self.cell_confirm.pack(side='left')
-        self.cell_auto=tk.Button(self.cell_bar,text='恢复自动',command=lambda:self.select_cells(None),
+        self.cell_auto=tk.Button(self.cell_bar,text=english('恢复自动'),command=lambda:self.select_cells(None),
                                  bg=hud.PANEL,fg=hud.TEXT,bd=0,padx=5,cursor='hand2')
         self.cell_error=self.label(self.cell_bar,hud.RARITY['Z'],9)
         self.cell_error.pack(side='right')
@@ -1819,19 +1826,19 @@ class Panel:
         # through pixels painted in the main window's transparent colour.
         foot=tk.Frame(body,bg=hud.PANEL);foot.pack(fill='x')
         self.opened=False
-        self.detail_button=tk.Button(foot,text='表格 ▾',command=self.fold,bg=hud.PANEL,fg=hud.TEXT,bd=0,padx=6)
+        self.detail_button=tk.Button(foot,text=english('表格 ▾'),command=self.fold,bg=hud.PANEL,fg=hud.TEXT,bd=0,padx=6)
         self.detail_button.pack(side='left',fill='y')
         self.foot=foot
-        self.pause=tk.Button(foot,text='暂停',command=self.toggle,bg=hud.PANEL,fg=hud.TEXT,bd=0,padx=6)
+        self.pause=tk.Button(foot,text=english('暂停'),command=self.toggle,bg=hud.PANEL,fg=hud.TEXT,bd=0,padx=6)
         self.pause.pack(side='right',fill='y')
         self.backdrop=CalculatorBackdrop(root,self.tables.table,preferences)
         self.auto_dock=tk.BooleanVar(root,self.backdrop.auto_dock)
-        self.dock_toggle=tk.Checkbutton(header,text='自动贴边',variable=self.auto_dock,command=self.toggle_dock,
+        self.dock_toggle=tk.Checkbutton(header,text=english('自动贴边'),variable=self.auto_dock,command=self.toggle_dock,
                                         font=(hud.UI,9),bg=hud.PANEL,fg=hud.TEXT,selectcolor=hud.PANEL,
                                         activebackground=hud.EDGE,activeforeground=hud.TEXT,bd=0,cursor='hand2')
         self.dock_toggle.pack(side='left')
         self.show_clues=tk.BooleanVar(root,self.backdrop.show_recommendations)
-        self.clue_toggle=tk.Checkbutton(foot,text='线索推荐',variable=self.show_clues,command=self.toggle_clues,
+        self.clue_toggle=tk.Checkbutton(foot,text=english('线索推荐'),variable=self.show_clues,command=self.toggle_clues,
                                         font=(hud.UI,9),bg=hud.PANEL,fg=hud.TEXT,selectcolor=hud.PANEL,
                                         activebackground=hud.EDGE,activeforeground=hud.TEXT,bd=0,cursor='hand2')
         self.clue_toggle.pack(side='left',fill='y',padx=(3,0))
@@ -1850,7 +1857,7 @@ class Panel:
         self.transparency.bind('<B1-Motion>',self.move_transparency)
         self.transparency.bind('<ButtonRelease-1>',self.release_transparency)
         self.transparency.bind('<KeyRelease>',lambda _:self.root.after_idle(self.backdrop.save))
-        self.width=min(root.winfo_screenwidth()-20,max(442,round(root.winfo_fpixels('4.3i'))))
+        self.width=min(root.winfo_screenwidth()-20,max(500,round(root.winfo_fpixels('4.8i'))))
         self.dock=EdgeDock(root,self.backdrop,self.width)
         root.geometry(f'+{max(0,root.winfo_screenwidth()-self.width-35)}+50')
         self.paint_timer=None
@@ -1860,7 +1867,7 @@ class Panel:
         return tk.Label(parent,bg=hud.BG,fg=color,font=(hud.UI,size),bd=0,anchor='w',justify='left')
     def change_transparency(self,value):
         self.backdrop.set(value)
-        self.opacity_label.config(text=f'背景透明度 {self.backdrop.percent}%')
+        self.opacity_label.config(text=english(f'背景透明度 {self.backdrop.percent}%'))
     def move_transparency(self,event):
         scale=self.transparency
         if event.type==tk.EventType.ButtonPress:scale.focus_set()
@@ -1873,7 +1880,7 @@ class Panel:
         self.root.after_idle(self.backdrop.save)
         return 'break'
     def select_red(self,value):
-        self.red_error.configure(text='')
+        self.red_error.configure(text=english(''))
         if self.reader.manual_red!=value:
             self.reader.manual_red=value
             self.reader.settings_edit.set()
@@ -1885,7 +1892,7 @@ class Panel:
         text=self.red_input.get().strip()
         if not text:self.select_red(None)
         elif text.isdecimal() and len(text)<=3 and int(text)<=144:self.select_red(int(text))
-        else:self.red_error.configure(text='请输入 0～144')
+        else:self.red_error.configure(text=english('请输入 0～144'))
         return 'break'
 
     def select_cells(self,count):
@@ -1893,7 +1900,7 @@ class Panel:
         self.reader.settings_edit.set()
         self.cell_input.delete(0,'end')
         self.cell_seed=self.last_cell_controls=None
-        self.cell_error.configure(text='')
+        self.cell_error.configure(text=english(''))
         self.render()
 
     def confirm_cells(self,event=None):
@@ -1903,7 +1910,7 @@ class Panel:
         if len(text)<=3 and text.isdecimal() and int(text) in choices:
             self.select_cells(int(text))
         else:
-            self.cell_error.configure(text=f'可选 {table_span(choices[0],choices[-1])} 格' if len(choices)==choices[-1]-choices[0]+1 else '该格数不符合线索')
+            self.cell_error.configure(text=english(f'可选 {table_span(choices[0],choices[-1])} 格' if len(choices)==choices[-1]-choices[0]+1 else '该格数不符合线索'))
         return 'break'
 
     def show_cell_controls(self,view):
@@ -1915,7 +1922,7 @@ class Panel:
         if not visible:
             self.cell_bar.pack_forget()
             self.cell_input.delete(0,'end')
-            self.cell_error.configure(text='')
+            self.cell_error.configure(text=english(''))
             self.cell_seed=None
             return
         self.cell_bar.pack(fill='x',pady=(2,0))
@@ -1924,7 +1931,7 @@ class Panel:
         if self.cell_seed!=seed and (self.cell_seed is None or value==str(self.cell_seed)):
             self.cell_input.delete(0,'end')
             self.cell_input.insert(0,str(seed))
-            self.cell_error.configure(text='')
+            self.cell_error.configure(text=english(''))
         self.cell_seed=seed
         locked=selected in view.cell_counts
         self.cell_confirm.configure(state='normal' if view.cell_counts else 'disabled',
@@ -1934,7 +1941,7 @@ class Panel:
 
     def choose_room(self,entry):
         self.reader.room_choice=entry
-        self.room_name.set(ROOMS[entry][0] if entry else '自动选场')
+        self.room_name.set(english(ROOMS[entry][0] if entry else '自动选场'))
     def toggle_clues(self):
         self.backdrop.show_recommendations=self.show_clues.get()
         self.backdrop.save()
@@ -1948,28 +1955,28 @@ class Panel:
         self.opened=not self.opened
         if self.opened:self.details.pack(fill='x',before=self.foot)
         else:self.details.pack_forget()
-        self.detail_button.configure(text='收起 ▴' if self.opened else '表格 ▾')
+        self.detail_button.configure(text=english('收起 ▴' if self.opened else '表格 ▾'))
         self.resize()
     def resize(self):
         self.root.update_idletasks()
         self.root.geometry(f'{self.width}x{self.body.winfo_reqheight()}')
     def toggle(self):
-        if self.reader.paused.is_set():self.reader.paused.clear();self.pause.config(text='暂停')
-        else:self.reader.paused.set();self.pause.config(text='继续')
+        if self.reader.paused.is_set():self.reader.paused.clear();self.pause.config(text=english('暂停'))
+        else:self.reader.paused.set();self.pause.config(text=english('继续'))
     def toggle_review(self):
         self.dock.expand()
         if self.review_mode:
             self.review_mode=''
             self.review_pages=()
             self.review_bar.pack_forget()
-            self.review_button.config(text='上局结算')
+            self.review_button.config(text=english('上局结算'))
             self.picker.config(state='normal')
         else:
             self.review_mode='结算' if self.reader.last_game or not self.reader.last_final else '终拍暂存'
             self.review_pages=self.reader.last_game if self.review_mode=='结算' else self.reader.last_final
             self.review_index=len(self.review_pages)-1
             self.review_bar.pack(fill='x',before=self.totals,pady=(4,0))
-            self.review_button.config(text='返回本局')
+            self.review_button.config(text=english('返回本局'))
             self.picker.config(state='disabled')
         self.last=None
         self.render()
@@ -1987,26 +1994,26 @@ class Panel:
         expected_label,expected=v.expectation_label,v.expectation_amount
         if v.caption=='预计藏品总值 · 期望':caption='预测期望'
         if v.price_delta:
-            self.price_delta.config(text=f'实价差 {v.price_delta}')
+            self.price_delta.config(text=english(f'实价差 {v.price_delta}'))
             self.price_delta.pack(fill='x',after=self.amount)
         else:self.price_delta.pack_forget()
         above=self.price_delta if v.price_delta else self.amount
         if v.actual_net is not None:
-            self.actual_result.config(text=f'本人实际净收益 {v.actual_net:+,}',
+            self.actual_result.config(text=english(f'本人实际净收益 {v.actual_net:+,}'),
                                       fg=hud.RARITY['Z'] if v.actual_net<0 else hud.LIME)
             self.actual_result.pack(fill='x',after=above)
             above=self.actual_result
         else:self.actual_result.pack_forget()
         if expected:
             self.mean_line.pack(fill='x',after=above)
-            self.mean_label.config(text=('拍前'+expected_label if v.stage=='结算' else expected_label))
-            self.mean_number.config(text=expected,fg=hud.RARITY['Z'] if expected.startswith('-') else hud.LIME)
+            self.mean_label.config(text=(english('拍前'+expected_label if v.stage=='结算' else expected_label)))
+            self.mean_number.config(text=english(expected),fg=hud.RARITY['Z'] if expected.startswith('-') else hud.LIME)
         else:self.mean_line.pack_forget()
-        self.caption.config(text=caption,wraplength=self.width-30)
+        self.caption.config(text=english(caption),wraplength=self.width-30)
         for size in range(20,11,-1):
             self.price_font.configure(size=size)
             if self.price_font.measure(headline)<self.width-30:break
-        self.amount.config(text=headline)
+        self.amount.config(text=english(headline))
         if v.reliability_pct is not None:
             pct=f'约 {v.reliability_pct:.1f}%'
             if v.caption=='藏品总值' or v.reliability_source=='线索已确定':pct='100%'
@@ -2038,12 +2045,12 @@ class Panel:
         if v.red_info:reliability+='\n'+v.red_info
         if v.risk_notice:reliability+='\n'+v.risk_notice
         if reliability:
-            self.reliability.config(text=reliability,wraplength=self.width-30)
+            self.reliability.config(text=english(reliability),wraplength=self.width-30)
             self.reliability.pack(fill='x',after=self.mean_line if expected else self.amount)
         else:self.reliability.pack_forget()
         if v.stage=='结算' and v.price_delta:
             accuracy=f'{v.accuracy_pct:.1f}%' if v.accuracy_pct is not None else '无法计算（实价为 0）'
-            self.accuracy.configure(text='结算准确度　'+accuracy)
+            self.accuracy.configure(text=english('结算准确度　'+accuracy))
             self.accuracy.pack(fill='x',after=self.price_delta)
         else:self.accuracy.pack_forget()
         self.case_table.show(v.red_cases,v.stage=='结算')
@@ -2055,7 +2062,7 @@ class Panel:
                 joined=f'{lines[-1]}　　{piece}' if lines[-1] else piece
                 if lines[-1] and self.band_font.measure(joined)>self.width-30:lines.append(piece)
                 else:lines[-1]=joined
-            self.other_bands.config(text='\n'.join(lines))
+            self.other_bands.config(text=english('\n'.join(lines)))
             self.other_bands.pack(fill='x')
         else:self.other_bands.pack_forget()
     def paint(self):
@@ -2078,9 +2085,9 @@ class Panel:
             self.later.config(state='normal' if self.review_index+1<len(self.review_pages) else 'disabled')
             other='终拍暂存' if self.review_mode=='结算' else '结算'
             available=self.reader.last_final if other=='终拍暂存' else self.reader.last_game
-            self.switch_review.config(text=other,state='normal' if available else 'disabled')
+            self.switch_review.config(text=english(other),state='normal' if available else 'disabled')
             title='最近已读结算' if self.review_mode=='结算' else '最近终拍暂存'
-            self.page_number.config(text=self.reader.replay_error or (f'{title}　{self.review_index+1}/{len(self.review_pages)}' if self.review_pages else title))
+            self.page_number.config(text=english(self.reader.replay_error or (f'{title}　{self.review_index+1}/{len(self.review_pages)}' if self.review_pages else title)))
         else:v=self.reader.output.at_time(time.monotonic())
         if self.review_mode or v.stage=='结算':self.red_bar.pack_forget()
         elif not self.red_bar.winfo_manager():self.red_bar.pack(fill='x',before=self.review_button,pady=(3,0))
@@ -2089,7 +2096,7 @@ class Panel:
             for n,btn in self.red_buttons.items():
                 btn.configure(bg=hud.LIME if n==selected else hud.PANEL,fg=hud.INK if n==selected else hud.TEXT)
             if selected is None:
-                self.red_input.delete(0,'end');self.red_error.configure(text='')
+                self.red_input.delete(0,'end');self.red_error.configure(text=english(''))
             self.last_red=selected
         self.show_cell_controls(v)
         if self.last!=v:
@@ -2099,17 +2106,17 @@ class Panel:
                 self.reader.operator.distribution or forecast[0][0]==forecast[0][1]) else None
             self.dock.show(v,self.show_clues.get(),mean)
             entry=v.entry if self.review_pages else self.reader.room_choice or v.entry
-            self.room_name.set((ROOMS[entry][0]+('' if self.review_pages or self.reader.room_choice else ' · 自动')) if entry in ROOMS else '自动选场')
-            self.role.config(text=v.role);self.status.config(text=v.stage)
+            self.room_name.set(english((ROOMS[entry][0]+('' if self.review_pages or self.reader.room_choice else ' · 自动')) if entry in ROOMS else '自动选场'))
+            self.role.config(text=english(v.role));self.status.config(text=english(v.stage))
             self.show_total(v)
-            self.evidence.config(text=v.evidence,wraplength=self.width-28)
+            self.evidence.config(text=english(v.evidence),wraplength=self.width-28)
             action=v.action or v.note
             if action and (self.show_clues.get() or not action.startswith('先选 ')):
                 if not self.action.winfo_manager():self.action.pack(fill='x',after=self.totals)
-                self.action.config(text=v.action or v.note,wraplength=self.width-25)
+                self.action.config(text=english(v.action or v.note),wraplength=self.width-25)
             else:self.action.pack_forget()
             if v.clue_notice:
-                self.read_feedback.config(text=v.clue_notice,wraplength=self.width-25)
+                self.read_feedback.config(text=english(v.clue_notice),wraplength=self.width-25)
                 self.read_feedback.pack(fill='x',after=self.totals)
             else:self.read_feedback.pack_forget()
             tail=self.details if self.opened else self.foot
@@ -2117,12 +2124,12 @@ class Panel:
             for grade in ('S','Z'):
                 label=self.valuable_labels[grade]
                 if grade in valuable_lines:
-                    label.config(text=valuable_lines[grade],wraplength=self.width-25)
+                    label.config(text=english(valuable_lines[grade]),wraplength=self.width-25)
                     label.pack(fill='x',before=tail)
                     tail=label
                 else:label.pack_forget()
             if v.space:
-                self.space.config(text=v.space,wraplength=self.width-25)
+                self.space.config(text=english(v.space),wraplength=self.width-25)
                 if not self.space_box.winfo_manager():self.space_box.pack(fill='x',before=tail)
                 tail=self.space_box
             else:self.space_box.pack_forget()
@@ -2135,9 +2142,9 @@ class Panel:
                     name,cost,tag=v.cards[i]
                     for widget in (title,price,reason):widget.grid()
                     color=hud.CLUE_COLORS.get(hud.clue_priority(tag),hud.MUTED)
-                    title.config(text=name,fg=color,wraplength=int(self.width*.6))
-                    price.config(text=cost,fg=color)
-                    reason.config(text=tag,fg=color,font=(hud.UI,10,'bold'))
+                    title.config(text=english(name),fg=color,wraplength=int(self.width*.6))
+                    price.config(text=english(cost),fg=color)
+                    reason.config(text=english(tag),fg=color,font=(hud.UI,10,'bold'))
             else:self.shop.pack_forget()
             if v.tables:
                 tables=v.tables
@@ -2150,8 +2157,8 @@ class Panel:
                 self.tables.data=None
                 self.tables.table.delete(*self.tables.table.get_children())
             self.resize()
-        if self.reader.paused.is_set() and not self.review_mode:self.status.config(text='已暂停')
-        else:self.status.config(text=v.stage)
+        if self.reader.paused.is_set() and not self.review_mode:self.status.config(text='Paused')
+        else:self.status.config(text=english(v.stage))
 
 
 def main():
@@ -2163,8 +2170,10 @@ def main():
         if window:u.ShowWindow(window,9);u.SetForegroundWindow(window)
         return
     root=tk.Tk();root.title(TITLE);root.attributes('-topmost',True);root.resizable(False,False)
-    folder=Path(os.environ['LOCALAPPDATA'])/'拍卖计算器'
-    reader=Calculator(folder/'上局结算.json',folder/'上一盘.json')
+    appdata=Path(os.environ['LOCALAPPDATA'])
+    folder=appdata/'Auction Price Calculator'
+    previous=appdata/'拍卖计算器'
+    reader=Calculator(folder/'last-settlement.json',previous/'上一盘.json',previous_folder=previous)
     Panel(root,reader);hud.dark_caption(root)
     def close():
         reader.stop.set();root.destroy()

@@ -74,7 +74,7 @@ def compact(raw,kind,scope):
 
 class Evidence:
     def __init__(self,root,reader,assets):
-        self.a=assets;self.reader=reader;self.extra=dict(np.load(root/'evidence.npz'));self.faces={}
+        self.a=assets;self.reader=reader;self.extra=dict(np.load(root/'evidence.npz',allow_pickle=False));self.faces={}
         self.clues=json.loads((root/'auction-data-3.4.json').read_text(encoding='utf8'))['clues']
     @lru_cache(maxsize=400)
     def clue(self,text):
@@ -198,7 +198,10 @@ class Evidence:
         return None,cy
     def personal_counter(self,im,require_label=False):
         text,confidence=self.reader.read(im[642:677,920:1075])
-        if require_label and '本轮已购' not in text:return None
+        if '本轮已购' not in text:
+            wider,quality=self.reader.read(im[637:678,804:1183])
+            if '本轮已购' in wider:text,confidence=wider,quality
+            elif require_label:return None
         match=re.search(r'(\d+)\s*/\s*(\d+)',text)
         if confidence>.75 and match:
             used,limit=map(int,match.groups())
@@ -285,7 +288,7 @@ class Evidence:
         for x in (327,417,507):
             badge=im[529:541,x-26:x+26].astype(float)
             b,g,r=cv2.split(badge)
-            counts=[((r>155)&(g<95)&(b<90)).sum(),((r>155)&(g>100)&(g<215)&(b<80)).sum(),
+            counts=[((r>155)&(g<95)&(b<90)).sum(),((r>155)&(g>100)&(b<80)).sum(),
                     ((r>150)&(b>140)&(g<110)).sum(),((b>152)&(r<104)&(g<185)).sum()]
             if max(counts)<30:continue
             seat=int(np.argmax(counts))+1;seats.append(seat)
@@ -375,7 +378,11 @@ class Evidence:
         if m and cf>.75:
             step=int(re.sub(r'\D','',m[1]))
             if step in (20000,250000,500000):f['step']=step
-        txt,cf=self.reader.read(im[641:678,900:1095]);left=re.search(r'(?:次数|次数耗尽)[：:]?([0-5])',txt)
+        txt,cf=self.reader.read(im[641:678,900:1095])
+        if '次数' not in txt:
+            wider,quality=self.reader.read(im[635:680,850:1150])
+            if '次数' in wider:txt,cf=wider,quality
+        left=re.search(r'(?:次数|次数耗尽)[：:]?([0-5])',txt)
         if left and cf>.75:f['left']=int(left[1])
         if '次数耗尽' in txt and cf>.8:f['left']=0
         sec=self.clock_seconds(im)

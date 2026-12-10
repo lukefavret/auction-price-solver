@@ -123,7 +123,7 @@ def model_file(entry):
 
 @lru_cache(maxsize=5)
 def catalog_weights(entry):
-    with np.load(model_file(entry)) as z:
+    with np.load(model_file(entry),allow_pickle=False) as z:
         weights = z['item_weight'].copy()
     for grade in ('S', 'Z'):
         indices = np.array([i for i, item in enumerate(ITEMS) if item['q'] == grade])
@@ -134,7 +134,7 @@ def catalog_weights(entry):
 
 @lru_cache(maxsize=5)
 def bank(entry=0):
-    with np.load(model_file(entry)) as z:
+    with np.load(model_file(entry),allow_pickle=False) as z:
         model={k:z[k] for k in z.files if k!='item_weight' and not k.startswith('coef')}
     model['item_weight'] = catalog_weights(entry)
     for kind in ('件数','占格'):
