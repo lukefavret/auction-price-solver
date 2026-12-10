@@ -118,6 +118,10 @@ def canonical_text(text):
     top_value = re.fullmatch(rf'1 random top-quality item has a value of ({NUMBER})', english)
     if top_value:
         return '随机1件最高品质藏品的价值为' + top_value[1]
+    largest_value = re.fullmatch(rf'1 randomly selected item among those occupying the most tiles has a value of ({NUMBER})', english)
+    if largest_value:
+        return '随机1件占格最多藏品的价值为' + largest_value[1]
+    english=re.sub(r'of (\d+) items? of the highest-value$',r'of \1 highest-value item',english)
     selection = '|'.join(SELECTIONS)
     witness = re.fullmatch(rf'(?:the )?(value|cell count|number of cells) of (?:a |one |1 )random ({selection}) (?:item|collectible)\s*(?:is|:)\s*({NUMBER})(?: cells?)?', english)
     if witness and SELECTIONS[witness[2]] != '最高价值':

@@ -207,10 +207,20 @@ class Evidence:
             used,limit=map(int,match.groups())
             if 0<=used<=limit<=4 and limit:return used,limit
 
+    def read_clue_card(self,roi,recognize):
+        text,confidence=self.reader.read(roi,card=True)
+        if confidence>.78 and recognize(text):return text,confidence
+        # Brightly lit card backgrounds can end up merged with small glyphs.
+        # Lower their intensity while keeping the colored rank labels.
+        boosted=np.clip((roi.astype(np.float32)-35)*1.2,0,255).astype(np.uint8)
+        retry,quality=self.reader.read(boosted,card=True)
+        if quality>.78 and recognize(retry):return retry,quality
+        return text,confidence
+
     def offers(self,im,stage,own_only=False,counter=None):
         rows=[]
         for i,top in enumerate((201,346,493)):
-            text,conf=self.reader.read(im[top+6:top+67,903:1202],card=True)
+            text,conf=self.read_clue_card(im[top+6:top+67,903:1202],self.clue)
             clue=self.clue(text) if conf>.70 else None
             price=after_coin(self.reader,im,929,top+102,1052,top+136)
             # If no next-price coin is visible, keep the offer unknown.
