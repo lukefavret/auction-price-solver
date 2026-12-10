@@ -215,6 +215,9 @@ class Evidence:
         boosted=np.clip((roi.astype(np.float32)-35)*1.2,0,255).astype(np.uint8)
         retry,quality=self.reader.read(boosted,card=True)
         if quality>.78 and recognize(retry):return retry,quality
+        enlarged=cv2.resize(boosted,None,fx=2,fy=2,interpolation=cv2.INTER_CUBIC)
+        retry,quality=self.reader.read(enlarged,card=True)
+        if quality>.78 and recognize(retry):return retry,quality
         return text,confidence
 
     def offers(self,im,stage,own_only=False,counter=None):

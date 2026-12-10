@@ -93,6 +93,18 @@ def canonical_text(text):
         return text
     text = ' '.join(text.strip().split())
     english = text.lower().replace('’', "'").rstrip('.!')
+    # Small text can lose spaces between words in OCR. These patterns still
+    # require the full clue, including its count and any grade qualifier.
+    compact = re.sub(r'[\s‐‑–—-]', '', english)
+    footprint = re.fullmatch(r'1randomtopqualityitemtakesup(\d{1,3}|\?)tiles?', compact)
+    if footprint:
+        return '随机1件最高品质藏品的占格数为' + footprint[1] + '格'
+    random_reveal = re.fullmatch(r'randomlyrevealthe(silhouettes?|fulldetails|quality|category)of([1-6])(topquality)?items?', compact)
+    if random_reveal:
+        fields={'silhouette':'轮廓','silhouettes':'轮廓','fulldetails':'完整信息','quality':'品质','category':'品类'}
+        scope='最高品质' if random_reveal[3] else ''
+        return f'随机显示{random_reveal[2]}件{scope}藏品的{fields[random_reveal[1]]}'
+
     english = english.replace('highest grade item', 'highest-grade item').replace('highest quality item', 'highest-quality item')
     english = english.replace('highest value item', 'highest-value item')
     english = english.replace('highest grade collectible', 'highest-grade collectible').replace('highest quality collectible', 'highest-quality collectible')
@@ -112,9 +124,6 @@ def canonical_text(text):
     highest = re.fullmatch(r'(?:the )?highest (?:quality|rarity|grade)(?: (?:of|among) (?:the )?(?:items|collectibles))?\s*(?:is|:)\s*(?:grade |rank )?([cbasz?])(?:-rank|-grade)?', english)
     if highest:
         return '本场藏品的最高品质为' + highest[1].upper()
-    highest_tiles = re.fullmatch(rf'1 random top-quality item takes up ({NUMBER}) tiles?', english)
-    if highest_tiles:
-        return '随机1件最高品质藏品的占格数为' + highest_tiles[1] + '格'
     top_value = re.fullmatch(rf'1 random top-quality item has a value of ({NUMBER})', english)
     if top_value:
         return '随机1件最高品质藏品的价值为' + top_value[1]
