@@ -1,11 +1,15 @@
 # -*- mode: python ; coding: utf-8 -*-
 from pathlib import Path
+from PyInstaller.utils.hooks import collect_delvewheel_libs_directory, copy_metadata
 
 assets=('evidence.npz','templates.npz','reader.onnx','gold-icons.npz',
         'auction-data-3.4.json','role-picker.png','calculator-model.npz','calculator-50000.npz','calculator-100000.npz','calculator-100000-low-gold.npz',
         'clue-order-0.npz','clue-order-50000.npz','clue-order-100000.npz')
+ocr_data,ocr_binaries=collect_delvewheel_libs_directory('tesserocr')
 a=Analysis(['auction_calculator.py'],
-    datas=[(str(Path(SPECPATH)/n),'.') for n in assets],
+    datas=[(str(Path(SPECPATH)/n),'.') for n in assets]+ocr_data+copy_metadata('tesserocr')
+          +[(str(Path(SPECPATH)/'tessdata'/'eng.traineddata'),'tessdata')],
+    binaries=ocr_binaries,
     excludes=['matplotlib','scipy','PIL','rapidocr_onnxruntime','quickjs'])
 def files(rows):
     return [r for r in rows if not Path(r[0]).name.lower().startswith('opencv_videoio_ffmpeg')]

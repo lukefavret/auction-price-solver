@@ -2,3 +2,4 @@
 *.npz binary
 *.onnx binary
 *.png binary
+*.traineddata binary

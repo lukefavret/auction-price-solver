@@ -75,6 +75,11 @@ def compact(raw,kind,scope):
 class Evidence:
     def __init__(self,root,reader,assets):
         self.a=assets;self.reader=reader;self.extra=dict(np.load(root/'evidence.npz',allow_pickle=False));self.faces={}
+        try:
+            from english_ocr import EnglishReader
+            self.english_reader=EnglishReader(root/'tessdata')
+        except (ImportError, OSError, RuntimeError):
+            self.english_reader=None
         self.clues=json.loads((root/'auction-data-3.4.json').read_text(encoding='utf8'))['clues']
     @lru_cache(maxsize=400)
     def clue(self,text):
@@ -208,6 +213,9 @@ class Evidence:
             if 0<=used<=limit<=4 and limit:return used,limit
 
     def read_clue_card(self,roi,recognize):
+        if self.english_reader is not None:
+            text,confidence=self.english_reader.read(roi)
+            if confidence>.78 and recognize(text):return text,confidence
         text,confidence=self.reader.read(roi,card=True)
         if confidence>.78 and recognize(text):return text,confidence
         retry,quality=self.reader.read(roi,card=True,tight_lines=True)

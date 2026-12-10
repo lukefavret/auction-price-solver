@@ -686,7 +686,7 @@ class Vision:
             if not 32*scale<=len(group)<=145*scale:continue
             if group[0]==0 or group[-1]==len(panel)-1:continue
             roi=panel[group[0]:group[-1]+1]
-            text,confidence=self.reader.read(roi,card=True)
+            text,confidence=self.evidence.read_clue_card(roi,self.recognizes_record)
             prefix=RECORD_PREFIX.match(text)
             if prefix:
                 if confidence<.85:continue
@@ -723,7 +723,7 @@ class Vision:
                     reveal=reveal_message(content) or grade_reveal(content)
                     if reveal:
                         enlarged=cv2.resize(roi,None,fx=1.5,fy=1.5,interpolation=cv2.INTER_CUBIC)
-                        check,score=self.reader.read(enlarged,card=True)
+                        check,score=self.evidence.read_clue_card(enlarged,self.recognizes_record)
                         checked_prefix=RECORD_PREFIX.match(check)
                         if (score>=.89 and (checked_prefix[1] if checked_prefix else None)==(prefix[1] if prefix else None)
                                 and (reveal_message(RECORD_PREFIX.sub('',check)) or grade_reveal(RECORD_PREFIX.sub('',check)))==reveal):
@@ -732,7 +732,7 @@ class Vision:
                                 result.setdefault('prior_reveals',[]).append(content)
                 continue
             enlarged=cv2.resize(roi,None,fx=1.5,fy=1.5,interpolation=cv2.INTER_CUBIC)
-            check,confidence=self.reader.read(enlarged,card=True)
+            check,confidence=self.evidence.read_clue_card(enlarged,self.recognizes_record)
             repeated_prefix=RECORD_PREFIX.match(check)
             if confidence<.89 or (repeated_prefix[1] if repeated_prefix else None)!=(prefix[1] if prefix else None):continue
             if parse_stat(RECORD_PREFIX.sub('',check))!=fact:continue
@@ -783,6 +783,9 @@ class Vision:
     def recognizes_clue(self,text):
         return parse_stat(text) or reveal_message(text) or grade_reveal(text) or self.evidence.clue(text)
 
+    def recognizes_record(self,text):
+        return self.recognizes_clue(RECORD_PREFIX.sub('',text))
+
     def read_cards(self,im,stage,result,on_clue):
         for i,top in enumerate((201,) if stage=='公共线索' else (201,346,493)):
             if stage=='线索购买':
@@ -801,7 +804,7 @@ class Vision:
             reveal=reveal_message(txt) or grade_reveal(txt)
             if self.own_only and reveal:
                 enlarged=cv2.resize(roi,None,fx=1.5,fy=1.5,interpolation=cv2.INTER_CUBIC)
-                checked,quality=self.reader.read(enlarged,card=True)
+                checked,quality=self.evidence.read_clue_card(enlarged,self.recognizes_clue)
                 if quality>.88 and (reveal_message(checked) or grade_reveal(checked))==reveal:
                     result.setdefault('confirmed_reveals',[]).append(txt)
             fact=parse_stat(txt)
@@ -818,7 +821,7 @@ class Vision:
                 on_clue('已识别　'+txt,i,roi)
     def verify_fact(self,roi,fact,result):
         enlarged=cv2.resize(roi,None,fx=1.5,fy=1.5,interpolation=cv2.INTER_CUBIC)
-        txt,conf=self.reader.read(enlarged,card=True);again=parse_stat(txt)
+        txt,conf=self.evidence.read_clue_card(enlarged,parse_stat);again=parse_stat(txt)
         if again and conf>.92 and all(again[k]==fact[k] for k in ('scope','kind','value')):
             result.setdefault('verified_stats',[]).append(fact)
 

@@ -2,7 +2,7 @@
 
 A Windows overlay for the auction mode in *Zenless Zone Zero*. It reads the items, grades, and acquired clues visible in the game window and estimates their total value before bidding. You buy clues and place bids in the game.
 
-The overlay uses English. The game reader accepts Simplified Chinese and has English recognition for supported auction labels and clue formats. English labels and clue formats are based on the supplied gameplay screenshots. The full clue table still uses a Chinese template. Live Windows capture has yet to be verified in English.
+The overlay uses English. This branch adds local English clue recognition through Tesseract and keeps the bundled OCR reader for other game text and as a clue fallback. The game reader accepts Simplified Chinese and has English recognition for supported auction labels and clue formats. English labels and clue formats are based on the supplied gameplay screenshots. The full clue table still uses a Chinese template. Live Windows capture has yet to be verified in English.
 
 ## Run from source
 
@@ -37,3 +37,8 @@ The standard and compatibility builds appear in `dist`. The compatibility build 
 ## Capture diagnostics
 
 If the overlay keeps showing **Board obscured** while the board is clear, focus the overlay and press **Ctrl+Shift+F9** while it is running. This saves one normalized game frame to `%LOCALAPPDATA%\Auction Price Calculator\capture-diagnostic.png` and prints the detected stage, turn, and row count to the terminal. Each request replaces the previous diagnostic image. The image stays on your machine and can contain in-game names or identifiers.
+
+
+## English OCR model
+
+The bundled `eng.traineddata` is the [Tesseract tessdata_fast 4.1.0 English model](https://github.com/tesseract-ocr/tessdata_fast/blob/4.1.0/eng.traineddata), under Apache 2.0. Its SHA-256 is `7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2`. The app reads the model locally without downloading files at runtime.

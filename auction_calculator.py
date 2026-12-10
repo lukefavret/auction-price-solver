@@ -1719,6 +1719,8 @@ class Calculator:
         labels=', '.join(f'{key}={english(value)!r} ({confidence:.2f})' for key,(value,confidence) in reads.items())
         print(f'Capture checks: grid rows={grid_rows(image)}, reference={vision.reference(image)}, '
               f'final locked={self.final_board is not None}, {labels}',flush=True)
+        english_reader=vision.evidence.english_reader
+        print('English clue OCR: '+('available' if english_reader is not None else 'unavailable'),flush=True)
         for i,top in enumerate((201,346,493),1):
             roi=image[top+6:top+67,903:1202]
             text,confidence=vision.evidence.read_clue_card(roi,vision.recognizes_clue)

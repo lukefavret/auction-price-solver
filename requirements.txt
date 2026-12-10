@@ -4,3 +4,4 @@ onnxruntime==1.32.0
 highspy==1.16.1
 windows-capture==2.0.1
 pyinstaller==6.22.3
+tesserocr==2.13.0
