@@ -468,7 +468,7 @@ class Vision:
                         roles=['']*4,offers=[],fee=None,wallet=None,final={})
         header=score(im,a['header'],410,130)>.76 and np.std(im[130:150,410:485])>np.std(a['header'])*.48
         if not header:
-            header=self.reads_label(im,(328,121,580,154),'参考估值')
+            header=self.reads_label(im,(332,127,572,151),'参考估值')
         official=score(im,self.evidence.extra['finalTitle'],486,70)>.89 or score(im,self.evidence.extra['finalStage'],701,70)>.90
         if not official:
             official=self.reads_label(im,(467,64,620,99),'最终拍卖') or self.reads_label(im,(680,64,829,99),'最终拍卖','出价阶段')
@@ -483,21 +483,21 @@ class Vision:
         phases=[score(im,a['p'+str(i)],700,69) for i in range(3)]
         stage=stages[int(np.argmax(phases))] if max(phases)>.70 else '竞拍界面'
         if max(phases)<.88:
-            label,confidence=self.reader.read(im[57:106,674:861])
+            label,confidence=self.reader.read(im[62:100,694:799])
             if confidence>=.80 and label in stages:stage=label
         rounds=[score(im,a['r'+str(i)],491,69) for i in range(1,5)]
         turn=int(np.argmax(rounds))+1 if max(rounds)>.83 else 0
         if not turn:
-            label,confidence=self.reader.read(im[61:97,458:611])
+            label,confidence=self.reader.read(im[68:95,477:585])
             round_label=re.fullmatch(r'第([1-4])回合',label)
             if confidence>=.83 and round_label:turn=int(round_label[1])
         panel=float(cv2.matchTemplate(im[149:177,853:1030],a['spentHeader'],cv2.TM_CCOEFF_NORMED).max())>.75
         if not panel and (header or official or stage in stages):
-            invested=im[143:178,808:1128]
+            invested=im[151:175,828:1128]
             b,g,r=cv2.split(invested.astype(float))
             coins=np.flatnonzero(((b>r+35)&(b>138)&(g>72)).sum(0)>=3)
-            right=808+coins[0] if len(coins) and coins[0]>=105 else 1066
-            panel=self.reads_label(im,(808,143,right,178),'本局投入')
+            right=828+coins[0] if len(coins) and coins[0]>=105 else 1053
+            panel=self.reads_label(im,(828,151,right,175),'本局投入')
         counter=None
         if self.own_only and not official and (not panel or not header or stage=='竞拍界面'):
             counter=self.evidence.personal_counter(im,require_label=True)
@@ -506,7 +506,8 @@ class Vision:
             elif turn and (stage=='线索购买' or stage=='竞拍界面'):
                 # Confirm the shop independently of its headings. The buttons
                 # stay visible while the turn timer and clue card text change.
-                buttons=sum(self.reads_label(im,(1054,top+105,1200,top+132),'购买','免费','上限')
+                buttons=sum(self.reads_label(im,(1076,top+106,1175,top+125),'购买','免费','上限')
+                            or self.reads_label(im,(1054,top+105,1200,top+132),'购买','免费','上限')
                             for top in (201,346,493))
                 if buttons>=2 and grid_rows(im):
                     stage='线索购买';panel=True

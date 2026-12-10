@@ -119,6 +119,9 @@ def canonical_text(text):
     witness = re.fullmatch(rf'(?:the )?(value|cell count|number of cells) of (?:a |one |1 )random ({selection}) (?:item|collectible)\s*(?:is|:)\s*({NUMBER})(?: cells?)?', english)
     if witness and SELECTIONS[witness[2]] != '最高价值':
         return '随机1件' + SELECTIONS[witness[2]] + '藏品的' + ('价值' if witness[1] == 'value' else '占格数') + '为' + witness[3]
+    exact_size = re.fullmatch(rf'among items that occupy exactly (\d+) tiles?, the average value per item is ({NUMBER})', english)
+    if exact_size:
+        return f'占格数恰好为{exact_size[1]}格的藏品的平均单件价值为{exact_size[2]}'
     metric = '|'.join(METRICS)
     stat = re.fullmatch(rf'(?:the )?({metric}) (?:of|for) ({SCOPE})\s*(?:is|:)\s*({NUMBER})(?: (?:items?|cells?))?', english)
     if stat:

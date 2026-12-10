@@ -230,6 +230,9 @@ class Evidence:
             badge=im[top+58:top+138,1130:1203]
             green=((badge[:,:,1]>138)&(badge[:,:,0]<110)&(badge[:,:,2]<115)).sum()>100
             label,lc=self.reader.read(im[top+105:top+132,1072:1189])
+            if stage=='线索购买' and (label not in ('购买','免费','上限') or lc<=.88):
+                inner,quality=self.reader.read(im[top+106:top+125,1076:1175])
+                if inner in ('购买','免费','上限') and quality>.88:label,lc=inner,quality
             if stage=='线索购买' and label.strip()=='免费' and lc<=.88:
                 button=im[top+105:top+132,1072:1189]
                 retry,confidence=self.reader.read(cv2.resize(button,None,fx=2,fy=2,interpolation=cv2.INTER_CUBIC))
