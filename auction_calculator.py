@@ -12,7 +12,7 @@ from tkinter import font
 import cv2
 import numpy as np
 import hud_theme as hud
-from english_ui import english
+from english_ui import english,item_label
 from calculator_model import (ROOT, ROLES, TEXT, GRADES, CATEGORIES, FORECAST_TOLERANCE_PCT, state_for, valuation,apply_position_facts,tail_distribution,bounds,with_outlines,with_peak_counts,resolve_outline_grade,category_inventory,
                               offers_for, usable_marks, space_estimate, covered_area, final_quote, forecast_center, bank, sample_key, situation, weighted_quantiles, PriceDistribution,price_distribution,price_samples,peak_evidence,room_red_counts,board_count_limits)
 from calculator_rooms import ROOMS
@@ -78,7 +78,7 @@ class CalculatorVision(Vision):
             candidates=[a for a in ITEMS if a['price']==price and (not cat or a['cat']==cat)
                         and (not shape or (a['w'],a['h'])==shape) and (q not in tuple(GRADES) or a['q']==q)]
             for a in candidates:
-                cards.append((a['name'],a['q'],a['cat'],f"{a['w']}×{a['h']}",f'{price:,}'))
+                cards.append((item_label(a),a['q'],a['cat'],f"{a['w']}×{a['h']}",f'{price:,}'))
         return list(dict.fromkeys(cards))
 
     def inspect(self,im,on_clue=None,*,game_window=False,saved_board=False,final_locked=False,review_records=False):
@@ -425,8 +425,9 @@ def valuable_items(marks,visible=None):
                 if len(pool)==1:item=ITEMS[pool[0]];source='图鉴唯一'
             if item and item['q']==grade:
                 value=f"{item['price']:,}"
-                named.append(f"{item['name']}　{value}（{where}）")
-                rows.append((label,item['name'],where,value,source if current else '此前'+source))
+                name=item_label(item)
+                named.append(f"{name}　{value}（{where}）")
+                rows.append((label,name,where,value,source if current else '此前'+source))
             elif m.get('catalog_grade'):
                 title=f"{m['cat']} {m['w']}×{m['h']}"
                 prices=[ITEMS[i]['price'] for i in pool]
