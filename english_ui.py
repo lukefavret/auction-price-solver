@@ -21,6 +21,7 @@ PHRASES = {
     '当前命中概率': 'Current probability within range', '紫色': 'purple',
     '线索待识别': 'Unread clue', '价格待识别': 'Price unread',
     '等待盘面后推荐线索': 'Waiting for a readable board to rank clues',
+    '等待读取游戏参考范围': 'Waiting to read the game reference range',
     '等待游戏窗口': 'Waiting for game window', '等待读取拍卖画面': 'Waiting for auction screen',
     '等待读取盘面': 'Waiting for board', '读取已停止': 'Capture stopped',
     '盘面暂不可读 · 上次估值': 'Board obscured · Previous estimate',

@@ -148,6 +148,7 @@ def initial_hit(state):
         values,mass=grid_candidate_weights(state,pairs)
         dist=current_distribution(values,mass,'盘面格均候选')
         return BoardHit(dist.mean,(int(values[0]),int(values[-1])),dist.reliability_pct,dist.reliability_source)
+    if state.turn<2 and state.entry not in ROOMS:return None
     point=quick_board_value(state)
     if point is None:return None
     if state.reference and (limits[0]>state.reference[1] or
@@ -1328,7 +1329,7 @@ class Calculator:
         prior=None
         job=None
         search=state.space and limits and caption not in ('线索已确定','已读线索冲突')
-        if search and state.turn<2 and not cells_applied and not pairs and selected is None and not cases:prior=price_distribution(state,prior_only=True)
+        if search and state.turn<2 and entry in ROOMS and not cells_applied and not pairs and selected is None and not cases:prior=price_distribution(state,prior_only=True)
         if self.live:job=self.live.request(forecast_state if search and not prior else None,limits,started,observed,cases)
         immediate=None
         if search and not prior and not self.live:
@@ -1655,6 +1656,18 @@ class Calculator:
                                  if preview_hit.support[0]!=preview_hit.support[1] else ''))),
                              reliability_pct=preview.reliability_pct,reliability_source=preview.reliability_source,
                              reliability_tolerance_pct=preview.reliability_tolerance_pct,hit_window=preview.hit_window)
+            if state.turn<2 and entry not in ROOMS and not pairs and caption not in ('线索已确定','已读线索冲突'):
+                reference=state.reference
+                self.forecast=None
+                self.operator.board_hit=None
+                self.operator.distribution=None
+                self.operator.live_samples=None
+                self.operator.state=None
+                view=replace(view,caption='游戏参考范围' if reference else '等待读取游戏参考范围',
+                             amount=span(reference) if reference else '—',bands=(),red_cases=(),reliability_pct=None,
+                             reliability_source='',hit_window=None)
+                self.last_priced_view=view
+                return view
             if (not preview and main_amount in ('推演中','等待盘面组合') and self.last_priced_view
                     and not marks and not r.get('board_complete')):
                 return self.obscured_view()

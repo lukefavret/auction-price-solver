@@ -125,6 +125,9 @@ def canonical_text(text):
     exact_size = re.fullmatch(rf'among items that occupy exactly (\d+) tiles?, the average value per item is ({NUMBER})', english)
     if exact_size:
         return f'占格数恰好为{exact_size[1]}格的藏品的平均单件价值为{exact_size[2]}'
+    grade_average = re.fullmatch(rf'among ([cbasz])-rank items, the average value per item is ({NUMBER})', english)
+    if grade_average:
+        return f'所有{grade_average[1].upper()}级藏品的平均单件价值为{grade_average[2]}'
     metric = '|'.join(METRICS)
     stat = re.fullmatch(rf'(?:the )?({metric}) (?:of|for) ({SCOPE})\s*(?:is|:)\s*({NUMBER})(?: (?:items?|cells?))?', english)
     if stat:

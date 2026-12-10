@@ -495,7 +495,7 @@ class Vision:
         phases=[score(im,a['p'+str(i)],700,69) for i in range(3)]
         stage=stages[int(np.argmax(phases))] if max(phases)>.70 else '竞拍界面'
         if max(phases)<.88:
-            label,confidence=self.reader.read(im[62:100,694:799])
+            label,confidence=self.reader.read(im[62:100,680:814])
             if confidence>=.80 and label in stages:stage=label
         rounds=[score(im,a['r'+str(i)],491,69) for i in range(1,5)]
         turn=int(np.argmax(rounds))+1 if max(rounds)>.83 else 0
@@ -523,20 +523,18 @@ class Vision:
                             for top in (201,346,493))
                 if buttons>=2 and grid_rows(im):
                     stage='线索购买';panel=True
+        if self.own_only and not official and stage in ('线索拍卖','竞拍界面') and (not panel or not header or stage=='竞拍界面'):
+            bids=sum(self.reads_label(im,(1076,top+106,1175,top+125),'竞价',minimum=.85)
+                     or self.reads_label(im,(1072,top+105,1189,top+132),'竞价',minimum=.85)
+                     for top in (201,346,493))
+            if (header and bids or bids>=2 and grid_rows(im) is not None):
+                panel=True;stage='线索拍卖'
+                if not turn:
+                    digits=[score(im,a['r'+str(i)][:,:45],491,69) for i in range(1,5)]
+                    next_best,best=sorted(digits)[-2:]
+                    if best>.93 and best-next_best>.06:turn=digits.index(best)+1
         if not header and stage in stages and turn and panel:
             header=grid_rows(im) is not None
-        if self.own_only and header and not official and (stage=='线索拍卖' and not panel or stage=='竞拍界面'):
-            # The overlay can cover the title or investment label while the
-            # public clue bid buttons and the round numeral stay visible.
-            for top in (201,346,493):
-                label,confidence=self.reader.read(im[top+105:top+132,1072:1189])
-                if label=='竞价' and confidence>.85:
-                    panel=True;stage='线索拍卖'
-                    if not turn:
-                        digits=[score(im,a['r'+str(i)][:,:45],491,69) for i in range(1,5)]
-                        next_best,best=sorted(digits)[-2:]
-                        if best>.93 and best-next_best>.06:turn=digits.index(best)+1
-                    break
         if final_locked and not (turn and stage in stages):
             # Stickers and open drawers can hide the title. Only read prices
             # when the bid controls themselves identify the final auction.
