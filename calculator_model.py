@@ -1340,7 +1340,7 @@ def board_hit_estimate(limits, reference, pairs=None, mean=None):
     first, last = (int(low) + tick - 1) // tick, int(high) // tick
     if first > last:
         return None
-    if mean is None:
+    if mean is None or not first * tick <= mean <= last * tick:
         mean = (first + last) * tick // 2
     left, right = expectation_window(mean)
     hits = max(0, min(last, right // tick) - max(first, (left + tick - 1) // tick) + 1)

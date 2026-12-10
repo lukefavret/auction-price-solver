@@ -106,6 +106,7 @@ PHRASES = {
     '已排除不相容的旧识别': 'Replaced conflicting earlier readings',
     '与已知价值冲突，采用线索': 'Using clues because the game reference conflicts with known value',
     '未买': 'Not purchased', '价格': 'Price', '号': 'No.', '每张': 'Each',
+    '粗估与游戏参考范围冲突': 'Rough estimate conflicts with the game reference range',
     '按占格反推': 'Inferred from occupied cells', '仅按已证下限': 'Based on the verified lower bound',
     '期望净收益': 'Expected net proceeds', '落拍净收益期望': 'Expected net proceeds if outbid',
     '按本人出价若获拍': 'If you win at your bid', '获拍': 'Won', '落拍': 'Outbid',

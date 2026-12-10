@@ -410,6 +410,7 @@ class Vision:
         return list(self.manual_roles) if self.manual_roles is not None else self.evidence.players(im)
     def read_final_bid(self,im,result):
         result['final']=self.evidence.own_final(im)
+        result['reference']=self.reference(im)
         wallet=im[64:90,1040:1136]
         balances=[number(self.reader,roi) for roi in (wallet,cv2.resize(wallet,None,fx=2,fy=2,interpolation=cv2.INTER_CUBIC))]
         result['wallet']=min((v for v in balances if v is not None),default=None)
@@ -785,9 +786,14 @@ class Vision:
             result.setdefault('verified_stats',[]).append(fact)
 
     def reference(self,im):
-        txt,sc=self.reader.read(im[153:182,313:594])
-        ref=re.search(r'([\d,]+)[~～一\-–—至]([\d,]+)',txt)
-        if ref and sc>.80:
-            if any(',' in v and not re.fullmatch(r'\d{1,3}(?:,\d{3})+',v) for v in ref.groups()):return None
-            lo,hi=[int(v.replace(',','')) for v in ref.groups()]
-            if 0<lo<=hi:return [lo,hi]
+        roi=im[153:182,313:594]
+        b,g,r=cv2.split(roi.astype(float))
+        coins=np.flatnonzero(((b>r+35)&(b>138)&(g>72)).sum(0)>=2)
+        crops=(roi[:,coins[-1]+1:],roi) if len(coins) and coins[-1]<100 else (roi,)
+        amount=r'(?:\d{1,3}(?:[,.，]\d{3})+|\d+)'
+        for crop in crops:
+            text,confidence=self.reader.read(crop)
+            value=re.fullmatch(rf'({amount})[~～一−–—至-]({amount})',text)
+            if value and confidence>.80:
+                lo,hi=(int(re.sub(r'[,.，]','',part)) for part in value.groups())
+                if 0<lo<=hi:return [lo,hi]

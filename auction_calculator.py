@@ -150,6 +150,8 @@ def initial_hit(state):
         return BoardHit(dist.mean,(int(values[0]),int(values[-1])),dist.reliability_pct,dist.reliability_source)
     point=quick_board_value(state)
     if point is None:return None
+    if state.reference and (limits[0]>state.reference[1] or
+                            limits[1] is not None and limits[1]<state.reference[0]):return None
     return board_hit_estimate(limits,state.reference,mean=point)
 
 
@@ -958,6 +960,12 @@ class Calculator:
         entry=self.room_choice or self.detected_entry
         settings_only=r.get('_settings_only',False)
         manual_cells=self.manual_cells
+        reference=r.get('reference')
+        stable_reference=reference if reference and reference==self.previous_reference else None
+        if not settings_only:self.previous_reference=reference
+        if stable_reference and stage=='最终拍卖' and stable_reference!=s.ref:
+            s.ref=stable_reference
+            self.final_settings=None
         if stage=='最终拍卖':
             self.final_controls=r.get('final',{})
             if self.best_board:self.final_board=self.best_board
@@ -977,9 +985,6 @@ class Calculator:
             self.own_role=name
         self.last_seen=name
         # Only confirmed self/public observations enter the per-game state.
-        reference=r.get('reference')
-        stable_reference=reference if reference and reference==self.previous_reference else None
-        self.previous_reference=reference
         raw_marks=r.get('marks')
         marks=usable_marks(raw_marks) if raw_marks is not None else None
         height=r.get('rows')
@@ -1417,6 +1422,12 @@ class Calculator:
                 support=((int(result.samples[0].min()),int(result.samples[0].max())) if sampled else (int(grid_values[0]),int(grid_values[-1])) if grid_values is not None
                          else hit.support if hit else interval)
                 hit=BoardHit(distribution.mean,support,distribution.reliability_pct,distribution.reliability_source)
+            rough_conflict=bool(state.reference and hit and not distribution and not pairs and
+                                caption!='线索已确定' and
+                                (hit.support[0]>state.reference[1] or hit.support[1]<state.reference[0]))
+            if quick is not None and not distribution and not pairs and hit and hit.mean!=quick:
+                display_caption='参考区间中点'
+                main_amount=f'{hit.mean:,}'
             self.operator.board_hit = hit
             midpoint_only=bool(hit and shown_mean is None and not pairs and hit.support[0]!=hit.support[1])
             if midpoint_only:
@@ -1462,9 +1473,16 @@ class Calculator:
             elif hit and not distribution:
                 self.forecast=(hit.support,hit.mean)
                 if forecast_available:center=hit.mean
+            if rough_conflict:
+                display_caption='游戏参考范围'
+                main_amount=span(state.reference)
+                evidence+='\n粗估与游戏参考范围冲突'
+                self.forecast=None
+                self.operator.board_hit=hit=None
+                forecast_available=False
             if stage=='最终拍卖':
                 quote_interval,quote_caption=(interval,caption) if forecast_available else (limits,'仅按已证下限')
-                self.final_quote_basis=(quote_interval,caption if caption=='已读线索冲突' else quote_caption,center)
+                self.final_quote_basis=(None if rough_conflict else quote_interval,caption if caption=='已读线索冲突' else quote_caption,center)
             allow_located=not pairs and state.turn<2
             occupancy=space_estimate(state,allow_located) if caption!='已读线索冲突' else None
             space_text=''
@@ -1607,7 +1625,7 @@ class Calculator:
             risk=''
             if hit and caption!='线索已确定':
                 risk=value_warning(state,clued_categories)
-            if caption=='已读线索冲突' or reference_conflict or '冲突' in red_info:
+            if caption=='已读线索冲突' or reference_conflict or rough_conflict or '冲突' in red_info:
                 risk='\n'.join(filter(None,(REVIEW_CLUES,risk)))
             view=Display(status,role,display_caption,main_amount,evidence,cards,action=action,space=space_text,
                          cell_counts=cell_counts,suggested_cells=suggested_cells,
