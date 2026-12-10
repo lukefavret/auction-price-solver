@@ -1628,7 +1628,7 @@ class Calculator:
                              reliability_pct=preview.reliability_pct,reliability_source=preview.reliability_source,
                              reliability_tolerance_pct=preview.reliability_tolerance_pct,hit_window=preview.hit_window)
             if (not preview and main_amount in ('推演中','等待盘面组合') and self.last_priced_view
-                    and not r.get('board_complete')):
+                    and not marks and not r.get('board_complete')):
                 return self.obscured_view()
             self.operator.red_cases=view.red_cases
             if view.amount.replace(',','').isdigit():self.last_priced_view=view

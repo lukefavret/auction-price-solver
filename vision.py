@@ -69,6 +69,16 @@ def grid_rows(im):
             for x in (175,718):
                 if np.median(gray[y-8:y-4,x:x+3])<34 and np.median(gray[y+5:y+9,x:x+3])>40:
                     return n
+    # The bezel can shift a few pixels after scaling an ultrawide capture.
+    # Confirm the transition across the grid width when the side probes miss.
+    for n in range(3,13):
+        bottom=round(Y0+n*DY)
+        for y in range(bottom-3,bottom+4):
+            if y+10>=gray.shape[0]:break
+            above=np.median(gray[y-6:y-2,185:704],axis=0)
+            below=np.median(gray[y+5:y+9,185:704],axis=0)
+            if np.mean((above<48)&(below>52)&(below-above>24))>.80:
+                return n
     return None
 
 

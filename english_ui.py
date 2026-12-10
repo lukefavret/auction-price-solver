@@ -63,6 +63,8 @@ PHRASES = {
     '候选总价等权粗估': 'Unweighted possible-total estimate', '格均候选等权粗估': 'Unweighted per-cell estimate',
     '原模型估计': 'Model estimate', '命中概率': 'Probability within range',
     '当前': 'Current', '拍前': 'Pre-auction', '中点': 'Midpoint', '期望': 'Expected value',
+    '信息不足，估值可能偏低，可适当上调。': ' — limited information. The estimate may be low.',
+    '信息不足，本场估值可能不准。': ' — limited information. The estimate may be inaccurate.',
     '有效估值样本不足，暂不显示概率': 'Too few valuation samples to show a probability',
     '当前线索下的有效样本不足，暂显示参考范围': 'Showing the reference range while more samples are needed',
     '正在核算完整组合': 'Checking full combinations', '限时估值，采用盘面暂估': 'Showing a preliminary board estimate',

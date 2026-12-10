@@ -23,7 +23,7 @@ LABELS = {
     'Select Agent': '角色选择', 'Agent Selection': '角色选择', 'Confirm': '确定',
     'Next': '下一步', 'Log': '记录', 'History': '记录', 'Records': '记录',
     'Free': '免费', 'Buy': '购买', 'Purchase': '购买', 'Bid': '竞价',
-    'Sold': '已成交', 'Won': '已拍得', 'Bid Limit': '上限',
+    'Limit reached': '上限', 'Sold': '已成交', 'Won': '已拍得', 'Bid Limit': '上限',
     'Minimum Bid': '最低出价', 'Confirm Bid': '确认出价',
     'Final Auction': '最终拍卖', 'Settlement': '结算', 'Results': '结算',
     'Purchase Clue': '线索购买', 'Buy Clues': '线索购买', 'Clue Shop': '线索购买', 'Clue Purchase': '线索购买',
@@ -112,6 +112,9 @@ def canonical_text(text):
     highest_tiles = re.fullmatch(rf'1 random top-quality item takes up ({NUMBER}) tiles?', english)
     if highest_tiles:
         return '随机1件最高品质藏品的占格数为' + highest_tiles[1] + '格'
+    top_value = re.fullmatch(rf'1 random top-quality item has a value of ({NUMBER})', english)
+    if top_value:
+        return '随机1件最高品质藏品的价值为' + top_value[1]
     selection = '|'.join(SELECTIONS)
     witness = re.fullmatch(rf'(?:the )?(value|cell count|number of cells) of (?:a |one |1 )random ({selection}) (?:item|collectible)\s*(?:is|:)\s*({NUMBER})(?: cells?)?', english)
     if witness and SELECTIONS[witness[2]] != '最高价值':
