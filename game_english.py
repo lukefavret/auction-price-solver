@@ -11,6 +11,7 @@ CATEGORIES = {
 }
 CATEGORY_ALIASES = {
     **CATEGORIES,
+    'clothing & daily use': '日用服饰', 'tactics equipment': '战术装备',
     'collectibles & commemoratives': '收藏纪念',
     'industrial materials': '工业物资',
 }
@@ -106,6 +107,8 @@ def canonical_text(text):
     round_number = re.fullmatch(r'(?:round|turn)\s*([1-4])', english)
     if round_number:
         return '第' + round_number[1] + '回合'
+    english=english.replace('of all items this collection', 'of the items')
+    english=english.replace('top-quality item', 'highest-grade item') if 'randomly reveal' in english else english
     highest = re.fullmatch(r'(?:the )?highest (?:quality|rarity|grade)(?: (?:of|among) (?:the )?(?:items|collectibles))?\s*(?:is|:)\s*(?:grade |rank )?([cbasz?])(?:-rank|-grade)?', english)
     if highest:
         return '本场藏品的最高品质为' + highest[1].upper()
@@ -142,7 +145,7 @@ def canonical_text(text):
         if match:
             return canonical + match[1].replace(' ', '')
     random_scope = rf'(?:(?:a |one )?random|\d+ random) (?:(?:grade |rank )?[cbasz](?:-rank|-grade)? |(?:{selection}) )?{ITEM}'
-    reveal = re.fullmatch(rf'(randomly reveal|reveal|reveals|revealed|show|shows|showed) (?:the )?(.+?) (?:of|for) ({SCOPE}|{random_scope}|\d+ {ITEM})', english)
+    reveal = re.fullmatch(rf'(randomly reveal|reveal|reveals|revealed|show|shows|showed) (?:the )?(.+?) (?:of|for) ({SCOPE}|{random_scope}|\d+ (?:(?:{selection}) )?{ITEM})', english)
     if reveal:
         fields = re.split(r'\s*(?:,\s*(?:and\s+)?| and )\s*', reveal[2])
         fields = [field.removesuffix('s') if field.removesuffix('s') in FIELDS else field for field in fields]

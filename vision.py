@@ -24,6 +24,14 @@ def normalize(bgr):
     aw,ah=min(w,round(h*16/9)),min(h,round(w*9/16))
     x,y=(w-aw)//2,(h-ah)//2
     scaled=cv2.resize(bgr[y:y+ah,x:x+aw,:3],(1280,720),interpolation=cv2.INTER_AREA)
+    # The clue drawer is anchored to the right edge of an ultrawide window.
+    # Preserve that edge without moving any of the central HUD coordinates.
+    extra=w-x-aw
+    if extra>0:
+        width=round(extra*1280/aw)
+        if width:
+            right=cv2.resize(bgr[y:y+ah,x+aw:,:3],(width,720),interpolation=cv2.INTER_AREA)
+            scaled=np.concatenate((scaled,right),axis=1)
     return cv2.copyMakeBorder(scaled,40,40,0,0,cv2.BORDER_CONSTANT)
 
 def icon_mask(im,x,y,w,h,radius=16,contrast=None):
@@ -541,7 +549,7 @@ class Vision:
                     offers=[],fee=None,wallet=None,final={})
         if self.own_only and stage=='线索购买' and panel and not official:
             result['shop_seconds']=self.evidence.clock_seconds(im)
-        if not official and not panel and self.read_records(im,result):
+        if not official and self.read_records(im,result):
             result.update(stage='线索记录',marks=None,rows=None)
             return result
         if self.own_only and stage=='线索购买' and (header or counter) and panel and not official:
@@ -614,7 +622,7 @@ class Vision:
 
     def read_records(self,im,result,*,read_tiles=True):
         # The active yellow tab registers the drawer even when the board is covered.
-        b,g,r=cv2.split(im[48:120,640:1030])
+        b,g,r=cv2.split(im[48:120,640:min(im.shape[1],1230)])
         tabs=cv2.connectedComponentsWithStats(np.uint8((r>95)&(g>145)&(b<75)))[2][1:]
         for x,y,w,h,_ in tabs:
             if not (128<=w<=220 and 3.4<=w/h<=4.8):continue
@@ -641,12 +649,16 @@ class Vision:
             break
         else:return False
         roles=result['roles']=self.seat_names(im)
-        top=py(86);panel=im[top:py(642),px(63):min(px(521),im.shape[1])]
+        top=py(75);panel=im[top:py(642),px(63):min(px(547),im.shape[1])]
+        if panel.size==0:return False
         # Separate card backgrounds from the dark gaps. Whole cards can wrap to
         # several lines or scroll, so their vertical positions are not fixed.
         # The right part of the drawer may be under the calculator. The left
         # strip is shared by every card, including wrapped skill receipts.
-        ys=np.flatnonzero(np.median(panel[:,:round(125*scale):4].max(2),axis=1)>15)
+        levels=np.median(im[top:py(642),px(28):px(60)].max(2),axis=1)
+        dark,light=np.percentile(levels,(12,70))
+        threshold=(dark+light)/2 if light-dark>=10 else 15
+        ys=np.flatnonzero(levels>threshold)
         # Dark one-pixel scanlines cross the textured cards; the gaps between
         # actual cards are wider. Keep wrapped results in the same OCR crop.
         # Rows are newest first. A personal clue above an auction receipt
@@ -656,7 +668,7 @@ class Vision:
             if not 32*scale<=len(group)<=145*scale:continue
             if group[0]==0 or group[-1]==len(panel)-1:continue
             roi=panel[group[0]:group[-1]+1]
-            text,confidence=self.reader.read(roi)
+            text,confidence=self.reader.read(roi,card=True)
             prefix=RECORD_PREFIX.match(text)
             if prefix:
                 if confidence<.85:continue
@@ -693,7 +705,7 @@ class Vision:
                     reveal=reveal_message(content) or grade_reveal(content)
                     if reveal:
                         enlarged=cv2.resize(roi,None,fx=1.5,fy=1.5,interpolation=cv2.INTER_CUBIC)
-                        check,score=self.reader.read(enlarged)
+                        check,score=self.reader.read(enlarged,card=True)
                         checked_prefix=RECORD_PREFIX.match(check)
                         if (score>=.89 and (checked_prefix[1] if checked_prefix else None)==(prefix[1] if prefix else None)
                                 and (reveal_message(RECORD_PREFIX.sub('',check)) or grade_reveal(RECORD_PREFIX.sub('',check)))==reveal):
@@ -702,9 +714,10 @@ class Vision:
                                 result.setdefault('prior_reveals',[]).append(content)
                 continue
             enlarged=cv2.resize(roi,None,fx=1.5,fy=1.5,interpolation=cv2.INTER_CUBIC)
-            check,confidence=self.reader.read(enlarged)
-            check=RECORD_PREFIX.sub('',check)
-            if confidence<.89 or parse_stat(check)!=fact:continue
+            check,confidence=self.reader.read(enlarged,card=True)
+            repeated_prefix=RECORD_PREFIX.match(check)
+            if confidence<.89 or (repeated_prefix[1] if repeated_prefix else None)!=(prefix[1] if prefix else None):continue
+            if parse_stat(RECORD_PREFIX.sub('',check))!=fact:continue
             fact.update(owner=owner,source='线索记录' if prefix else '技能记录')
             if prefix:
                 fact['record_source']=prefix[1]
