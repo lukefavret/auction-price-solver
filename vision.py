@@ -510,6 +510,7 @@ class Vision:
             coins=np.flatnonzero(((b>r+35)&(b>138)&(g>72)).sum(0)>=3)
             right=828+coins[0] if len(coins) and coins[0]>=105 else 1053
             panel=self.reads_label(im,(828,151,right,175),'本局投入')
+        reference=self.reference(im) if header or stage in stages or turn else None
         counter=None
         if self.own_only and not official and (not panel or not header or stage=='竞拍界面'):
             counter=self.evidence.personal_counter(im,require_label=True)
@@ -524,17 +525,18 @@ class Vision:
                 if buttons>=2 and grid_rows(im):
                     stage='线索购买';panel=True
         if self.own_only and not official and stage in ('线索拍卖','竞拍界面') and (not panel or not header or stage=='竞拍界面'):
-            bids=sum(self.reads_label(im,(1076,top+106,1175,top+125),'竞价',minimum=.85)
+            bids=sum(self.reads_label(im,(1098,top+106,1150,top+125),'竞价',minimum=.80)
+                     or self.reads_label(im,(1076,top+106,1175,top+125),'竞价',minimum=.85)
                      or self.reads_label(im,(1072,top+105,1189,top+132),'竞价',minimum=.85)
                      for top in (201,346,493))
-            if (header and bids or bids>=2 and grid_rows(im) is not None):
-                panel=True;stage='线索拍卖'
+            if (header and bids or bids>=2 and (reference or grid_rows(im) is not None)):
+                header=True;panel=True;stage='线索拍卖'
                 if not turn:
                     digits=[score(im,a['r'+str(i)][:,:45],491,69) for i in range(1,5)]
                     next_best,best=sorted(digits)[-2:]
                     if best>.93 and best-next_best>.06:turn=digits.index(best)+1
-        if not header and stage in stages and turn and panel:
-            header=grid_rows(im) is not None
+        if not header and stage in stages and panel:
+            header=bool(reference or grid_rows(im) is not None)
         if final_locked and not (turn and stage in stages):
             # Stickers and open drawers can hide the title. Only read prices
             # when the bid controls themselves identify the final auction.
@@ -543,7 +545,7 @@ class Vision:
                 return self.read_final_bid(im,dict(stage='最终拍卖',turn=0,marks=None,rows=None,
                                                    reference=None,stats=[],text=[],offers=[],fee=None))
             return None
-        result=dict(turn=turn,stage=stage,stats=[],text=[],spent=None,reference=self.reference(im) if header else None,
+        result=dict(turn=turn,stage=stage,stats=[],text=[],spent=None,reference=reference or (self.reference(im) if header else None),
                     offers=[],fee=None,wallet=None,final={})
         if self.own_only and stage=='线索购买' and panel and not official:
             result['shop_seconds']=self.evidence.clock_seconds(im)

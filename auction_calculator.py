@@ -31,7 +31,7 @@ from calculator_space import SHAPES, ITEMS, layout, candidate_indices, partial_c
 from grade_forecast import short_clue
 from match import Match
 from source import GameSource,find_game,u
-from vision import Vision,number,score,tile_quality,red_art_absent,X0,Y0,DX,DY
+from vision import Vision,grid_rows,number,score,tile_quality,red_art_absent,X0,Y0,DX,DY
 
 TITLE='Auction Price Calculator'
 REVIEW_CLUES='打开游戏的「已有线索」，在「记录」页上下滚动。计算器会按读到的线索自动核对并重算。'
@@ -1698,7 +1698,7 @@ class Calculator:
                 view=render(result)
                 self.output=self.obscured_view() if self.board_hidden else view
 
-    def save_capture_diagnostic(self,image,stamp,frame):
+    def save_capture_diagnostic(self,image,stamp,frame,vision):
         folder=Path(os.environ['LOCALAPPDATA'])/'Auction Price Calculator'
         path=folder/'capture-diagnostic.png'
         missing=image is None
@@ -1711,6 +1711,12 @@ class Calculator:
             details+=f", marks: {len(marks) if marks is not None else 'unread'}, complete: {frame.get('board_complete')}"
         print(f'Capture diagnostic ({details})',flush=True)
         if missing:return
+        boxes={'turn':(477,68,585,95),'stage':(680,62,814,100),'reference heading':(332,127,572,151),
+               'first bid button':(1098,307,1150,326)}
+        reads={key:vision.reader.read(image[y:bottom,x:right]) for key,(x,y,right,bottom) in boxes.items()}
+        labels=', '.join(f'{key}={english(value)!r} ({confidence:.2f})' for key,(value,confidence) in reads.items())
+        print(f'Capture checks: grid rows={grid_rows(image)}, reference={vision.reference(image)}, '
+              f'final locked={self.final_board is not None}, {labels}',flush=True)
         try:
             folder.mkdir(parents=True,exist_ok=True)
             encoded,png=cv2.imencode('.png',image)
@@ -1765,7 +1771,7 @@ class Calculator:
                 if image is None or now-stamp>2:
                     if self.capture_diagnostic.is_set():
                         self.capture_diagnostic.clear()
-                        self.save_capture_diagnostic(image,stamp,frame if stamp==stamp_used else None)
+                        self.save_capture_diagnostic(image,stamp,frame if stamp==stamp_used else None,vision)
                     if now-max(attached,stamp)>6:source.close()
                     if self.previous_stage=='结算' and self.output.stage=='结算':continue
                     waiting=self.obscured_view()
@@ -1783,7 +1789,7 @@ class Calculator:
                     stamp_used=stamp
                 if self.capture_diagnostic.is_set():
                     self.capture_diagnostic.clear()
-                    self.save_capture_diagnostic(image,stamp,frame)
+                    self.save_capture_diagnostic(image,stamp,frame,vision)
         except Exception as e:self.output=Display('读取已停止',note=str(e)[:120])
         finally:
             self.live.close()
