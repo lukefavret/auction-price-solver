@@ -27,7 +27,7 @@ LABELS = {
     'Minimum Bid': '最低出价', 'Confirm Bid': '确认出价',
     'Final Auction': '最终拍卖', 'Settlement': '结算', 'Results': '结算',
     'Purchase Clue': '线索购买', 'Buy Clues': '线索购买', 'Clue Shop': '线索购买', 'Clue Purchase': '线索购买',
-    'Public Clue': '公共线索', 'Public Clues': '公共线索', 'Clue Auction': '线索拍卖',
+    'Public Clue': '公共线索', 'Public Clues': '公共线索', 'Clue Board': '公共线索', 'Clue Auction': '线索拍卖',
     'Surprise Box Value': '盲盒价值', 'Blind Box Value': '盲盒价值', 'Total Item Value': '盲盒价值',
     'Winning Bidder Spend': '获拍者花费', 'Winner’s Expense': '获拍者花费', 'Winner’s Spending': '获拍者花费', 'Winning Bid': '获拍者花费',
     'Winning Bidder Earnings': '获拍者收益', 'Winner’s Profit': '获拍者收益', 'Winner’s Earnings': '获拍者收益',

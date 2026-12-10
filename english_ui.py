@@ -17,6 +17,8 @@ PHRASES = {
     '收起': 'Collapse', '展开': 'Expand', '新贵场': 'New Money Room', '富豪场': 'Tycoon Room',
     '等待拍卖画面': 'Waiting for auction screen', '游戏已最小化': 'Game minimized',
     '推演中': 'Simulating', '等待盘面组合': 'Waiting for feasible boards',
+    '等待新游戏画面': 'Waiting for a fresh game frame',
+    '当前命中概率': 'Current probability within range', '紫色': 'purple',
     '等待游戏窗口': 'Waiting for game window', '等待读取拍卖画面': 'Waiting for auction screen',
     '等待读取盘面': 'Waiting for board', '读取已停止': 'Capture stopped',
     '盘面暂不可读 · 上次估值': 'Board obscured · Previous estimate',

@@ -1701,7 +1701,9 @@ class Calculator:
                 if image is None or now-stamp>2:
                     if now-max(attached,stamp)>6:source.close()
                     if self.previous_stage=='结算' and self.output.stage=='结算':continue
-                    self.output=self.obscured_view();continue
+                    waiting=self.obscured_view()
+                    self.output=replace(waiting,stage='等待新游戏画面')
+                    continue
                 if stamp!=stamp_used:
                     frame=vision.inspect(image,game_window=True,saved_board=self.best_board is not None,
                                          final_locked=self.final_board is not None,

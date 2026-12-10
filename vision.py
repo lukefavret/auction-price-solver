@@ -482,23 +482,15 @@ class Vision:
         stages=['线索购买','公共线索','线索拍卖']
         phases=[score(im,a['p'+str(i)],700,69) for i in range(3)]
         stage=stages[int(np.argmax(phases))] if max(phases)>.70 else '竞拍界面'
-        if stage=='竞拍界面':
-            label,confidence=self.reader.read(im[57:106,679:861])
-            if confidence>=.83 and label in stages:stage=label
+        if max(phases)<.88:
+            label,confidence=self.reader.read(im[57:106,674:861])
+            if confidence>=.80 and label in stages:stage=label
         rounds=[score(im,a['r'+str(i)],491,69) for i in range(1,5)]
         turn=int(np.argmax(rounds))+1 if max(rounds)>.83 else 0
-        if not turn and (stage in stages or header):
+        if not turn:
             label,confidence=self.reader.read(im[61:97,458:611])
             round_label=re.fullmatch(r'第([1-4])回合',label)
             if confidence>=.83 and round_label:turn=int(round_label[1])
-        if final_locked and not (turn and stage in stages):
-            # Stickers and open drawers can hide the title. Only read prices
-            # when the bid controls themselves identify the final auction.
-            bottom=self.reader.read(im[684:726,815:966])[0]
-            if '最低出价' in bottom or '确认出价' in bottom:
-                return self.read_final_bid(im,dict(stage='最终拍卖',turn=0,marks=None,rows=None,
-                                                   reference=None,stats=[],text=[],offers=[],fee=None))
-            return None
         panel=float(cv2.matchTemplate(im[149:177,853:1030],a['spentHeader'],cv2.TM_CCOEFF_NORMED).max())>.75
         if not panel and (header or official or stage in stages):
             invested=im[143:178,808:1128]
@@ -506,14 +498,20 @@ class Vision:
             coins=np.flatnonzero(((b>r+35)&(b>138)&(g>72)).sum(0)>=3)
             right=808+coins[0] if len(coins) and coins[0]>=105 else 1066
             panel=self.reads_label(im,(808,143,right,178),'本局投入')
+        counter=None
+        if self.own_only and not official and (not panel or not header or stage=='竞拍界面'):
+            counter=self.evidence.personal_counter(im,require_label=True)
+            if counter:
+                stage='线索购买';panel=True
+            elif turn and (stage=='线索购买' or stage=='竞拍界面'):
+                # Confirm the shop independently of its headings. The buttons
+                # stay visible while the turn timer and clue card text change.
+                buttons=sum(self.reads_label(im,(1054,top+105,1200,top+132),'购买','免费','上限')
+                            for top in (201,346,493))
+                if buttons>=2 and grid_rows(im):
+                    stage='线索购买';panel=True
         if not header and stage in stages and turn and panel:
             header=grid_rows(im) is not None
-        counter=None
-        if self.own_only and not official and (not panel or not header) and stage in ('线索购买','竞拍界面'):
-            # The floating window may cover the investment header. The personal
-            # purchase counter stays visible even after the player buys one card.
-            counter=self.evidence.personal_counter(im,require_label=True)
-            if counter:stage='线索购买';panel=True
         if self.own_only and header and not official and (stage=='线索拍卖' and not panel or stage=='竞拍界面'):
             # The overlay can cover the title or investment label while the
             # public clue bid buttons and the round numeral stay visible.
@@ -526,6 +524,14 @@ class Vision:
                         next_best,best=sorted(digits)[-2:]
                         if best>.93 and best-next_best>.06:turn=digits.index(best)+1
                     break
+        if final_locked and not (turn and stage in stages):
+            # Stickers and open drawers can hide the title. Only read prices
+            # when the bid controls themselves identify the final auction.
+            bottom=self.reader.read(im[684:726,815:966])[0]
+            if '最低出价' in bottom or '确认出价' in bottom:
+                return self.read_final_bid(im,dict(stage='最终拍卖',turn=0,marks=None,rows=None,
+                                                   reference=None,stats=[],text=[],offers=[],fee=None))
+            return None
         result=dict(turn=turn,stage=stage,stats=[],text=[],spent=None,reference=self.reference(im) if header else None,
                     offers=[],fee=None,wallet=None,final={})
         if self.own_only and stage=='线索购买' and panel and not official:
