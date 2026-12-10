@@ -304,7 +304,7 @@ def board(im,assets,rows=10,gold_art=None):
         marks.append(dict(x=x+1,y=y+1,w=w,h=h,q='' if q=='?' else q,cat=cat,id=0,owner='1P'))
     return sorted(marks+art,key=lambda m:(m['y'],m['x']))
 
-def line_images(im,*,card=False):
+def line_images(im,*,card=False,tight_lines=False):
     # Segment the white and amber card labels into their one or two printed lines.
     b,g,r=cv2.split(im)
     mask=(r>155)&((b<115)|((b>142)&(g>145)))
@@ -313,7 +313,19 @@ def line_images(im,*,card=False):
     mask=mask.astype(np.uint8)
     ys=np.flatnonzero(mask.sum(axis=1)>=3)
     if not len(ys):return []
-    groups=np.split(ys,np.where(np.diff(ys)>3)[0]+1);out=[]
+    groups=np.split(ys,np.where(np.diff(ys)>3)[0]+1)
+    if tight_lines:
+        # Wrapped English text can have a gap of only one or two pixels.
+        # Preserve short fragments such as detached dots on the regular pass.
+        wrapped=[]
+        for group in groups:
+            pieces=np.split(group,np.where(np.diff(group)>1)[0]+1)
+            if len(pieces)>1 and all(len(piece)>=7 for piece in pieces):
+                wrapped.extend(pieces)
+            else:
+                wrapped.append(group)
+        groups=wrapped
+    out=[]
     for grp in groups:
         if len(grp)<4:continue
         y1,y2=int(grp[0]),int(grp[-1])+1
@@ -335,13 +347,13 @@ class Reader:
         self.keys=['']+self.session.get_modelmeta().custom_metadata_map['character'].splitlines()+[' ']
         self.cache=OrderedDict()
         self.input=self.session.get_inputs()[0].name
-    def read(self,im,*,card=False):
-        token=card,im.shape,blake2s(im.tobytes(),digest_size=16).digest()
+    def read(self,im,*,card=False,tight_lines=False):
+        token=card,tight_lines,im.shape,blake2s(im.tobytes(),digest_size=16).digest()
         if token in self.cache:
             self.cache.move_to_end(token)
             return self.cache[token]
         result=[];confidence=[]
-        for line in line_images(im,card=card):
+        for line in line_images(im,card=card,tight_lines=tight_lines):
             width=max(12,round(48*line.shape[1]/line.shape[0]))
             norm=cv2.resize(line,(width,48)).astype('float32').transpose(2,0,1)/127.5-1
             pred=self.session.run(None,{self.input:norm[None]})[0][0]
@@ -350,6 +362,7 @@ class Reader:
         text=' '.join(result)
         if re.search(r'[\u3400-\u9fff]',text):
             text=text.replace(' ','').replace('轮廊','轮廓').replace('减品','藏品')
+            if text.casefold()=='reference估值':text='参考估值'
         else:
             text=canonical_text(text).replace(' ','')
         value=text,float(np.mean(confidence)) if confidence else 0.

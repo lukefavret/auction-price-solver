@@ -210,6 +210,8 @@ class Evidence:
     def read_clue_card(self,roi,recognize):
         text,confidence=self.reader.read(roi,card=True)
         if confidence>.78 and recognize(text):return text,confidence
+        retry,quality=self.reader.read(roi,card=True,tight_lines=True)
+        if quality>.78 and recognize(retry):return retry,quality
         # Brightly lit card backgrounds can end up merged with small glyphs.
         # Lower their intensity while keeping the colored rank labels.
         boosted=np.clip((roi.astype(np.float32)-35)*1.2,0,255).astype(np.uint8)
