@@ -17,7 +17,8 @@ def find_game():
     def visit(hwnd,_):
         if not u.IsWindowVisible(hwnd):return True
         name=ct.create_unicode_buffer(200);u.GetWindowTextW(hwnd,name,200)
-        if name.value.strip().lower() not in ('绝区零','絕區零','zenless zone zero','ゼンレスゾーンゼロ'):return True
+        title=''.join(name.value.casefold().split())
+        if title not in ('绝区零','絕區零','zenlesszonezero','ゼンレスゾーンゼロ'):return True
         pid=wt.DWORD();u.GetWindowThreadProcessId(hwnd,ct.byref(pid))
         h=k.OpenProcess(0x1000,False,pid)
         if h:
