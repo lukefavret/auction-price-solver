@@ -47,7 +47,7 @@ MAE means mean absolute percentage error. "80% band" means the share of boards w
 | This fork | 29.7% | 54% | 27.3% | 20.6% | 54%, 56% |
 | Nerou2 (identical estimator) | 29.6% | 52% | 27.3% | 20.6% | 54%, 56% |
 | Wuwang777 port | 23.7% | 42% | 26.6% | 16.7% | 59%, 54% |
-| zzz-gavel | 21.8% | 72% | 41.9% | 22.2% | 93%, 85% |
+| zzz-gavel | 20.4% | 69% | 41.9% | 22.2% | 93%, 85% |
 
 Baselines on the real set:
 
@@ -56,14 +56,14 @@ Baselines on the real set:
 
 ### 1.3 Why zzz-gavel wins on real boards
 
-zzz-gavel's average error is 7.9 points lower than the fork's (29.7% against 21.8%; 95% CI 1.3 to 14.8). The table below splits the fork's extra error by what its sampler returned on each board. The four rows partition the same 65 boards. One collapsed board that also used the grouped fallback is counted only as collapsed.
+zzz-gavel's average error is 9.2 points lower than the fork's (29.7% against 20.4%; 95% CI 2.9 to 15.7). The table below splits the fork's extra error by what its sampler returned on each board. The four rows partition the same 65 boards. One collapsed board that also used the grouped fallback is counted only as collapsed.
 
 | Fork outcome | Boards | Fork MAE | gavel MAE | Share of the fork's extra error |
 | --- | --- | --- | --- | --- |
-| Collapsed: layout ESS 1.0, zero-width range | 7 | 46.6% | 13.3% | 46% |
-| Grouped fallback (`calculator_groups`), not collapsed | 22 | 34.0% | 27.8% | 27% |
-| No distribution (bounds or quick estimate only) | 9 | 32.9% | 25.4% | 13% |
-| Normal sampler result | 27 | 20.6% | 17.9% | 14% |
+| Collapsed: layout ESS 1.0, zero-width range | 7 | 46.6% | 12.5% | 40% |
+| Grouped fallback (`calculator_groups`), not collapsed | 22 | 34.0% | 26.5% | 28% |
+| No distribution (bounds or quick estimate only) | 9 | 32.9% | 20.2% | 19% |
+| Normal sampler result | 27 | 20.6% | 17.7% | 13% |
 
 zzz-gavel wins mainly because its sampler never fails, not because its model is better. When the fork's sampler works, the gap is under 3 points.
 
@@ -106,7 +106,7 @@ Each item gives its evidence, a lesson from zzz-gavel or another repo where one 
 - With a 30 s budget, 1 of 7 recovered, so time is not the cause.
 - `partial_trials` already fixes the visible footprints (`anchors`, `conditional=True`) and fills only the remaining free region (`free=board^fixed`, `calculator_trials.py:668-676,794-800`). So the support is lost at a later stage: row-profile proposal, area and count bounds, clue matching, or item-identity sampling. Which stage is not yet known.
 - On 22 more boards the grouped fallback ran. It gives equal-weight scenarios and its result depends on time.
-- These collapsed and fallback boards account for about 73% of the fork's extra error over zzz-gavel.
+- These collapsed and fallback boards account for about 68% of the fork's extra error over zzz-gavel.
 
 **Lesson from zzz-gavel.** `engine.estimate` (`catalog/engine.py`) draws 20,000 whole boxes and weights them by clue fit. If the effective sample size is below 400, it widens tolerances by 2.5 times per level, up to 5 levels, and records the level. It always returns a usable spread and says when it relaxed.
 
@@ -143,7 +143,7 @@ Adopt the never-collapse behaviour, not the soft treatment of exact clues. Exact
 - `calculator_rooms.py` has `ROOMS={50000:('新贵场',(2,10),(0,1)),100000:('富豪场',(5,15),(0,3))}`.
 - `room_count_limits` (`calculator_model.py:148`) clamps the S and Z counts into those ranges unless a clue rules the range out. Example: on board 002725 it forced exactly 1 Z when the box held 2.
 - The clamp feeds `situation()` (round-1 prior and clue valuation), `comparable_price_samples`, the legacy simulation, and bank selection (`sample_key`).
-- Fork MAE on 2-Z boards was 33.6%, against 16.3% for zzz-gavel.
+- Fork MAE on 2-Z boards was 33.6%, against 17.9% for zzz-gavel.
 
 Luke reports that Z is uncommon in Rising Star. That conflicts with these logs: 50 of 65 New Money boards held at least one Z. The rooms may differ by server, or Wuwang777's room label may be wrong. Either way, the model must allow Z in both rooms and let data set the rate.
 
@@ -207,7 +207,7 @@ Luke reports that Z is uncommon in Rising Star. That conflicts with these logs: 
 **Evidence.**
 
 - The 10–90% band held the truth 54% of the time on real boards and 55% on synthetic boards.
-- zzz-gavel reaches 72% on real boards and 85–93% on synthetic ones. Its wider spread comes from soft tolerances and its Dirichlet concentration (10–12).
+- zzz-gavel reaches 69% on real boards and 85–93% on synthetic ones. Its wider spread comes from soft tolerances and its Dirichlet concentration (10–12).
 - Bands feed the final-bid cap, the conservative quote and the clue ceiling.
 
 **Do.**
@@ -223,7 +223,7 @@ Luke reports that Z is uncommon in Rising Star. That conflicts with these logs: 
 **Evidence.**
 
 - zzz-gavel runs in 0.3 s per board, against a median of 4 s for the fork under the same load.
-- On the 7 collapsed boards, zzz-gavel's MAE was 13.3%.
+- On the 7 collapsed boards, zzz-gavel's MAE was 12.5%.
 
 **Lesson from zzz-gavel.** Its whole-box Monte Carlo is about 300 lines of numpy and needs no packing geometry.
 
