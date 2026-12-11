@@ -106,6 +106,11 @@ def canonical_text(text):
         for label,category in CATEGORY_ALIASES.items():
             if words(label)==words(name):
                 return f'{category}类藏品的平均单件价值为{category_value[2]}'
+    largest_item_value = re.fullmatch(
+        rf'1randomitemthattakesupthemosttileshasavalueof({NUMBER})', compact)
+    if largest_item_value:
+        return f'随机1件占格最多藏品的价值为{largest_item_value[1]}'
+    compact=compact.replace('fulldetalis','fulldetails')
     footprint = re.fullmatch(r'1randomtopqualityitemtakesup(\d{1,3}|\?)tiles?', compact)
     if footprint:
         return '随机1件最高品质藏品的占格数为' + footprint[1] + '格'

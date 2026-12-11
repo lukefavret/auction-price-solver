@@ -34,7 +34,9 @@ class EnglishReader:
         self.api.SetImageBytes(buffer, width, height, 1, width)
         text = self.api.GetUTF8Text()
         confidence = self.api.MeanTextConf() / 100
-        result = canonical_text(' '.join(text.split())), confidence
+        # Dark borders sometimes read as a trailing pipe on wrapped log rows.
+        lines = (' '.join(line.strip(' |').split()) for line in text.splitlines())
+        result = canonical_text(' '.join(line for line in lines if line)), confidence
         self.cache[key] = result
         if len(self.cache) > 300:
             self.cache.popitem(last=False)
