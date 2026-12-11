@@ -43,6 +43,27 @@ class BenchmarkTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             fit_margins(rows+rows)
 
+    def test_fitted_intervals_require_explicit_offline_opt_in(self):
+        import csv
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        from benchmark import report
+
+        rows = [dict(key=str(i), method='sample', path='live', low=90, high=110,
+                     estimate=100, truth=130, minimum=30, maximum=300, seconds=0,
+                     split='calibration' if i < 9 else 'evaluation') for i in range(10)]
+        with TemporaryDirectory() as folder, patch('builtins.print'):
+            out = Path(folder)/'output.csv'
+            with patch('benchmark.fit_margins', side_effect=AssertionError):
+                report(rows, out)
+            with out.open() as f:
+                self.assertEqual(list(csv.DictReader(f))[-1]['high'], '110')
+            report(rows, out, experimental_calibration=True)
+            with out.open() as f:
+                row = list(csv.DictReader(f))[-1]
+            self.assertEqual((row['raw_high'], row['high']), ('110','130'))
+            self.assertEqual(rows[-1]['high'], 110)
+
     def test_calibration_preserves_exact_totals_and_catalog_bounds(self):
         margins = dict(sample=50, rough=40)
         self.assertEqual(calibrated_band('sample', 100, (90,110), (80,130), margins), (80,130))
@@ -60,6 +81,20 @@ class ReliabilityTests(unittest.TestCase):
         self.assertEqual(match.ref[0], 5386450)
         self.assertTrue(match.observe_reference([5386450, 8000000]))
         self.assertTrue(Match().observe_reference([100, 200]))
+
+    def test_recovery_requires_consecutive_valid_lower_observations(self):
+        match = Match()
+        high, low = [8000000,9000000], [800000,9000000]
+        match.observe_reference(high)
+        for interruption in (None, high, [700000,9100000], [0,9000000]):
+            for reading in (low,low,interruption):
+                self.assertFalse(match.observe_reference(reading))
+            self.assertEqual(match.ref, high)
+        for reading in (low,low):
+            self.assertFalse(match.observe_reference(reading))
+        self.assertTrue(match.observe_reference(low))
+        self.assertEqual(match.reference_recovery, dict(previous=high, corrected=low))
+        self.assertTrue(match.observe_reference([850000,9000000]))
 
     def test_high_cannot_trim_support_or_downweight_samples(self):
         self.assertEqual(model.board_hit_estimate((100,500), (150,200), mean=450).support, (100,500))
@@ -157,6 +192,45 @@ class ReplayLabelTests(unittest.TestCase):
             self.assertEqual(row['estimate'], '4700000')
             self.assertEqual(row['truth'], '5000000')
 
+    def test_native_receipt_needs_independent_annotation_only_in_log_copy(self):
+        import csv
+        import json
+        from tempfile import TemporaryDirectory
+        from benchmark import replay_auctions
+        from test_evidence_ui import live as frame, total
+        from test_remediation import Calculator
+
+        with TemporaryDirectory() as folder, patch.dict(
+                'os.environ', LOCALAPPDATA=folder, AUCTION_GAMEPLAY_LOG='1', AUCTION_REPLAY_LOG='1'):
+            app = Calculator()
+            app.room_choice = 100_000
+            for _ in range(2):
+                app.feed_capture(frame('公共线索', 4, stats=[total(4700000)], rows=3,
+                                       marks=[dict(x=1,y=1,w=1,h=1,q='A')]), None)
+            app.feed_capture(frame('最终拍卖', 0, final=dict(
+                highest=4100000, step=500000, seconds=10, left=3, leading=False)), None)
+            app.feed_capture(dict(stage='结算', final_ready=True, total=5000000,
+                                  warehouse_visible=True, warehouse_mask=[[1,1]],
+                                  settlement_readings=dict(winner_expense=4100000,
+                                                           winner_gain=900000)), None)
+            log = app.gameplay.path
+            original = log.read_text(encoding='utf8')
+            record = json.loads(original)
+            out = log.with_name('report.csv')
+            self.assertIsNone(record['verified_value'])
+            with self.assertRaisesRegex(ValueError, 'verified item sums'):
+                replay_auctions(log, out)
+            record['settled_board'] = dict(status='complete', box_value=5000000,
+                                           items=[dict(exact_value=3000000),dict(exact_value=2000000)])
+            annotated = log.with_name('reviewed.jsonl')
+            annotated.write_text(json.dumps(record)+'\n', encoding='utf8')
+            with patch('builtins.print'):
+                replay_auctions(annotated, out)
+            with out.open(encoding='utf8') as f:
+                row, = csv.DictReader(f)
+            self.assertEqual((row['estimate'],row['truth']), ('4700000','5000000'))
+            self.assertEqual(log.read_text(encoding='utf8'), original)
+
     def test_nonexact_collapsed_bank_is_withheld(self):
         state, _, _ = two_item_board()
         model.comparable_price_samples.cache_clear()
@@ -167,6 +241,41 @@ class ReplayLabelTests(unittest.TestCase):
 
 
 class OverlayRegressionTests(unittest.TestCase):
+    def test_cached_final_recovers_high_ocr_and_keeps_raw_sample_bid(self):
+        from tempfile import TemporaryDirectory
+        from test_evidence_ui import live as frame
+        from test_remediation import Calculator
+        from test_selection_experiment import SimpleForecast
+
+        with TemporaryDirectory() as folder, patch.dict(
+                'os.environ', LOCALAPPDATA=folder, AUCTION_GAMEPLAY_LOG='1'), patch.dict(
+                    'interval_calibration.FINAL_MARGINS', sample=99999999):
+            app = Calculator()
+            app.room_choice = 50000
+            app.live = SimpleForecast()
+            high = [8000000,9000000]
+            for _ in range(2):
+                app.feed_capture(frame('公共线索', 4, marks=[dict(x=1,y=1,w=1,h=1,q='A')],
+                                       rows=4, board_complete=True, reference=high), None)
+            controls = dict(highest=100000, seconds=10, step=250000, left=3, leading=False)
+            for i in range(4):
+                if i == 2:
+                    app.feed(frame('最终拍卖', 0, final=controls, _settings_only=True))
+                low = [800000,9000000+i]
+                app.feed_capture(frame('最终拍卖', 0, reference=low, final=controls), None)
+                self.assertEqual(app.session.ref, high if i < 3 else low)
+            final = app.gameplay.auction['forecasts'][-1]
+            self.assertEqual(final['reference_interval'], low)
+            self.assertEqual(final['reference_recovery']['previous'], high)
+            self.assertFalse(final['calibrated'])
+            self.assertEqual(final['raw_interval'], final['bid_basis']['interval'])
+            self.assertEqual(list(app.forecast[0]), final['raw_interval'])
+            self.assertTrue(final['bid_basis']['uses_weighted_samples'])
+            self.assertLess(final['interval'][1] - final['interval'][0], 10000)
+            app.next_game()
+            self.assertIsNone(app.session.ref)
+            self.assertIsNone(app.session.reference_recovery)
+
     def test_rough_final_estimate_above_high_keeps_bounds_without_probability(self):
         from tempfile import TemporaryDirectory
         from test_evidence_ui import live as frame
@@ -199,7 +308,8 @@ class OverlayRegressionTests(unittest.TestCase):
             self.assertIn('low layout ESS', view.evidence)
             final = app.gameplay.auction['forecasts'][-1]
             self.assertEqual(final['method'], 'grouped')
-            self.assertTrue(final['calibrated'])
+            self.assertFalse(final['calibrated'])
+            self.assertEqual(final['interval'], final['raw_interval'])
             self.assertGreater(final['interval'][1], 500000)
-            self.assertLess(final['interval'][1], final['limits'][1])
+            self.assertNotIn('Estimated 80%', view.evidence)
             self.assertEqual(final['bid_basis']['interval'], final['limits'])

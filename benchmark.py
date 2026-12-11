@@ -147,9 +147,11 @@ def fingerprint(rows):
     return sha256(json.dumps(table, ensure_ascii=False).encode()).hexdigest()
 
 
-def report(rows, out, check=False):
-    margins = fit_margins(rows)
-    print('Fitted margins', margins)
+def report(rows, out, check=False, *, experimental_calibration=False):
+    # Offline experiment only. Production forecasts and bid inputs stay raw.
+    margins = fit_margins(rows) if experimental_calibration else {}
+    if experimental_calibration:
+        print('Experimental fitted margins', margins)
     calibrated = list(calibrated_rows(rows, margins))
     for row in calibrated:
         if row.get('ref_low') and 'estimate' in row:
@@ -169,13 +171,16 @@ def report(rows, out, check=False):
     for path in sorted({r['path'] for r in rows}):
         for label, subset in (('raw all', rows), ('raw evaluation', rows),
                               ('calibrated evaluation', calibrated)):
+            if label == 'calibrated evaluation' and not experimental_calibration:
+                continue
             group = [r for r in subset if r['path']==path and
                      (label=='raw all' or r['split']=='evaluation')]
             if group:
                 print(path, label, json.dumps(scores(group)))
     if check:
         expected = json.loads(REGRESSION.read_text(encoding='utf8'))
-        if margins != FINAL_MARGINS or fingerprint(calibrated) != expected['predictions_sha256']:
+        field = 'predictions_sha256' if experimental_calibration else 'raw_predictions_sha256'
+        if (experimental_calibration and margins != FINAL_MARGINS) or fingerprint(calibrated) != expected[field]:
             raise SystemExit('Predictions changed. Review the CSV and held-out metrics before updating regression.json.')
 
 
@@ -228,12 +233,16 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('root', type=Path, help='Pinned checkout or local auctions.jsonl')
     parser.add_argument('--check', action='store_true', help='Check pinned real predictions and calibration')
+    parser.add_argument('--experimental-calibration', action='store_true',
+                        help='Fit and evaluate interval corrections offline on split benchmark data')
     parser.add_argument('out', type=Path)
     parser.add_argument('--variant', choices=('real', 'sparse', 'rich'), default='real')
     args = parser.parse_args()
     if args.check and (args.variant!='real' or args.root.is_file()):
         parser.error('--check requires the pinned real dataset')
     if args.root.is_file():
+        if args.experimental_calibration:
+            parser.error('Native replays have no calibration split')
         return replay_auctions(args.root, args.out)
     files = sorted((args.root/'backtest_data/Wuwang777').glob('*/*_log.json'))
     if len(files) != 79 or digest(files) != LOG_DIGEST:
@@ -272,7 +281,7 @@ def main():
     expected = 69 if adapter else 68
     if len(rows) != expected*2 or len({r['key'] for r in rows}) != expected:
         raise ValueError(f'Expected {expected} unique verified labels')
-    report(rows, args.out, args.check)
+    report(rows, args.out, args.check, experimental_calibration=args.experimental_calibration)
 
 
 if __name__ == '__main__':

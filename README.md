@@ -102,4 +102,4 @@ The **final warehouse bid** comes from the final bidding model, which uses the w
 
 ## Solver regression
 
-See [the benchmark protocol and results](docs/improvement-plan/BENCHMARK.md) for the pinned match logs, verification rules and calibration split. Run `python benchmark.py ../auction-logs ../real.csv --check` to compare the current solver against recorded predictions.
+See [the benchmark protocol and results](docs/improvement-plan/BENCHMARK.md) for the pinned match logs, verification rules and calibration split. Run `python benchmark.py ../auction-logs ../real.csv --check` to compare the current solver against recorded predictions. The live calculator uses raw intervals. The optional `--experimental-calibration` flag applies only to offline benchmark reports.

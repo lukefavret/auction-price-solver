@@ -3,5 +3,6 @@
   "verified_auctions": 69,
   "calibration": 36,
   "evaluation": 33,
-  "predictions_sha256": "eaf4ffec7270123be29e0e6b59ecb8b7c93c4fb691b00d4e2078307ca1b5ea2a"
+  "predictions_sha256": "eaf4ffec7270123be29e0e6b59ecb8b7c93c4fb691b00d4e2078307ca1b5ea2a",
+  "raw_predictions_sha256": "0a4547c70b46cbafce8b3a0a4285dbfa5182780f199f4912ed4bc92a88950ccc"
 }

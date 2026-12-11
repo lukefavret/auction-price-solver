@@ -24,7 +24,6 @@ from calculator_rooms import ROOMS
 from calculator_model import selection_hypothesis, BoardHit, board_hit_estimate, grid_totals, grid_candidate_weights, packing_footprint, quick_board_value, current_distribution, red_count_bounds, with_red_count, occupied_cell_options, with_occupied_cells
 from calculator_live import LiveForecast, BoardSearch, SearchResult, SearchStopped, solve_board, SAMPLER_SEEDS
 from calculator_groups import BoardInfeasible
-from interval_calibration import FINAL_MARGINS, calibrated_band
 from calculator_model import comparable_price_samples, category_value_spans
 from clue_rules import rule,prefers_unmarked,names_red_grade
 from calculator_replay import Display, TABLE_TITLES, covered_space_text, load_replay, write_replay
@@ -1335,10 +1334,16 @@ class Calculator:
         settings_only=r.get('_settings_only',False)
         manual_cells=self.manual_cells
         reference=r.get('reference')
-        stable_reference=reference if reference and reference==self.previous_reference else None
-        if not settings_only:self.previous_reference=reference
-        if stable_reference and stage=='最终拍卖' and s.observe_reference(stable_reference):
-            self.final_settings=None
+        # Observe once per capture, even when a cached final view is reused.
+        if not settings_only:
+            previous=self.previous_reference
+            # The advisory upper endpoint can change while a lower correction persists.
+            correcting=bool(reference and s.ref and reference[0]<s.ref[0])
+            stable_reference=reference if reference and previous and (
+                reference==previous or correcting and reference[0]==previous[0]) else None
+            self.previous_reference=reference
+            if s.observe_reference(stable_reference) and stage=='最终拍卖':
+                self.final_settings=None
         if stage=='最终拍卖':
             self.final_controls=r.get('final',{})
             if self.best_board:self.final_board=self.best_board
@@ -1378,7 +1383,7 @@ class Calculator:
         rejected=len(raw_marks)-len(marks) if marks is not None else 0
         r=dict(r,rows=height,marks=marks)
         if rejected:r['board_complete']=False
-        clean=dict(r,manual_roles=[self.own_role,'','',''],reference=stable_reference,early_role='',offers=[],
+        clean=dict(r,manual_roles=[self.own_role,'','',''],early_role='',offers=[],
                    stats=[f for f in r.get('stats',[]) if f.get('owner','1P') in ('1P','公共')])
         if checked_record:
             # A record has no visible acquisition round unless corroborated live.
@@ -1387,6 +1392,7 @@ class Calculator:
         previous_notice=s.read_notice
         previous_stats=dict(s.stats)
         self.evidence.observe_shop_replacement(r,r.get('turn') or s.turn or None)
+        clean.pop('reference',None)  # Already observed before the final-view cache.
         s.ingest(clean,restart=False)
         if s.rows:self.board_memory=[m for m in self.board_memory if fits_board(m,s.rows)]
         fresh=s.marks if marks is not None and marks==previous else stable_tiles(previous,marks)
@@ -1844,14 +1850,6 @@ class Calculator:
                 grid_values,grid_mass=grid_candidate_weights(packing_state,pairs)
                 distribution=current_distribution(grid_values,grid_mass,'盘面格均候选')
             if sampled:interval=result.band
-            raw_interval=interval
-            adjusted=False
-            if stage=='最终拍卖' and not pairs and interval and caption!='线索已确定':
-                if sampled:
-                    interval=calibrated_band('sample',sampled.mean,interval,limits,FINAL_MARGINS)
-                elif quick is not None and not distribution:
-                    interval=calibrated_band('grouped' if grouped else 'quick',quick,limits,limits,FINAL_MARGINS)
-                adjusted=interval!=raw_interval
             if not distribution and not search and interval and (state.turn<2 and not cells_applied or caption=='线索已确定'):
                 distribution=price_distribution(state,prior_only=True)
             if not distribution and caption in ('按游戏参考暂估','游戏参考区间'):
@@ -1870,7 +1868,6 @@ class Calculator:
                     evidence+='\nFeasible groups only. No hit probability.'
                 else:
                     evidence+='\n按汇总线索暂估，尚未验证完整摆放'
-                if adjusted:evidence+='\nEstimated 80% interval '+span(interval)
             if result and result.temper:
                 evidence+='\nFlatter catalog prior (level 1)'
             if result and result.warning and not pairs:
@@ -1886,7 +1883,7 @@ class Calculator:
             if distribution and caption!='线索已确定':
                 display_caption='预计藏品总值 · 期望'
                 main_amount=f'{distribution.mean:,}'
-                evidence+=('\nEstimated 80% interval ' if adjusted else '\n拍前估值区间 ')+span(interval)
+                evidence+='\n拍前估值区间 '+span(interval)
             shown_mean = distribution.mean if distribution else quick
             hit = board_hit_estimate(hit_limits, state.reference, pairs, shown_mean) if caption!='已读线索冲突' else None
             if distribution and distribution.reliability_pct is not None and interval:
@@ -1943,7 +1940,7 @@ class Calculator:
                 forecast_available=False
                 center=None
             elif hit and not distribution:
-                self.forecast=(interval if adjusted else hit.support,hit.mean)
+                self.forecast=(hit.support,hit.mean)
                 if forecast_available:center=hit.mean
             if stage=='最终拍卖':
                 quote_interval,quote_caption=(interval,caption) if forecast_available else (limits,'仅按已证下限')
@@ -2172,9 +2169,9 @@ class Calculator:
                     accepted_marks=active_marks,accepted_clue_facts=list(s.stats.values()),
                     normalized_offers=offers,clue_quotes=quotes,purchase_history=[(*key,cid) for key,cid in self.purchase_history.items()],
                     reference_interval=state.reference,reference_mass_pct=reference_mass,
-                    rejected_reference=s.rejected_reference,
+                    rejected_reference=s.rejected_reference,reference_recovery=s.reference_recovery,
                     highest_grade_conflict=grade_conflict,limits=limits,interval=interval,
-                    raw_interval=raw_interval,calibrated=adjusted,
+                    raw_interval=interval,calibrated=False,
                     red_signal=red_signal,requested_red=requested,manual_red=selected,
                     red_condition_applied=applied,auto_zero=False,manual_cells=manual_cells,
                     cells_applied=cells_applied,packing_footprint=packing_footprint(logged_state),
