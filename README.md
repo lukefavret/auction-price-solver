@@ -34,6 +34,15 @@ Open the auction in the game and keep its window visible. The overlay reads the 
 The standard and compatibility builds appear in `dist`. The compatibility build uses Windows’ default capture border, cursor, and update interval. See [notices](notices/) for third-party and catalog sources.
 
 
+## Collect gameplay data
+
+Start the overlay as above, leave the game window visible, and play normally. Let the settlement warehouse finish revealing and wait for the overlay to show the settlement value before pressing **Next**. Collection starts automatically. There is no capture hotkey to press.
+
+- **Data** — `%LOCALAPPDATA%\Auction Price Calculator\diagnostics\gameplay\auctions.jsonl`
+- **Receipt and final bid images** — the `receipts` subfolder beside the data file. Each JSON record links its images by auction ID.
+
+The log stores OCR observations, forecasts and bid inputs separately. Unread fields remain unknown. Grade counts still need review from the automatically saved warehouse image. If the winning bid or a transfer is missing from both the log and its images, use the diagnostic hotkey below on the relevant game screen when available. The images can contain in-game identifiers. To disable automatic collection for a source run, set `$env:AUCTION_GAMEPLAY_LOG = '0'` before launching.
+
 ## Capture diagnostics
 
 Focus the overlay and press **Ctrl+Shift+F9** whenever you want to capture an issue. Each press saves a separate PNG of the last analyzed game frame and a text file with its OCR results and overlay state. Press **Ctrl+Shift+F10** to export the current overlay session as a ZIP. PowerShell prints the ZIP path under `%LOCALAPPDATA%\Auction Price Calculator\diagnostics`. Large sessions split into multiple ZIPs so they can be uploaded separately. Captures are saved locally and can contain in-game names or identifiers.
