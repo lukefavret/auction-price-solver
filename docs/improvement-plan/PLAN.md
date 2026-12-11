@@ -56,14 +56,14 @@ Baselines on the real set:
 
 ### 1.3 Why zzz-gavel wins on real boards
 
-zzz-gavel's average error is 7.9 points lower than the fork's (95% CI 1.3 to 14.8). Splitting the fork's extra error by what its sampler returned on each board:
+zzz-gavel's average error is 7.9 points lower than the fork's (29.7% against 21.8%; 95% CI 1.3 to 14.8). The table below splits the fork's extra error by what its sampler returned on each board. The four rows partition the same 65 boards. One collapsed board that also used the grouped fallback is counted only as collapsed.
 
 | Fork outcome | Boards | Fork MAE | gavel MAE | Share of the fork's extra error |
 | --- | --- | --- | --- | --- |
-| Collapsed: 1 or 2 accepted draws, zero-width range | 7 | 46.6% | 13.3% | 46% |
-| Grouped fallback (`calculator_groups`) | 23 | 32.5% | 27.0% | 25% |
+| Collapsed: layout ESS 1.0, zero-width range | 7 | 46.6% | 13.3% | 46% |
+| Grouped fallback (`calculator_groups`), not collapsed | 22 | 34.0% | 27.8% | 27% |
 | No distribution (bounds or quick estimate only) | 9 | 32.9% | 25.4% | 13% |
-| Normal sampler result | 26 | 20.6% | 17.9% | 14% |
+| Normal sampler result | 27 | 20.6% | 17.9% | 14% |
 
 zzz-gavel wins mainly because its sampler never fails, not because its model is better. When the fork's sampler works, the gap is under 3 points.
 
@@ -103,9 +103,9 @@ Each item gives its evidence, a lesson from zzz-gavel or another repo where one 
   - It ran 5 to 47 batches and ended at layout ESS 1.0.
   - Five boards kept only 1 or 2 draws in total.
 - With a 30 s budget, 1 of 7 recovered, so time is not the cause.
-- `partial_trials` proposes whole layouts from catalog weights and rejects any that contradict a hard fact. With 17 to 33 visible tiles, nearly every proposal is rejected.
-- On 23 more boards the grouped fallback ran. It gives equal-weight scenarios and its result depends on time.
-- These collapsed and fallback boards account for about 71% of the fork's extra error over zzz-gavel.
+- `partial_trials` already fixes the visible footprints (`anchors`, `conditional=True`) and fills only the remaining free region (`free=board^fixed`, `calculator_trials.py:668-676,794-800`). So the support is lost at a later stage: row-profile proposal, area and count bounds, clue matching, or item-identity sampling. Which stage is not yet known.
+- On 22 more boards the grouped fallback ran. It gives equal-weight scenarios and its result depends on time.
+- These collapsed and fallback boards account for about 73% of the fork's extra error over zzz-gavel.
 
 **Lesson from zzz-gavel.** `engine.estimate` (`catalog/engine.py`) draws 20,000 whole boxes and weights them by clue fit. If the effective sample size is below 400, it widens tolerances by 2.5 times per level, up to 5 levels, and records the level. It always returns a usable spread and says when it relaxed.
 
@@ -115,7 +115,7 @@ Adopt the never-collapse behaviour, not the soft treatment of exact clues. Exact
 
 1. Before publishing, require at least a minimum number of accepted draws and a minimum layout ESS. Candidates: 8 and 4. Tune them on the backtest.
 2. Below the threshold, escalate in this order:
-   1. Propose hidden items conditioned on the visible tiles. Fill only the dark region, instead of proposing whole layouts and rejecting most of them.
+   1. Add rejection-stage diagnostics to `partial_trials` and `sample_board`: count proposals lost at profile, area and count bounds, clue matching and identity sampling, and log them with the forecast. Run them on the 7 collapsed boards to find the stage that loses support, then fix that stage's proposal.
    2. Run a tempered pass: keep exact facts hard, and soften only the prior-shape terms (catalog weight, bottom-empty and tail weights) until the ESS target is met. Report the temper level, as gavel reports `relax_level`.
    3. Only then use the grouped fallback. Label it as a rough estimate, with a wide band.
 3. Never display a zero-width range unless the facts determine the total exactly (`线索已确定`).
@@ -168,10 +168,14 @@ Luke reports that Z is uncommon in Rising Star. That conflicts with these logs: 
 - Across 79 matches with repeated reads, every drop in L was an OCR truncation, for example 5,386,450 read as 5,386.
 - U decreased in 66 matches.
 - The settled value exceeded U in 8 of 68 matches.
-- `23d7da9` already labels the reference as advisory in the display and reports forecast weight inside it. Four model paths still treat U as a box cap:
+- `23d7da9` already labels the reference as advisory in the display and reports forecast weight inside it. Several model paths still treat U as a box cap:
   - `calculator_model.py:968-975`: `situation()` down-weights whole-box analogs outside [L, U] to 0.2. This affects the round-1 prior and clue valuation.
   - `calculator_model.py:1459`: `simulate_board` keeps only values in [L, U] for turn < 2.
   - `calculator_model.py:1553`: `simulate_board` drops values above U for turn < 2.
+  - `calculator_model.py:1427-1431`: `board_hit_estimate` narrows the feasible support to [L, U].
+  - `calculator_model.py:1651-1662`: `valuation` clips the displayed band to [L, U].
+  - `calculator_model.py:1699-1714`: `_valuation` intersects the proven limits with [L, U].
+  - `auction_calculator.py:168-169`: `initial_hit` rejects an estimate whose proven lower bound exceeds U.
   - `auction_calculator.py:1834-1838`: when no sampled distribution exists, the displayed interval is clipped to [L, U] and captioned `按游戏参考暂估`.
 
 **Lesson from zzz-gavel.**
@@ -183,9 +187,9 @@ Luke reports that Z is uncommon in Rising Star. That conflicts with these logs: 
 
 1. Keep L as a running maximum across reads within an auction. A read that lowers L is an OCR error: drop it and log it.
 2. Use L as a hard lower bound on the whole box in every estimator path.
-3. Remove U from whole-box logic in the four places above. Keep showing U as advisory.
+3. Remove U from whole-box logic in every place above. Keep showing U as advisory.
 
-**Done when.** No code path filters or penalizes whole-box values above U. A unit test covers an L read that drops. Backtest MAE does not regress.
+**Done when.** No code path filters or penalizes whole-box values above U. Unit tests cover an L read that drops, and a board whose feasible totals lie above U, which must keep that support in every path above. Backtest MAE does not regress.
 
 ### P1.4. Remove or refit the New Money tail penalty
 

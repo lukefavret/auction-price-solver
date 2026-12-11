@@ -33,7 +33,7 @@ The plan is based on two sources:
 
 ## Key findings to act on (details and evidence in PLAN.md)
 
-1. **The sampler collapses or falls back on well-revealed boards.** On 7 of 65 real boards the layout ESS was 1.0 and the range had zero width. On 23 more, the grouped fallback ran. This is not caused by time limits, and it is most of the error gap to zzz-gavel. (P1.1)
+1. **The sampler collapses or falls back on well-revealed boards.** On 7 of 65 real boards the layout ESS was 1.0 and the range had zero width. On 22 more, the grouped fallback ran. This is not caused by time limits, and it is most of the error gap to zzz-gavel. The visible footprints are already fixed during sampling, so the next step is to find which later stage rejects the proposals. (P1.1)
 2. **The New Money prior is unrealistic.**
    - `ROOMS[50000]` clamps Z to 0–1 and S to 2–10.
    - The bank averages 60 occupied cells against 102 on real boxes.
