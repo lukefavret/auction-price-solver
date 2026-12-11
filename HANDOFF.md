@@ -1,67 +1,59 @@
-# Handoff: inference hardening, replay and clue economics
+# Handoff: improvement plan from the real-data solver comparison
 
-**Describes:** branch `claude/project-thread-l0884p`, code up to commit **`ecb6495`** (the parent of the commit that adds this file). Base: `integration/evidence-ui` at `5aea01c`. Pull request: lukefavret/auction-price-solver#1.
+**Describes:** `integration/evidence-ui` code at commit **`23d7da9`**, the parent of the commit that adds this file. That commit is docs-only. Branch: `claude/project-thread-0iwh3b`.
 
 **Staleness check before using this file:**
 
 ```sh
-git log --oneline ecb6495..HEAD -- . ':!HANDOFF.md'
+git log --oneline 23d7da9..HEAD -- . ':!HANDOFF.md' ':!docs/improvement-plan'
 ```
 
-If that prints any commit, code has changed since this handoff was written. Treat this file as history and re-verify against the code. If `ecb6495` is not an ancestor of `HEAD`, this file does not describe your branch.
+If that prints any commit, code has changed since this handoff was written. Re-verify the file and line references in the plan before acting on them. If `23d7da9` is not an ancestor of `HEAD`, this file does not describe your branch.
 
-Full detail is in `docs/inference-hardening/REPORT.md`.
+## What this change is
 
-## What was done (all committed, tests pass)
+It adds `docs/improvement-plan/PLAN.md`, a prioritized plan with evidence for each item. No code changed.
 
-| Commit | Change | Key files |
-| --- | --- | --- |
-| `7391368` | A lobby or Agent Selection frame seen during an auction needs a second consecutive read before `next_game()`. One misread used to wipe every clue, including locked and manual ones. | `auction_calculator.py` (`menu_candidate`, `IN_AUCTION`) |
-| `0187246` | `SearchResult` records `attempts`, `stop`, `reproducible`, `layout_ess` and a layout-clustered `mcse`. `BoardSearch(max_attempts=n)` reproduces any displayed intermediate result exactly. Gameplay forecasts log these values. | `calculator_live.py` |
-| `849dc2d` | Every displayed EV change is attributed to `evidence`, `inputs`, `method` or `sampling`. The full list is logged as `evidence_ev_trace`, and Forecast changes shows the cause. No smoothing. | `auction_evidence.py` (`forecast`), `evidence_panel.py` |
-| `4da8c05`, `a84d311` | Replayable per-auction input streams in `gameplay/replays/<auction_id>.json.gz`. Each holds frames with repeat counts and capture clocks, manual evidence requests and settings changes. `session_replay.py` replays a stream deterministically and is also a CLI. Set `AUCTION_REPLAY_LOG=0` to disable recording. | `session_replay.py`, `auction_calculator.py` hooks |
-| `62f2052` | Clue-auction ceiling = highest price `p`, in steps of 100, where `EVOI(p) − p > 0`, with `wallet − p` left for the final bid. Sunk costs are excluded. Denial value is `None` (unmodeled, never added). Every step of the step-function is checked. `marginal_outcome` was refactored into `decision_paths`, with byte-identical outputs. | `clue_value.py`, `calculator_model.py` (`decision_paths`, `clue_bid`, `offers_for`) |
-| `e1b7f14` | The details text shows the sampled EV's standard error and effective layout count, with a warning below 8. | `auction_calculator.py`, `english_ui.py` |
-| `c5db5ed` | A personal clue is no longer duplicated as a Public or Auction clue. Card text needs two same-stage, same-round frames, and the same card from another channel in the same round resolves to the existing row, so exclusions apply to the copies. | `auction_evidence.py` (`observe_cards`, `find_card`) |
-| `cb65c8d`, `ecb6495` | Report and README docs. | `docs/inference-hardening/REPORT.md`, `README.md` |
+The plan is based on two sources:
 
-## How to test
+- `docs/inference-hardening/REPORT.md`: the earlier hardening work, merged as PR #1.
+- A benchmark of this fork, Nerou2, Wuwang777/zzz-auction and JohnathanT55/zzz-gavel. It ran on 69 real settled matches from Wuwang777's published logs and on 136 synthetic boards built from them.
 
-The container's Python 3.13 has no tkinter. Use Python 3.12 with `python3-tk` and `xvfb`, then install numpy 2.5.5, opencv-python-headless, highspy 1.16.1, onnxruntime 1.32.0 and tesserocr 2.13.0.
+## State of the code at 23d7da9
 
-```sh
-OPENBLAS_NUM_THREADS=1 xvfb-run -a python -m unittest discover -s tests
-```
+- Tests: `OPENBLAS_NUM_THREADS=1 xvfb-run -a python -m unittest discover -s tests` runs **82 tests, OK, 1 expected failure** (F1). Use Python 3.12 with `python3-tk` and `xvfb`, and install numpy 2.5.5, opencv-python-headless, highspy 1.16.1, onnxruntime 1.32.0 and tesserocr 2.13.0.
+- Everything in REPORT.md still holds:
+  - Evidence store.
+  - Lobby-misread guard.
+  - EV-change attribution.
+  - Replay streams.
+  - Clue EVOI ceiling.
+  - Clue de-duplication.
+- `23d7da9` labels the game reference as advisory in the display and reports forecast weight inside it. The model paths listed in PLAN P1.3 still treat the reference high as a cap.
 
-Expected at `ecb6495`: **71 tests, OK, 1 expected failure** (F1 `test_f1_bid_improves_expected_result_after_sunk_costs`, intentionally left as is). New test files: `test_evidence_state.py`, `test_reproducibility.py`, `test_session_replay.py`, `test_clue_value.py`.
+## Key findings to act on (details and evidence in PLAN.md)
+
+1. **The sampler collapses or falls back on well-revealed boards.** On 7 of 65 real boards the layout ESS was 1.0 and the range had zero width. On 23 more, the grouped fallback ran. This is not caused by time limits, and it is most of the error gap to zzz-gavel. (P1.1)
+2. **The New Money prior is unrealistic.**
+   - `ROOMS[50000]` clamps Z to 0–1 and S to 2–10.
+   - The bank averages 60 occupied cells against 102 on real boxes.
+   - Real boxes hold 2 or more Z in 28% of matches.
+
+   Z must be possible in both rooms. (P1.2)
+3. **The reference range is handled as a box range.** L is a hard, monotone minimum; drops in L are OCR errors. U is advisory only and must leave the whole-box logic. (P1.3)
+4. **The `tail_weight` 8M penalty contradicts real data.** 31% of real New Money boxes settled above 8M. (P1.4)
+5. **Bands are overconfident.** 80% bands cover about 54% of outcomes. (P2.1)
 
 ## Do not do
 
-- Do not promote F2/F3 (`AUCTION_SELECTION_EXPERIMENT`) out of experiment or shadow mode. It is unverified.
-- Do not "fix" F1 until F9 (loser compensation, winner charges) is confirmed from receipts.
-- Do not hide EV moves with smoothing. They are attributed on purpose.
-- Do not treat the clue ceiling's opponent model as verified (see below).
+- Do not soften exact clue facts to fix sampling. Temper only the prior-shape terms (PLAN section 3).
+- Do not adopt auto-click, gamepad, auto-loop, LLM or MCP control from the other repos.
+- Do not promote F2/F3 (`AUCTION_SELECTION_EXPERIMENT`).
+- Do not fix F1 until F9 is confirmed from the game's settlement screen. Wuwang777's `rebate` field is computed, not observed.
+- Do not hide EV moves with smoothing.
+- Do not touch the `english-ocr` branch.
 
-## Open risks and unverified assumptions
+## Suggested first steps
 
-- **Sampling noise on sparse boards.** The layout ESS can be about 3, giving roughly 10% EV moves on unchanged evidence. This is measured and shown but not reduced. Any fix should be validated by replaying real streams.
-- **Live and replay differ in sampling.** The live overlay shows time-limited intermediate results, while replay solves to completion. `attempts` in the logs reproduces a live number exactly.
-- **Clue ceiling assumptions.**
-  - Rival final bids are fixed thresholds from synthetic-bank quantiles.
-  - Loser compensation is 0.25 (F9, unverified).
-  - The estimates are cross-fitted regressions.
-  - There is no rollout of later rounds.
-  - The clue-bid increment is assumed to be 100, not read from the game.
-  - Denial value is unmodeled.
-- **F15 is still present but unreachable.** `simulated_hit_rate` → `simulate_board` has no caller, and that path also raises a shape `ValueError` on 6-row boards.
-- **Minor known items.**
-  - A personal numeric clue on a frame misclassified as public enters `Match.shared`, which only the legacy `analyze` path uses.
-  - `Match.ingest(restart=None)` re-initialises without the evidence store. This path is dormant because the overlay always passes `restart=False`.
-- **Not run in live Windows gameplay.** Everything above was verified headlessly.
-
-## Suggested next steps
-
-1. Play a few sessions on Windows and run `python session_replay.py <auctions.jsonl> --out report.json`. Confirm the evidence, inputs and method causes match the live trace. Measure how often sampling moves of 10% or more occur.
-2. Use the logged `layout_ess` and `mean_standard_error` to decide whether to give low-ESS boards more batches or better proposals. Compare candidates by replaying the same streams.
-3. Settle F9 from receipts. That unblocks F1 and the clue ceiling's compensation term.
-4. Read the clue-auction bid increment from the game and use it as the ceiling step.
+1. Build the backtest command (PLAN P0). The comparison scripts in the project files (`solver-comparison/scripts/bench.py`, `audit.py`, `diag.py`) show how to drive the estimator on recorded boards.
+2. Apply the reference fix (P1.3), then the never-collapse sampler (P1.1). Re-measure after each.
