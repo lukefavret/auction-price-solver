@@ -25,6 +25,17 @@ Open the auction in the game and keep its window visible. The overlay reads the 
 - During final bidding, the calculator uses its most complete verified board and continues reading bids and settlement status. If clues conflict, open the game’s acquired-clues history and scroll through the entries so the overlay can check them again.
 - Settlement shows the actual item value and compares it with the estimate from before bidding. The signed difference is actual value minus the pre-auction reference value.
 
+## Manage clues during play
+
+Open **Evidence** or press **F6**. The **Clues** tab shows parsed values, their source, and the acquisition round when known. Offered cards have their own status. An offered red clue can still provide the existing red-grade signal. The row shows **Offered · Signal** when it does.
+
+- Select an acquired clue to **Lock**, **Unlock**, **Exclude**, or **Restore** it. Double-click to edit the value. An edit locks the correction. The overlay holds the established value when OCR reports a conflict and shows the competing reading when you select the row.
+- Use **+ Add clue** to search the catalog by text or clue ID. Enter the value or category if prompted. Choose the source and round when known, then select **Add & lock**. Leave the round blank to use the current round for a new clue. Drawer reads with no live match show an unknown acquisition round.
+- **Forecast changes** shows effective derived inputs and records EV moves of at least 10% and 10,000 coins. Select a move to see the input changes since the previous estimate. If the inputs stayed the same, the row identifies an estimate refinement.
+- Move or resize the overlay using the window frame. It remembers the size for the next launch. Estimates and recommendations occupy fixed space, and longer details scroll.
+
+Capture and valuation continue automatically. Evidence is cleared when the next auction starts. The existing gameplay log stores `automatic_clue_observations`, `manual_clue_corrections`, and `evidence_ev_changes` in separate arrays for each auction. The F2/F3 modes continue to use the `AUCTION_SELECTION_EXPERIMENT` setting. [Experiment documentation](docs/remediation/f2-f3/INTEGRATION.md)
+
 ## Build Windows executables
 
 ```powershell

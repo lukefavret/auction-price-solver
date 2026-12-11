@@ -64,7 +64,8 @@ class PeakOutline:
         public=stage=='公共线索' and any(peak_outline(t) for t in frame.get('confirmed_text',()))
         now=frame.get('captured',monotonic())
         if (won or public) and not self.received:self.receipt_time=now
-        self.received |= bool(won or public or record and self.previous_record)
+        self.received |= bool(won or public or record and self.previous_record or
+                              any(peak_outline(t) for t in frame.get('manual_reveals',())))
         self.previous_record=record
         if self.before and self.before[0]!=phase:self.before=None
         if self.public_baseline and (turn!=self.public_baseline[0] or stage not in ('线索购买','公共线索')):
@@ -244,7 +245,8 @@ class PeakReveal:
         won=[o['slot'] for o in offers if o['slot'] in receipts and is_peak(o)]
         public=stage=='公共线索' and any(t.rstrip('。')==FULL_PEAK for t in frame.get('confirmed_text',()))
         record=stage=='线索记录' and any(t.rstrip('。')==FULL_PEAK for t in frame.get('skill_text',()))
-        self.received |= bool(won or public or record and self.previous_record)
+        self.received |= bool(won or public or record and self.previous_record or
+                              any(t.rstrip('。')==FULL_PEAK for t in frame.get('manual_reveals',())))
         if (won or public) and self.receipt_time is None:self.receipt_time=frame.get('captured')
         self.previous_record=record
         if marks is None:return

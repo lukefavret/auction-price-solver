@@ -1,5 +1,6 @@
 """Standalone Windows auction calculator, using only the current player's evidence."""
 import ctypes
+from copy import deepcopy
 import os
 from dataclasses import dataclass,replace
 from functools import lru_cache
@@ -26,8 +27,7 @@ from calculator_model import comparable_price_samples, category_value_spans
 from clue_rules import rule,prefers_unmarked,names_red_grade
 from calculator_replay import Display, TABLE_TITLES, covered_space_text, load_replay, write_replay
 from calculator_backdrop import CalculatorBackdrop
-from calculator_dock import EdgeDock
-from category_evidence import CategoryReveals
+from category_evidence import CategoryReveals, grade_reveal, reveal_message
 from peak_reveal import FULL_PEAK,PeakReveal,RepeatReveal
 from selection_reveal import SelectionReveal
 from live_tables import LiveTables, RedCaseTable, amount, span as table_span
@@ -36,13 +36,20 @@ from grade_forecast import short_clue
 from match import Match
 from source import GameSource,find_game,u
 from evidence import acquired_badge,clue_card_image
-from vision import Vision,grid_rows,number,score,tile_quality,red_art_absent,X0,Y0,DX,DY
+from vision import Vision,grid_rows,number,parse_stat,score,tile_quality,red_art_absent,X0,Y0,DX,DY
+from auction_evidence import AuctionEvidence, Catalog, SOURCES, fact_key, interval as clue_interval, owns_offer
+from evidence_panel import EvidencePanel
+from overlay_layout import ScrollRegion, dimensions
+
 
 TITLE='Auction Price Calculator'
 REVIEW_CLUES='打开游戏的「已有线索」，在「记录」页上下滚动。计算器会按读到的线索自动核对并重算。'
 PICKER='挽昼 蕾米埃尔 雅 薇薇安 卡芙卡 南宫羽 佩洛伊斯 艾莲 赛维里安 叶瞬光 菲欧妮 妮可'.split()
 ITEM_BY_ID={item['id']:item for item in ITEMS}
 RED_CLUES={cid for cid,text in TEXT.items() if names_red_grade(text)}
+
+
+CLUE_CATALOG=Catalog(TEXT,parse_stat)
 
 
 class CalculatorVision(Vision):
@@ -254,6 +261,27 @@ class BoardRead:
         return fields,ids,area,self.dark_tail,len(self.dark_cells)
 
 
+@dataclass(frozen=True)
+class ForecastInput:
+    frame: dict
+    clue_reads: list
+    chosen: BoardRead
+    observed: BoardRead
+    fresh: list
+    marks: list | None
+    raw_marks: list | None
+    previous: list | None
+    rejected: int
+    stable_dark: frozenset
+    bottom_history: tuple
+    market_key: tuple
+    last_menu: tuple
+    role: str
+    room_signal: int | None
+    reference: tuple | None
+    settings_only: bool
+
+
 def reconcile_records(receipts,all_facts,marks,rows,reference,entry,turn,evaluate):
     """Keep verified receipts, then restore compatible board evidence in batches."""
     facts=list(receipts)
@@ -347,6 +375,14 @@ class RevealCoverage:
                 cid=next((k for k,t in TEXT.items() if t.rstrip('。')==msg.rstrip('。')),None)
                 if cid:got[(*phase,0)]=cid
         new=[]
+        for when,source,slot,row_id,cid in frame.get('manual_awards',()):
+            stage=next((stage for stage,label in SOURCES.items() if label==source),None)
+            if stage not in ('线索购买','线索拍卖'):
+                continue
+            effect=rule(TEXT[cid])
+            if prefers_unmarked(effect) and not effect.select and effect.scope=='全部' and not effect.categories:
+                key=(when,stage,slot if slot is not None else -row_id)
+                self.awards[key]=effect.take
         for key,cid in got.items():
             if key in self.seen_awards or cid not in TEXT:continue
             self.seen_awards.add(key)
@@ -650,6 +686,8 @@ class Calculator:
     def __init__(self,history_path=None,legacy_path=None,*,previous_folder=None):
         self.stop=Event();self.paused=Event()
         self.diagnostic_requests=SimpleQueue()
+        self.evidence_requests=SimpleQueue()
+        self.evidence_error=None
         self.capture_archive=CaptureArchive(Path(os.environ['LOCALAPPDATA'])/'Auction Price Calculator'/'diagnostics')
         self.gameplay=None
         mode=os.environ.get('AUCTION_SELECTION_EXPERIMENT')
@@ -681,7 +719,7 @@ class Calculator:
         self.settings_edit=Event()
         self.reset()
 
-    def reset(self):
+    def reset(self,*,preserve_evidence=False):
         self.selection_reveal=SelectionReveal(TEXT)
         self.selection_pair=None
         self.selection_failed_states=set()
@@ -697,8 +735,8 @@ class Calculator:
         self.final_view=None
         self.final_settings=None
         self.next_phase=None
+        self.restart_candidate=None
         self.checking_final_records=False
-        self.final_record_reveals=set()
         self.failed_board_states=set()
         self.retry_records=False
         self.final_controls={}
@@ -707,8 +745,13 @@ class Calculator:
         self.gameplay_quote=None
         self.board_hidden=False
         if self.live:self.live.clear()
-        self.session=Match()
+        if not preserve_evidence:self.evidence=AuctionEvidence(CLUE_CATALOG)
+        self.evidence_frames=[]
+        self.evidence_context=None
+        self.final_record_signature=None
+        self.session=Match(evidence=self.evidence)
         self.previous_stage=''
+        self.publish_evidence()
         self.own_role=''
         self.last_seen=''
         self.preview_role=''
@@ -747,6 +790,104 @@ class Calculator:
         self.clue_notice=''
         self.notice_categories=()
 
+    def publish_evidence(self):
+        evidence=self.evidence
+        self.evidence_view=(evidence.auction,evidence.version,self.previous_stage,
+                            tuple(evidence.rows.values()),evidence.visible_offers(),evidence.facts_in_use,
+                            evidence.model_facts,evidence.signals_in_use,tuple(evidence.ev_changes))
+
+    def track_evidence_forecast(self,state,mean,provisional,red_signal,*,blocked=False):
+        evidence=self.evidence
+        facts=state.facts
+        rows=[]
+        used=set()
+        for row in evidence.rows.values():
+            if not row.fact or row.excluded:
+                continue
+            key='/'.join(fact_key(row.fact))
+            lo,hi=map(float,clue_interval(row.fact))
+            if any(k==key and lo<=a<=b<=hi for k,a,b in facts):
+                rows.append(row.id)
+                used.add(key)
+        signals=[]
+        tracker=self.category_reveals
+        for row in evidence.rows.values():
+            if row.fact or row.excluded:
+                continue
+            revealed=reveal_message(row.text)
+            grade=grade_reveal(row.text)
+            phase=next((phase for phase,source in SOURCES.items() if source==row.source),None)
+            slot=row.slot if row.slot is not None else -row.id if row.manual else 0
+            draw=(row.round,phase,slot) in self.reveal_coverage.awards
+            if (draw or any(cat in tracker.promised or cat in tracker.clued_categories for cat in revealed) or
+                    grade and grade[0] in tracker.grade_fields or
+                    row.cid in (14001,14002) and (self.peak_reveal.received or self.peak_reveal.outline.received) or
+                    row.cid and any(event['id']==row.cid and event['target'] is not None and
+                                    (row.round is None or event['turn']==row.round) for event in self.selection_reveal.events)
+                    and any(key.startswith('选中/') for key,_,_ in facts) or red_signal and names_red_grade(row.text)):
+                rows.append(row.id)
+        rows.extend(evidence.red_rows)
+        if red_signal:
+            signals.append('Red clue signal')
+        if self.reveal_coverage.awards:
+            signals.append(f'Awarded random draws {sum(self.reveal_coverage.awards.values())}')
+        if state.space and state.space.covered_count is not None:
+            signals.append(f'Verified reveal coverage {state.space.covered_count}')
+        signals.extend(english(f'{cat} · {", ".join(sorted(fields))}')
+                       for cat,fields in sorted({**tracker.promised,**tracker.grade_fields}.items()))
+        signals.extend('Provisional · '+english(' · '.join((*fact_key(fact),str(fact['value']),
+                        SOURCES.get(self.previous_stage,'OCR'))))+f' · R{self.session.turn or "?"}'
+                       for fact in provisional)
+        if blocked:
+            signals.append('Evidence conflict · estimate unavailable')
+        inputs=(('Board observations', (state.tiles,state.floors,state.rows,state.space)),
+                ('Game reference range', state.reference), ('Round',state.turn), ('Room',state.entry),
+                ('Red count override',self.manual_red), ('Occupied cells override',self.manual_cells))
+        evidence.forecast(mean,facts,inputs,rows,signals)
+        evidence.model_facts=tuple((key,low,high) for key,low,high in facts if key not in used)
+        self.publish_evidence()
+
+    def apply_evidence_requests(self):
+        changed=False
+        rebuild=False
+        while True:
+            try:auction,action,row_id,fields=self.evidence_requests.get_nowait()
+            except Empty:break
+            try:
+                if auction!=self.evidence.auction or self.evidence_context is None or self.previous_stage=='结算':
+                    raise ValueError('The auction has ended or changed.')
+                before=self.evidence.version
+                self.evidence.correct(action,row_id,turn=self.session.turn,index=len(self.evidence_frames)-1,**fields)
+                changed |= self.evidence.version!=before
+                rebuild |= self.evidence.reveal_overrides
+                self.evidence_error=None
+            except ValueError as error:
+                self.evidence_error=str(error)
+        if not changed:
+            return
+        if rebuild:
+            self.category_reveals=CategoryReveals()
+            self.reveal_coverage=RevealCoverage()
+            self.peak_reveal=PeakReveal()
+            self.repeat_reveal=RepeatReveal()
+            self.red_clue_seen=False
+            self.evidence.red_rows.clear()
+            for index,sample in enumerate(self.evidence_frames):
+                self.observe_clue_frame(sample,index)
+            self.evidence.reveal_overrides=False
+        self.session.sync_evidence()
+        self.refresh=None
+        self.preview_key=self.preview=self.preview_hit=None
+        self.last_priced_view=None
+        self.retry_records=False
+        self.final_settings=None
+        self.clue_notice=''
+        self.notice_categories=()
+        self.publish_evidence()
+        self.output=self.forecast_frame(time.monotonic(),self.room_choice or self.detected_entry,self.manual_cells,
+                                        observe_bid=False)
+        self.record_gameplay_forecast(self.output)
+
     def close_gameplay_log(self,status):
         self.record_selection_pair()
         if self.gameplay:
@@ -754,6 +895,10 @@ class Calculator:
                 if self.gameplay.auction is not None and status!='settled':
                     self.selection_reveal.finish()
                     self.gameplay.auction['selection_reveals']=freeze(self.selection_reveal.events)
+                if self.gameplay.auction is not None:
+                    self.gameplay.auction.update(automatic_clue_observations=self.evidence.observations,
+                                                 manual_clue_corrections=self.evidence.corrections,
+                                                 evidence_ev_changes=self.evidence.ev_changes)
                 self.gameplay.finish(status)
             except OSError as error:print(f'Gameplay log write failed: {error}',flush=True)
 
@@ -823,7 +968,7 @@ class Calculator:
         if self.previous_stage!='结算':
             snapshot=self.forecast,self.operator,self.own_role,self.room_choice or self.detected_entry
             views=self.round_views
-            self.reset()
+            self.reset(preserve_evidence=True)
             self.round_views=views
             self.forecast,self.operator,self.review_role,self.review_entry=snapshot
             self.previous_stage='结算'
@@ -1049,12 +1194,15 @@ class Calculator:
     def feed(self,r):
         started=r.get('_read_started',time.monotonic()) if r else time.monotonic()
         if r is None:
-            self.next_phase=None
+            self.next_phase=self.restart_candidate=None
             if self.final_board and self.final_view:return replace(self.final_view,action='')
             return self.settlement({}) if self.previous_stage=='结算' else self.obscured_view()
         self.board_hidden=False
         stage=r['stage']
-        if stage=='结算':return self.settlement(r)
+        if stage=='结算':
+            view=self.settlement(r)
+            self.publish_evidence()
+            return view
         if self.previous_stage=='结算':
             if stage not in ('选场','角色选择','线索购买','公共线索','线索拍卖'):
                 return self.settlement({})
@@ -1070,15 +1218,12 @@ class Calculator:
                 return replace(self.final_view,action='')
             self.checking_final_records=True
             facts=[f for f in r.get('verified_stats',()) if f.get('owner') in ('1P','公共')]
-            revised=dict(self.session.stats)
-            for fact in facts:Match.store(revised,fact)
-            reveals=set(r.get('confirmed_reveals',()))
-            if (not self.retry_records and revised==self.session.stats and reveals<=self.final_record_reveals and
-                    not (r.get('red_clue_visible') and not self.red_clue_seen)):
+            checked_record={key:r[key] for key in ('confirmed_reveals','skill_text','clue_sources',
+                            'ocr_clues','prior_reveals','record_outlines','red_clue_visible') if key in r}
+            checked_record.update(stats=facts,verified_stats=facts)
+            if not self.retry_records and checked_record==self.final_record_signature:
                 return self.final_view
-            self.final_record_reveals.update(reveals)
-            checked_record=dict(stats=facts,verified_stats=facts,red_clue_visible=r.get('red_clue_visible',False),
-                                confirmed_reveals=tuple(sorted(reveals)),clue_sources=r.get('clue_sources',{}))
+            self.final_record_signature=checked_record
             stage='最终拍卖'
             r=dict(stage=stage,final=self.final_controls,_settings_only=True)
         elif stage=='最终拍卖':
@@ -1096,10 +1241,16 @@ class Calculator:
             turns={t for e in rooms for t in (2,3,4) if fee==e*(5-t)}
             if len(turns)==1:r=dict(r,turn=turns.pop())
         self.previous_fee=fee
-        if r.get('turn') and ((s.turn and r['turn']<s.turn) or
+        restart=(r.get('turn') and stage in SOURCES and ((s.turn and r['turn']<s.turn) or
             (r['turn']==1 and stage=='线索购买' and (self.previous_stage=='最终拍卖' or
-             s.spent is not None and r.get('spent') is not None and r['spent']<s.spent))):
+             s.spent is not None and r.get('spent') is not None and r['spent']<s.spent))))
+        if restart:
+            candidate=(stage,r['turn'])
+            if candidate!=self.restart_candidate:
+                self.restart_candidate=candidate
+                return self.last_priced_view or self.output
             self.next_game();s=self.session;self.preview_role=''
+        self.restart_candidate=None
         self.previous_stage=stage
         signal={250000:50000,500000:100000}.get(r.get('final',{}).get('step'))
         if not signal and r.get('turn') in (2,3,4) and r.get('fee'):
@@ -1160,6 +1311,9 @@ class Calculator:
         if rejected:r['board_complete']=False
         clean=dict(r,manual_roles=[self.own_role,'','',''],reference=stable_reference,early_role='',offers=[],
                    stats=[f for f in r.get('stats',[]) if f.get('owner','1P') in ('1P','公共')])
+        if checked_record:
+            # A record has no visible acquisition round unless corroborated live.
+            clean['stage']='线索记录'
         previous=s.previous
         previous_notice=s.read_notice
         previous_stats=dict(s.stats)
@@ -1257,18 +1411,23 @@ class Calculator:
                     self.purchase_history.pop(key,None)
                 received=offer.get('obtained') if not public else offer.get('won') and offer.get('who')==1
                 if received and offer.get('id') in TEXT:self.purchase_history[key]=offer['id']
+        complete=bool(r.get('board_complete') and not rejected and marks is not None and marks==previous)
+        # Preserve the same normalized capture and actual board sequence for replay
+        # after a manual reveal correction. Raw capture remains in GameplayLog.
+        clue_frame=dict(r,stage='线索记录') if checked_record else r
+        sample=(deepcopy(clue_frame),self.own_role,s.turn,deepcopy(marks),deepcopy(self.board_memory),complete)
+        index=len(self.evidence_frames)
+        self.evidence_frames.append(sample)
+        self.evidence.observe_cards(clue_frame,s.turn,index)
+        s.sync_evidence()
         tracker=self.category_reveals
         previous_awards=len(tracker.awards)
-        acquired=[TEXT[o['id']] for o in r.get('offers',()) if o.get('id') in TEXT and
-                  ((stage=='线索购买' and o.get('obtained')) or
-                   (stage=='线索拍卖' and o.get('won') and o.get('who')==1))]
-        tracker.observe(dict(r,awarded_reveals=acquired,board_complete=r.get('board_complete') and not rejected),
-                        self.own_role,s.turn,marks,self.board_memory)
+        self.observe_clue_frame(sample,index)
         if len(tracker.awards)>previous_awards:
             source,text,self.notice_categories=tracker.last_award
             self.clue_notice='已读取'+source+'线索　'+text.rstrip('。.')
         elif s.read_notice and s.read_notice!=previous_notice:
-            source={'线索购买':'个人','线索拍卖':'竞拍','公共线索':'公共'}.get(stage,'')
+            source=SOURCES.get(stage,'')
             for key,stat in s.stats.items():
                 if previous_stats.get(key)==stat:continue
                 if stat.get('source')=='技能记录':source='角色'
@@ -1279,21 +1438,50 @@ class Calculator:
             if not same_record and (not self.notice_categories or content.rstrip('。.')!=self.clue_notice.split('　',1)[-1]):
                 self.clue_notice='已读取'+source+'线索　'+content.rstrip('。.')
                 self.notice_categories=()
-        coverage=self.reveal_coverage
-        complete=bool(r.get('board_complete') and not rejected and marks is not None and marks==previous)
-        coverage.observe(r,s.turn,marks,complete)
-        self.peak_reveal.observe(r,s.turn,marks,complete,TEXT,self.own_role)
-        self.repeat_reveal.observe(r,s.turn,marks,complete,TEXT)
         if self.gameplay or self.selection_mode=='1':
             self.selection_reveal.observe(r,s.turn,marks,complete,self.own_role)
+        self.evidence_context=ForecastInput(
+            frame=r,clue_reads=clean['stats'],chosen=chosen,observed=observed_board,
+            fresh=fresh,marks=marks,raw_marks=raw_marks,previous=previous,rejected=rejected,
+            stable_dark=stable_dark,bottom_history=bottom_history,market_key=market_key,
+            last_menu=last_menu,role=name,room_signal=signal,reference=reference,settings_only=settings_only)
+        self.publish_evidence()
+        return self.forecast_frame(started,entry,manual_cells)
+
+    def observe_clue_frame(self,sample,index):
+        raw,role,turn,marks,memory,complete=sample
+        frame=self.evidence.filter_frame(raw,turn,index)
+        stage=frame['stage']
+        acquired=[TEXT[o['id']] for o in frame.get('offers',()) if o.get('id') in TEXT and owns_offer(stage,o)]
+        self.category_reveals.observe(dict(frame,awarded_reveals=acquired),role,turn,marks,memory)
+        self.reveal_coverage.observe(frame,turn,marks,complete)
+        self.peak_reveal.observe(frame,turn,marks,complete,TEXT,role)
+        self.repeat_reveal.observe(frame,turn,marks,complete,TEXT)
+        for offer in frame.get('offers',()):
+            if not owns_offer(stage,offer) and (offer.get('red_clue_visible') or offer.get('id') in RED_CLUES):
+                row=self.evidence.offer_row(SOURCES.get(stage),turn or None,offer)
+                if row:self.evidence.red_rows.add(row.id)
+        self.red_clue_seen |= bool(frame.get('red_clue_visible') or
+            any(o.get('red_clue_visible') or o.get('id') in RED_CLUES for o in frame.get('offers',())) or
+            any(names_red_grade(t) for key in ('text','confirmed_text','skill_text','confirmed_reveals','manual_reveals')
+                for t in frame.get(key,())))
+
+    def forecast_frame(self,started,entry,manual_cells,*,observe_bid=True):
+        context=self.evidence_context
+        r=context.frame
+        stage=r['stage']
+        s=self.session
+        chosen,observed_board=context.chosen,context.observed
+        marks,stable_dark=context.marks,context.stable_dark
+        bottom_history=context.bottom_history
+        eligible_stage=stage in ('线索购买','线索拍卖')
+        public=stage=='线索拍卖'
+        tracker=self.category_reveals
+        coverage=self.reveal_coverage
         direct_stats=list(s.stats.values())
         clued_categories=set(tracker.promised)|tracker.clued_categories|{f['scope'] for f in direct_stats}
-        if not self.red_clue_seen:
-            self.red_clue_seen=bool(r.get('red_clue_visible') or
-                any(o.get('red_clue_visible') or o.get('id') in RED_CLUES for o in r.get('offers',())) or
-                any(names_red_grade(t) for t in (*r.get('text',()),*r.get('confirmed_text',()),*r.get('skill_text',()),
-                                                  *r.get('confirmed_reveals',()))) or
-                any(f['scope']=='Z' and float(f['value'])>0 for f in direct_stats))
+        red_signal=self.red_clue_seen or any(f['scope']=='Z' and float(f['value'])>0 or
+            f['scope']=='全部' and f['kind']=='最高品质' and float(f['value'])==GRADES.index('Z') for f in direct_stats)
         grade=self.peak_reveal.grade
         peak_ranks={GRADES.index(grade)} if grade else self.peak_reveal.outline.ranks
         if len(peak_ranks)<len(GRADES) and not any(f['scope']=='全部' and f['kind']=='最高品质' for f in direct_stats):
@@ -1305,7 +1493,7 @@ class Calculator:
                 direct_stats.append(fact)
         # Z is the highest grade. Conditioning on that rank requires a real
         # red item in both the catalog solver and every simulated warehouse.
-        if self.red_clue_seen:
+        if red_signal:
             red_rank=GRADES.index('Z')
             peak=[f for f in direct_stats if f['scope']=='全部' and f['kind']=='最高品质']
             excludes_red=any(float(f.get('upper',f['value']))<red_rank for f in peak) or any(
@@ -1340,7 +1528,7 @@ class Calculator:
                              sum(coverage.awards.values()),coverage.covered_count,bottom_history)
         state=board_state(inferred_stats,active_marks)
         selected=self.manual_red
-        auto_zero=(not self.red_clue_seen and (stage=='最终拍卖' or state.turn>=4))
+        auto_zero=(not red_signal and (stage=='最终拍卖' or state.turn>=4))
         requested=selected if selected is not None else 0 if auto_zero else None
         # First sightings are usable for a provisional number only. The normal
         # two-frame check still owns board memory, exact counts and settlement.
@@ -1349,18 +1537,18 @@ class Calculator:
         # A new, readable price receipt also constrains the first estimate.
         # Its value enters permanent memory only on the usual confirmation.
         scopes={(f['scope'],f['kind']) for f in inferred_stats}
-        new_stats=[f for f in clean['stats'] if (f['scope'],f['kind']) not in scopes]
+        new_stats=[f for f in self.evidence.provisional(context.clue_reads,stage,s.turn or None) if fact_key(f) not in scopes]
         if new_stats:preview_stats=[*inferred_stats,*new_stats]
         preview_state=state
         if new_stats or (not active_marks and marks):
             preview_state=state_for(preview_stats,preview_marks,s.rows or r.get('rows'),
-                                    s.ref or reference,entry or signal or 0,turn=forecast_turn)
+                                    s.ref or context.reference,entry or context.room_signal or 0,turn=forecast_turn)
         preview_key=(preview_state,requested,manual_cells,tuple((m['x'],m['y']) for m in preview_marks),
                      r.get('rows') if not preview_state.rows else None,stage)
         if preview_key!=self.preview_key:
             self.preview_key=preview_key
             self.preview,self.preview_hit=self.initial_view(preview_state,preview_marks,preview_stats,r,
-                                                           entry or signal or 0,self.own_role or name,requested,manual_cells)
+                                                           entry or context.room_signal or 0,self.own_role or context.role,requested,manual_cells)
             if self.preview:
                 self.output=self.last_priced_view=self.preview
         preview,preview_hit=self.preview,self.preview_hit
@@ -1388,7 +1576,10 @@ class Calculator:
         def evaluate(st):
             if st in self.failed_board_states:return '已读线索冲突',None,None
             return valuation(st,preview=True)
-        receipts=[fact for fact in direct_stats if fact.get('source') in ('线索记录','技能记录')]
+        protected=[row.fact for row in self.evidence.rows.values() if row.fact and
+                   (row.locked or row.manual) and not row.excluded]
+        receipts=[fact for fact in direct_stats if fact in protected or
+                  fact.get('source') in ('线索记录','技能记录')]
         reconciled=False
         caption,interval,limits=evaluate(state)
         if caption=='已读线索冲突' and (active_marks or inferred_stats):
@@ -1399,8 +1590,8 @@ class Calculator:
             if not self.final_board:
                 if observed_board!=chosen:candidates.append(observed_board)
                 if self.best_board and self.best_board not in candidates:candidates.append(self.best_board)
-                if r.get('board_complete') and marks and marks==previous and not rejected and fresh!=self.board_memory:
-                    candidates.append(replace(observed_board,marks=tuple(fresh)))
+                if r.get('board_complete') and marks and marks==context.previous and not context.rejected and context.fresh!=self.board_memory:
+                    candidates.append(replace(observed_board,marks=tuple(context.fresh)))
             census=[f for f in inferred_stats if f['kind']=='件数' and
                     tracker.counted.get(f['scope'])==float(f['value'])==float(f.get('upper',f['value']))]
             alternatives=[(stats,subset) for stats in ([direct_stats+census,direct_stats] if census else [direct_stats])
@@ -1483,7 +1674,8 @@ class Calculator:
         alternative=observed
         selection_rejected=None
         if search and (not pairs or len(pairs)>1) and self.selection_mode in ('1','shadow'):
-            annotated=self.selection_reveal.annotate(active_marks)
+            annotated=self.selection_reveal.annotate(active_marks,lambda event:not self.evidence.blocked(
+                TEXT[event['id']],event['id'],SOURCES[event['stage']],event['turn'],event['slot']))
             hypothesis,selection_rejected=selection_hypothesis(forecast_state,annotated)
             if observed is not None:
                 alternative,_=selection_hypothesis(observed,annotated)
@@ -1523,8 +1715,8 @@ class Calculator:
                           s,ranking_state,limits,marks=active_marks) if eligible_stage else []
         offers=r.get('offers',[])
         suppress_paid=bool(limits and limits[0]==limits[1] and (not public or ROLES.get(s.roles[0])!=6))
-        ranked=shop_rows(offers,quotes,last_menu,suppress_paid=suppress_paid) if eligible_stage else []
-        if eligible_stage and ranked:self.shop_menus[market_key]=ranked
+        ranked=shop_rows(offers,quotes,context.last_menu,suppress_paid=suppress_paid) if eligible_stage else []
+        if eligible_stage and ranked:self.shop_menus[context.market_key]=ranked
         cards=shop_cards(ranked)
         evidence=f'已见 {len(active_marks)} 件　·　数值线索 {len(s.stats)} 条'
         if receipts:evidence+=f'　·　已按 {len(receipts)} 条线索记录核对估值'
@@ -1537,7 +1729,7 @@ class Calculator:
             if reference_conflict:evidence+=' · 与已知价值冲突，采用线索'
         if s.read_notice:evidence+='\n'+s.read_notice.split('　',1)[-1]
         quick_estimate=quick_board_value(forecast_state) if search and not prior and not pairs and not (immediate and (immediate.distribution or immediate.infeasible)) else None
-        if stage=='最终拍卖' and not settings_only:self.operator.observe(r.get('final',{}),entry,s.final_expenses())
+        if stage=='最终拍卖' and not context.settings_only and observe_bid:self.operator.observe(r.get('final',{}),entry,s.final_expenses())
         def render(result,caption=caption,interval=interval,evidence=evidence,pairs=pairs):
             experimental_failure=bool(experimental and result and result.infeasible)
             if experimental_failure:
@@ -1761,7 +1953,7 @@ class Calculator:
                         top=GRADES[int(a)]
                         space_text+=f'\n本场最高品质 {names[top]}（{top}）'
                         if top!='Z':space_text+='　·　红 0 件'
-                        elif self.red_clue_seen:
+                        elif red_signal:
                             red_count=next(((lo,hi) for key,lo,hi in state[1] if key=='Z/件数'),None)
                             if red_count and red_count[0]==red_count[1]:space_text+=f'　·　红 {int(red_count[0])} 件'
                             else:
@@ -1863,6 +2055,11 @@ class Calculator:
             if (not reference_only and not preview and main_amount in ('推演中','等待盘面组合') and self.last_priced_view
                     and not marks and not r.get('board_complete')):
                 return self.obscured_view()
+            used_preview=preview is not None and view.caption==preview.caption and main_amount in ('推演中','等待盘面组合')
+            evidence_state=preview_state if used_preview else solver_state if selection_active else packing_state
+            mean=self.forecast[1] if self.forecast and view.amount.replace(',','').isdigit() else None
+            self.track_evidence_forecast(evidence_state,mean,new_stats if used_preview else (),red_signal,
+                                         blocked=caption=='已读线索冲突')
             if self.gameplay:
                 used_preview=preview is not None and view.caption==preview.caption and main_amount in ('推演中','等待盘面组合')
                 logged_state=preview_state if used_preview else packing_state
@@ -1876,7 +2073,7 @@ class Calculator:
                     accepted_marks=active_marks,accepted_clue_facts=list(s.stats.values()),
                     normalized_offers=offers,clue_quotes=quotes,purchase_history=[(*key,cid) for key,cid in self.purchase_history.items()],
                     reference_interval=state.reference,limits=limits,interval=interval,
-                    red_signal=self.red_clue_seen,requested_red=requested,manual_red=selected,
+                    red_signal=red_signal,requested_red=requested,manual_red=selected,
                     red_condition_applied=applied,auto_zero=default_zero,manual_cells=manual_cells,
                     cells_applied=cells_applied,packing_footprint=packing_footprint(logged_state),
                     search=dict(draws=result.draws,layouts=result.layouts,finished=result.finished,
@@ -1895,7 +2092,7 @@ class Calculator:
             self.operator.red_cases=view.red_cases
             if view.amount.replace(',','').isdigit():self.last_priced_view=view
             elif caption=='已读线索冲突':self.last_priced_view=None
-            if raw_marks is not None and not marks and r.get('board_complete') is False and self.board_memory:
+            if context.raw_marks is not None and not marks and r.get('board_complete') is False and self.board_memory:
                 view=replace(view,stage=view.stage+' · 沿用已读盘面')
             if eligible_stage or stage in ('公共线索','最终拍卖'):
                 self.round_views[(s.turn,stage)]=replace(view,stage=status,shop_until=None)
@@ -1983,12 +2180,13 @@ class Calculator:
             vision=CalculatorVision()
             while not self.stop.wait(.04):
                 self.handle_capture_request(inspected_image,stamp_used,frame,vision)
+                self.apply_evidence_requests()
                 if self.paused.is_set():continue
                 now=time.monotonic()
                 if now-last_lookup>1:
                     found=find_game()
                     if found!=hwnd and hwnd:
-                        source.close();self.next_game();self.preview_role=''
+                        source.close()
                     hwnd=found;last_lookup=now
                 if not hwnd or u.IsIconic(hwnd):
                     if source.control:source.close()
@@ -2061,8 +2259,11 @@ class Panel:
             menu.add_command(label=english(name),command=lambda e=entry:self.choose_room(e))
         picker.configure(menu=menu);picker.pack(side='left',padx=6)
         self.picker=picker
-        red_bar=tk.Frame(body,bg=hud.BG)
-        red_bar.pack(fill='x',pady=(3,0))
+        red_slot=tk.Frame(body,bg=hud.BG,height=round(root.winfo_fpixels('19p')))
+        red_slot.pack(fill='x',pady=(3,0))
+        red_slot.pack_propagate(False)
+        red_bar=tk.Frame(red_slot,bg=hud.BG)
+        red_bar.pack(fill='x')
         self.red_bar=red_bar
         tk.Label(red_bar,text=english('本局红件数'),bg=hud.BG,fg=hud.TEXT,font=(hud.UI,10)).pack(side='left',padx=(0,4))
         self.red_buttons={}
@@ -2094,9 +2295,27 @@ class Panel:
         self.switch_review.pack(side='right')
         self.page_number=self.label(self.review_bar,hud.MUTED,9);self.page_number.config(anchor='center',bg=hud.PANEL)
         self.page_number.pack(fill='x',expand=True)
-        self.totals=tk.Frame(body,bg=hud.BG);self.totals.pack(fill='x',pady=(8,0))
-        self.caption=self.label(self.totals,hud.TEXT,10);self.caption.pack(fill='x')
-        self.amount=self.label(self.totals,hud.LIME,20);self.amount.pack(fill='x')
+        self.summary=tk.Frame(body,bg=hud.BG)
+        self.summary.pack(fill='x',pady=(6,0))
+        self.caption=self.label(self.summary,hud.TEXT,10)
+        self.caption.configure(height=2,anchor='nw')
+        self.caption.pack(fill='x')
+        amount_slot=tk.Frame(self.summary,bg=hud.BG,height=round(root.winfo_fpixels('29p')))
+        amount_slot.pack(fill='x')
+        amount_slot.pack_propagate(False)
+        self.amount=self.label(amount_slot,hud.LIME,20)
+        self.amount.pack(fill='both',expand=True)
+        self.action=self.label(body,hud.AMBER,10)
+        self.action.configure(height=2,anchor='nw')
+        self.action.pack(fill='x')
+        self.shop_region=ScrollRegion(body,hud.BG,height=round(root.winfo_fpixels('49p')))
+        self.shop_region.pack(fill='x')
+        self.shop=self.shop_region.content
+        self.diagnostics=ScrollRegion(body,hud.BG)
+        self.evidence_panel=EvidencePanel(body,reader,CLUE_CATALOG)
+        content=self.diagnostics.content
+        self.totals=tk.Frame(content,bg=hud.BG)
+        self.totals.pack(fill='x')
         self.price_delta=self.label(self.totals,hud.RARITY['Z'],15)
         self.price_delta.configure(font=(hud.UI,15,'bold'))
         self.actual_result=self.label(self.totals,hud.TEXT,15)
@@ -2113,20 +2332,18 @@ class Panel:
         self.band_font=font.Font(font=self.other_bands['font'])
         self.price_font=font.Font(family=hud.NUM,size=20,weight='bold')
         self.amount.configure(font=self.price_font)
-        self.action=self.label(body,hud.AMBER,10);self.action.pack(fill='x')
-        self.read_feedback=self.label(body,hud.LIME,10)
-        self.shop=tk.Frame(body,bg=hud.BG)
+        self.read_feedback=self.label(content,hud.LIME,10)
+        self.space_box=tk.Frame(content,bg=hud.BG)
         self.shop.columnconfigure(0,weight=1)
         self.shop_labels=[]
         for i in range(3):
             title=self.label(self.shop,hud.TEXT,10)
             price=self.label(self.shop,hud.TEXT,9)
             reason=self.label(self.shop,hud.MUTED,9)
-            title.grid(row=i,column=0,sticky='w',padx=(0,5))
-            price.grid(row=i,column=1,sticky='e',padx=(0,6))
-            reason.grid(row=i,column=2,sticky='w')
+            title.grid(row=i,column=0,sticky='nw',padx=(0,5))
+            price.grid(row=i,column=1,sticky='ne',padx=(0,6))
+            reason.grid(row=i,column=2,sticky='nw')
             self.shop_labels.append((title,price,reason))
-        self.space_box=tk.Frame(body,bg=hud.BG)
         self.space=self.label(self.space_box,hud.MUTED,9);self.space.pack(fill='x')
         self.cell_bar=tk.Frame(self.space_box,bg=hud.BG)
         self.cell_input=tk.Entry(self.cell_bar,width=4,justify='center')
@@ -2141,30 +2358,32 @@ class Panel:
         self.cell_error=self.label(self.cell_bar,hud.RARITY['Z'],9)
         self.cell_error.pack(side='right')
         self.cell_seed=self.last_cell_controls=None
-        self.valuable_labels={g:self.label(body,hud.RARITY[g],10) for g in ('Z','S')}
-        self.details=tk.Frame(body,bg=hud.BG)
+        self.valuable_labels={g:self.label(content,hud.RARITY[g],10) for g in ('Z','S')}
+        self.detail_tail=tk.Frame(content,bg=hud.BG,height=1)
+        self.detail_tail.pack(fill='x')
+        self.details=tk.Frame(content,bg=hud.BG)
         self.evidence=self.label(self.details,hud.MUTED,9);self.evidence.pack(fill='x')
         self.tables=LiveTables(self.details,hud.BG,titles=TABLE_TITLES)
         for button in self.tables.buttons.values():button.configure(padx=4)
         self.tables.pack(fill='x');self.tables.fold.pack_forget()
-        self.details.bind('<<LiveTableChanged>>',lambda _:self.resize())
-        self.tables.bind('<<LiveTableChanged>>',lambda _:self.resize())
         # Keep the controls on a solid input surface. Windows passes clicks
         # through pixels painted in the main window's transparent colour.
-        foot=tk.Frame(body,bg=hud.PANEL);foot.pack(fill='x')
+        foot=tk.Frame(body,bg=hud.PANEL);foot.pack(side='bottom',fill='x')
+        self.diagnostics.pack(fill='both',expand=True)
         self.opened=False
         self.detail_button=tk.Button(foot,text=english('表格 ▾'),command=self.fold,bg=hud.PANEL,fg=hud.TEXT,bd=0,padx=6)
         self.detail_button.pack(side='left',fill='y')
-        self.foot=foot
+        self.evidence_button=tk.Button(foot,text='Evidence',command=self.toggle_evidence,
+                                       bg=hud.PANEL,fg=hud.TEXT,bd=0,padx=6,takefocus=True)
+        self.evidence_button.pack(side='left',fill='y')
+        root.bind('<F6>',lambda event:self.toggle_evidence())
+        self.evidence_open=False
         self.pause=tk.Button(foot,text=english('暂停'),command=self.toggle,bg=hud.PANEL,fg=hud.TEXT,bd=0,padx=6)
         self.pause.pack(side='right',fill='y')
         self.backdrop=CalculatorBackdrop(root,self.tables.table,preferences)
-        self.auto_dock=tk.BooleanVar(root,self.backdrop.auto_dock)
-        self.dock_toggle=tk.Checkbutton(header,text=english('自动贴边'),variable=self.auto_dock,command=self.toggle_dock,
-                                        font=(hud.UI,9),bg=hud.PANEL,fg=hud.TEXT,selectcolor=hud.PANEL,
-                                        activebackground=hud.EDGE,activeforeground=hud.TEXT,bd=0,cursor='hand2')
-        self.dock_toggle.pack(side='left')
         self.show_clues=tk.BooleanVar(root,self.backdrop.show_recommendations)
+        if not self.show_clues.get():
+            self.shop_region.pack_forget()
         self.clue_toggle=tk.Checkbutton(foot,text=english('线索推荐'),variable=self.show_clues,command=self.toggle_clues,
                                         font=(hud.UI,9),bg=hud.PANEL,fg=hud.TEXT,selectcolor=hud.PANEL,
                                         activebackground=hud.EDGE,activeforeground=hud.TEXT,bd=0,cursor='hand2')
@@ -2184,9 +2403,14 @@ class Panel:
         self.transparency.bind('<B1-Motion>',self.move_transparency)
         self.transparency.bind('<ButtonRelease-1>',self.release_transparency)
         self.transparency.bind('<KeyRelease>',lambda _:self.root.after_idle(self.backdrop.save))
-        self.width=min(root.winfo_screenwidth()-20,max(500,round(root.winfo_fpixels('4.8i'))))
-        self.dock=EdgeDock(root,self.backdrop,self.width)
-        root.geometry(f'+{max(0,root.winfo_screenwidth()-self.width-35)}+50')
+        screen=(root.winfo_screenwidth(),root.winfo_screenheight())
+        default=(max(520,round(root.winfo_fpixels('4.8i'))),round(root.winfo_fpixels('6.3i')))
+        self.width,height=dimensions(self.backdrop.settings,default,screen)
+        self.backdrop.window_size=[self.width,height]
+        root.minsize(460,430)
+        root.geometry(f'{self.width}x{height}+{max(0,screen[0]-self.width-35)}+50')
+        self.resize_save=None
+        root.bind('<Configure>',self.remember_size,add='+')
         self.paint_timer=None
         root.bind('<Destroy>',self.stop_paint,add='+')
         self.paint()
@@ -2272,26 +2496,45 @@ class Panel:
     def toggle_clues(self):
         self.backdrop.show_recommendations=self.show_clues.get()
         self.backdrop.save()
+        if self.show_clues.get():
+            self.shop_region.pack(fill='x',after=self.action)
+        else:
+            self.shop_region.pack_forget()
         self.last=None
         self.render()
-    def toggle_dock(self):
-        self.backdrop.auto_dock=self.auto_dock.get()
-        self.dock.expand()
-        self.backdrop.save()
+    def toggle_evidence(self):
+        self.evidence_open=not self.evidence_open
+        if self.evidence_open:
+            self.diagnostics.pack_forget()
+            self.evidence_panel.pack(fill='both',expand=True)
+            self.evidence_panel.refresh()
+        else:
+            self.evidence_panel.pack_forget()
+            self.diagnostics.pack(fill='both',expand=True)
     def fold(self):
         self.opened=not self.opened
-        if self.opened:self.details.pack(fill='x',before=self.foot)
+        if self.opened:self.details.pack(fill='x',before=self.detail_tail)
         else:self.details.pack_forget()
         self.detail_button.configure(text=english('收起 ▴' if self.opened else '表格 ▾'))
-        self.resize()
-    def resize(self):
-        self.root.update_idletasks()
-        self.root.geometry(f'{self.width}x{self.body.winfo_reqheight()}')
+    def remember_size(self,event):
+        if event.widget!=self.root or self.root.state()!='normal' or event.width<460 or event.height<430:
+            return
+        size=[event.width,event.height]
+        if size==self.backdrop.window_size:
+            return
+        self.backdrop.window_size=size
+        self.width=event.width
+        self.last=None
+        if self.resize_save is not None:
+            self.root.after_cancel(self.resize_save)
+        self.resize_save=self.root.after(350,self.save_size)
+    def save_size(self):
+        self.resize_save=None
+        self.backdrop.save()
     def toggle(self):
         if self.reader.paused.is_set():self.reader.paused.clear();self.pause.config(text=english('暂停'))
         else:self.reader.paused.set();self.pause.config(text=english('继续'))
     def toggle_review(self):
-        self.dock.expand()
         if self.review_mode:
             self.review_mode=''
             self.review_pages=()
@@ -2302,7 +2545,7 @@ class Panel:
             self.review_mode='结算' if self.reader.last_game or not self.reader.last_final else '终拍暂存'
             self.review_pages=self.reader.last_game if self.review_mode=='结算' else self.reader.last_final
             self.review_index=len(self.review_pages)-1
-            self.review_bar.pack(fill='x',before=self.totals,pady=(4,0))
+            self.review_bar.pack(fill='x',before=self.summary,pady=(4,0))
             self.review_button.config(text=english('返回本局'))
             self.picker.config(state='disabled')
         self.last=None
@@ -2322,17 +2565,17 @@ class Panel:
         if v.caption=='预计藏品总值 · 期望':caption='预测期望'
         if v.price_delta:
             self.price_delta.config(text=english(f'实价差 {v.price_delta}'))
-            self.price_delta.pack(fill='x',after=self.amount)
+            self.price_delta.pack(fill='x',**({'before':self.actual_result} if self.actual_result.winfo_manager() else {}))
         else:self.price_delta.pack_forget()
-        above=self.price_delta if v.price_delta else self.amount
+        above=self.price_delta if v.price_delta else None
         if v.actual_net is not None:
             self.actual_result.config(text=english(f'本人实际净收益 {v.actual_net:+,}'),
                                       fg=hud.RARITY['Z'] if v.actual_net<0 else hud.LIME)
-            self.actual_result.pack(fill='x',after=above)
+            self.actual_result.pack(fill='x',**({'after':above} if above else {}))
             above=self.actual_result
         else:self.actual_result.pack_forget()
         if expected:
-            self.mean_line.pack(fill='x',after=above)
+            self.mean_line.pack(fill='x',**({'after':above} if above else {}))
             self.mean_label.config(text=(english('拍前'+expected_label if v.stage=='结算' else expected_label)))
             self.mean_number.config(text=english(expected),fg=hud.RARITY['Z'] if expected.startswith('-') else hud.LIME)
         else:self.mean_line.pack_forget()
@@ -2373,7 +2616,7 @@ class Panel:
         if v.risk_notice:reliability+='\n'+v.risk_notice
         if reliability:
             self.reliability.config(text=english(reliability),wraplength=self.width-30)
-            self.reliability.pack(fill='x',after=self.mean_line if expected else self.amount)
+            self.reliability.pack(fill='x',**({'after':self.mean_line if expected else above} if expected or above else {}))
         else:self.reliability.pack_forget()
         if v.stage=='结算' and v.price_delta:
             accuracy=f'{v.accuracy_pct:.1f}%' if v.accuracy_pct is not None else '无法计算（实价为 0）'
@@ -2395,7 +2638,9 @@ class Panel:
     def paint(self):
         if self.paint_timer is not None:self.root.after_cancel(self.paint_timer)
         self.render()
-        self.dock.tick(self.auto_dock.get(),bool(self.review_mode))
+        if self.evidence_open:
+            self.evidence_panel.refresh()
+        self.evidence_button.config(text=self.evidence_panel.button_text(self.reader.evidence_view))
         self.paint_timer=self.root.after(80,self.paint)
     def stop_paint(self,event):
         if event.widget==self.root and self.paint_timer is not None:
@@ -2417,7 +2662,7 @@ class Panel:
             self.page_number.config(text=english(self.reader.replay_error or (f'{title}　{self.review_index+1}/{len(self.review_pages)}' if self.review_pages else title)))
         else:v=self.reader.output.at_time(time.monotonic())
         if self.review_mode or v.stage=='结算':self.red_bar.pack_forget()
-        elif not self.red_bar.winfo_manager():self.red_bar.pack(fill='x',before=self.review_button,pady=(3,0))
+        elif not self.red_bar.winfo_manager():self.red_bar.pack(fill='x')
         selected=self.reader.manual_red
         if self.last_red!=selected:
             for n,btn in self.red_buttons.items():
@@ -2428,51 +2673,37 @@ class Panel:
         self.show_cell_controls(v)
         if self.last!=v:
             self.last=v
-            forecast=self.reader.forecast
-            mean=forecast[1] if v.stage=='结算' and forecast and (
-                self.reader.operator.distribution or forecast[0][0]==forecast[0][1]) else None
-            self.dock.show(v,self.show_clues.get(),mean)
             entry=v.entry if self.review_pages else self.reader.room_choice or v.entry
             self.room_name.set(english((ROOMS[entry][0]+('' if self.review_pages or self.reader.room_choice else ' · 自动')) if entry in ROOMS else '自动选场'))
             self.role.config(text=english(v.role));self.status.config(text=english(v.stage))
             self.show_total(v)
             self.evidence.config(text=english(v.evidence),wraplength=self.width-28)
             action=v.action or v.note
-            if action and (self.show_clues.get() or not action.startswith('先选 ')):
-                if not self.action.winfo_manager():self.action.pack(fill='x',after=self.totals)
-                self.action.config(text=english(v.action or v.note),wraplength=self.width-25)
-            else:self.action.pack_forget()
+            self.action.config(text=english(action) if self.show_clues.get() or not action.startswith('先选 ') else '',
+                               wraplength=self.width-42)
             if v.clue_notice:
-                self.read_feedback.config(text=english(v.clue_notice),wraplength=self.width-25)
+                self.read_feedback.config(text=english(v.clue_notice),wraplength=self.width-42)
                 self.read_feedback.pack(fill='x',after=self.totals)
             else:self.read_feedback.pack_forget()
-            tail=self.details if self.opened else self.foot
+            tail=self.details if self.opened else self.detail_tail
             valuable_lines=dict(v.valuables)
             for grade in ('S','Z'):
                 label=self.valuable_labels[grade]
                 if grade in valuable_lines:
-                    label.config(text=english(valuable_lines[grade]),wraplength=self.width-25)
+                    label.config(text=english(valuable_lines[grade]),wraplength=self.width-42)
                     label.pack(fill='x',before=tail)
                     tail=label
                 else:label.pack_forget()
             if v.space:
-                self.space.config(text=english(v.space),wraplength=self.width-25)
-                if not self.space_box.winfo_manager():self.space_box.pack(fill='x',before=tail)
-                tail=self.space_box
+                self.space.config(text=english(v.space),wraplength=self.width-42)
+                self.space_box.pack(fill='x',before=tail)
             else:self.space_box.pack_forget()
-            if v.cards and self.show_clues.get():
-                if not self.shop.winfo_manager():self.shop.pack(fill='x',before=tail)
-                for i,(title,price,reason) in enumerate(self.shop_labels):
-                    if i>=len(v.cards):
-                        for widget in (title,price,reason):widget.grid_remove()
-                        continue
-                    name,cost,tag=v.cards[i]
-                    for widget in (title,price,reason):widget.grid()
-                    color=hud.CLUE_COLORS.get(hud.clue_priority(tag),hud.MUTED)
-                    title.config(text=english(name),fg=color,wraplength=int(self.width*.6))
-                    price.config(text=english(cost),fg=color)
-                    reason.config(text=english(tag),fg=color,font=(hud.UI,10,'bold'))
-            else:self.shop.pack_forget()
+            for i,(title,price,reason) in enumerate(self.shop_labels):
+                name,cost,tag=v.cards[i] if i<len(v.cards) else ('','','')
+                color=hud.CLUE_COLORS.get(hud.clue_priority(tag),hud.MUTED)
+                title.config(text=english(name),fg=color,wraplength=int(self.width*.53))
+                price.config(text=english(cost),fg=color)
+                reason.config(text=english(tag),fg=color,font=(hud.UI,10,'bold'))
             if v.tables:
                 tables=v.tables
                 if not self.show_clues.get() and '在售' in tables:
@@ -2483,7 +2714,6 @@ class Panel:
             else:
                 self.tables.data=None
                 self.tables.table.delete(*self.tables.table.get_children())
-            self.resize()
         if self.reader.paused.is_set() and not self.review_mode:self.status.config(text='Paused')
         else:self.status.config(text=english(v.stage))
 
@@ -2496,7 +2726,7 @@ def main():
         window=u.FindWindowW(None,TITLE)
         if window:u.ShowWindow(window,9);u.SetForegroundWindow(window)
         return
-    root=tk.Tk();root.title(TITLE);root.attributes('-topmost',True);root.resizable(False,False)
+    root=tk.Tk();root.title(TITLE);root.attributes('-topmost',True);root.resizable(True,True)
     appdata=Path(os.environ['LOCALAPPDATA'])
     folder=appdata/'Auction Price Calculator'
     previous=appdata/'拍卖计算器'

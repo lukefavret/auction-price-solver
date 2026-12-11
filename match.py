@@ -12,7 +12,8 @@ def key(data):
     return json.dumps(data,ensure_ascii=False,sort_keys=True,separators=(',',':'))
 
 class Match:
-    def __init__(self,entry=None):
+    def __init__(self,entry=None,*,evidence=None):
+        self.evidence=evidence
         self.rows=None;self.row_read=None
         self.turn=0;self.stage='';self.stats={};self.shared={};self.spent=None;self.wallet=None
         self.roles=['']*4;self.role_prev=None;self.marks=[];self.previous=None;self.readings=set();self.ref=None
@@ -170,7 +171,9 @@ class Match:
                     owner='公共' if stage=='公共线索' else '1P'
                     for kind,n in [('件数',len(tiles)),('占格',sum(m['w']*m['h'] for m in tiles))]:
                         fact=dict(scope=grade,kind=kind,value=str(n),owner=owner,source='完整轮廓')
-                        self.store(self.stats,fact)
+                        if self.evidence:
+                            self.evidence.use_fact(dict(fact,clue_text=msg),self.turn,stage)
+                        else:self.store(self.stats,fact)
                         if owner=='公共':self.store(self.shared,fact)
             if stage=='线索购买':self.before_public={(m['x'],m['y']):m for m in marks}
             elif stage=='公共线索' and r['text']:
@@ -186,14 +189,16 @@ class Match:
         if marks is not None:self.previous=marks
         reads=set()
         for s in r['stats']:
-            sig=key(s);reads.add(sig)
+            sig=key({k:v for k,v in s.items() if not k.startswith('clue_')});reads.add(sig)
             if sig in self.readings or s in r.get('verified_stats',[]):
                 fact=dict(s,source=s.get('source') or ('线索表' if stage=='表格' else '实时消息'))
                 if 'manual_roles' in r and fact['source']=='技能记录':
                     if self.roles[0]:fact['actor']=self.roles[0]
                     else:fact.pop('actor',None)
-                self.store(self.stats,fact)
+                if self.evidence:self.evidence.use_fact(fact,self.turn,stage)
+                else:self.store(self.stats,fact)
                 if fact['owner']=='公共':self.store(self.shared,fact)
+        if self.evidence:self.sync_evidence()
         self.readings=reads
         ended={(o['who'],o['id']) for o in r['offers'] if o.get('won') and o['who']>1 and o['id']}
         for who,cid in ended & self.won_prev:
@@ -224,6 +229,12 @@ class Match:
                     self.notice_seen.add(k)
         if new_facts:self.notice_seen.update((self.turn,stage,msg) for msg in confirmed)
         return restart
+
+    def sync_evidence(self):
+        active={}
+        for fact in self.evidence.active_facts():
+            self.store(active,fact)
+        self.stats=active
 
     def snapshot(self):
         return (self.marks,list(self.stats.values()),list(self.shared.values()),list(self.public.values()),

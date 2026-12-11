@@ -743,7 +743,7 @@ class Vision:
             repeated_prefix=RECORD_PREFIX.match(check)
             if confidence<.89 or (repeated_prefix[1] if repeated_prefix else None)!=(prefix[1] if prefix else None):continue
             if parse_stat(RECORD_PREFIX.sub('',check))!=fact:continue
-            fact.update(owner=owner,source='线索记录' if prefix else '技能记录')
+            fact.update(owner=owner,source='线索记录' if prefix else '技能记录',clue_text=content)
             if prefix:
                 fact['record_source']=prefix[1]
                 if prefix[1]=='个人':newer_personal=True
@@ -816,7 +816,7 @@ class Vision:
                     result.setdefault('confirmed_reveals',[]).append(txt)
             fact=parse_stat(txt)
             if fact:
-                fact['owner']='公共' if stage=='公共线索' else '1P'
+                fact.update(owner='公共' if stage=='公共线索' else '1P',clue_text=txt,clue_slot=i+1)
                 result['stats'].append(fact)
                 if conf>.94:self.verify_fact(roi,fact,result)
             elif self.evidence.clue(txt) and conf>.88 and not re.search('价值为|格数为|数量为|件数为',txt):

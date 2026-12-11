@@ -40,7 +40,6 @@ class CalculatorBackdrop:
         self.table = table
         self.hwnd = None
         self.percent = 0
-        self.compact=False
         if preferences is None:
             appdata = Path(os.environ['LOCALAPPDATA'])
             self.preferences = appdata/'Auction Price Calculator'/'appearance.json'
@@ -52,7 +51,7 @@ class CalculatorBackdrop:
         except (OSError,ValueError):data={}
         self.settings=data if isinstance(data,dict) else {}
         self.show_recommendations=self.settings.get('show_recommendations') is not False
-        self.auto_dock=self.settings.get('auto_dock') is not False
+        self.window_size=self.settings.get('window_size')
         try:
             self.saved = max(0,min(100,int(self.settings['background_transparency'])))
         except (OSError,KeyError,ValueError,TypeError,OverflowError):
@@ -96,7 +95,7 @@ class CalculatorBackdrop:
 
     def sync(self,event=None):
         if not self.hwnd or event and event.widget!=self.root:return
-        if self.compact or self.percent in (0,100) or not self.root.winfo_ismapped() or self.root.state()=='iconic':
+        if self.percent in (0,100) or not self.root.winfo_ismapped() or self.root.state()=='iconic':
             user32.ShowWindow(self.hwnd,0)
             return
         # Insert immediately behind the Tk frame. The native title bar, glyphs
@@ -107,12 +106,12 @@ class CalculatorBackdrop:
 
     def save(self,*_):
         if (self.percent==self.saved and self.settings.get('show_recommendations',True)==self.show_recommendations
-                and self.settings.get('auto_dock',True)==self.auto_dock):return
+                and self.settings.get('window_size')==self.window_size):return
         try:
             self.preferences.parent.mkdir(parents=True,exist_ok=True)
             pending = self.preferences.with_suffix('.tmp')
             data=dict(self.settings,background_transparency=self.percent,show_recommendations=self.show_recommendations,
-                      auto_dock=self.auto_dock)
+                      window_size=self.window_size)
             pending.write_text(json.dumps(data,ensure_ascii=False),encoding='utf8')
             pending.replace(self.preferences)
             self.saved = self.percent

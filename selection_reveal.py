@@ -148,11 +148,11 @@ class SelectionReveal:
             self.pending['status']='unresolved'
             self.pending=None
 
-    def annotate(self,marks):
+    def annotate(self,marks,allowed=None):
         selectors={}
         for event in self.events:
             target=event['target']
-            if target is None:continue
+            if target is None or allowed is not None and not allowed(event):continue
             footprint=cells(target)
             matches=[i for i,mark in enumerate(marks)
                      if ((mark['x'],mark['y'])==(target['x'],target['y'])

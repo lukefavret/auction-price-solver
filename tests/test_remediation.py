@@ -25,17 +25,16 @@ from hud_theme import clue_priority
 from match import Match
 
 if sys.platform == 'win32':
-    from auction_calculator import Calculator, settled_band, shop_rows
+    from auction_calculator import CLUE_CATALOG, Calculator, Panel, settled_band, shop_rows
 else:
     # Only the desktop adapters need Windows. Exercise the real preview and
     # shop row builders without starting the capture thread or opening Tk.
     windows_adapters = {
         'calculator_backdrop': SimpleNamespace(CalculatorBackdrop=None),
-        'calculator_dock': SimpleNamespace(EdgeDock=None),
         'source': SimpleNamespace(GameSource=None, find_game=None, u=None),
     }
     with patch.dict(sys.modules, windows_adapters):
-        from auction_calculator import Calculator, settled_band, shop_rows
+        from auction_calculator import CLUE_CATALOG, Calculator, Panel, settled_band, shop_rows
 
 
 ROOM = 100_000

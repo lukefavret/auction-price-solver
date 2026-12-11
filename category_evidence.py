@@ -101,7 +101,7 @@ class CategoryReveals:
             for cat,attrs in self.promised.items():
                 if '品质' in attrs:self.role_reveal(role,turn,cat,{'轮廓'})
         texts=set(frame.get('skill_text',()))|set(frame.get('confirmed_text',()))
-        messages=(self.last_messages & texts)|set(frame.get('confirmed_reveals',()))|set(frame.get('awarded_reveals',()))
+        messages=(self.last_messages & texts)|set(frame.get('confirmed_reveals',()))|set(frame.get('awarded_reveals',()))|set(frame.get('manual_reveals',()))
         # Only delivered receipts/reveals are in messages. A shop offer by
         # itself supplies no information about the category it advertises.
         self.clued_categories.update(cat for cat in CATEGORIES if any(cat in text for text in messages))
