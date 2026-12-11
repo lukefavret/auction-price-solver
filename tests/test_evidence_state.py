@@ -101,3 +101,57 @@ class EvidenceStateTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+    def test_manual_edit_move_is_attributed_to_evidence(self):
+        app = self.app
+        self.confirm(total(1_000_000), turn=2)
+        row, = app.evidence.rows.values()
+        self.change('edit', row, fact=total(1_400_000, '手动'))
+        change, = app.evidence.ev_changes
+        self.assertEqual(change['cause'], 'evidence')
+        self.assertEqual(app.evidence.ev_trace, [change])
+
+
+class EvAttributionTests(unittest.TestCase):
+    def setUp(self):
+        from auction_evidence import AuctionEvidence
+        self.evidence = AuctionEvidence(CLUE_CATALOG)
+        self.inputs = (('Board observations', 'b0'), ('Round', 2))
+
+    def show(self, mean, facts=(), inputs=None, method='EV · sampler', attempts=None, error=None, rows=()):
+        self.evidence.forecast(mean, facts, inputs or self.inputs, rows, (),
+                               dict(method=method, attempts=attempts, standard_error=error))
+
+    def test_unchanged_evidence_and_estimate_records_nothing(self):
+        for _ in range(5):
+            self.show(1_000_000, attempts=10, error=40_000)
+        self.assertEqual(self.evidence.ev_trace, [])
+        self.assertEqual(self.evidence.ev_changes, [])
+
+    def test_moves_are_attributed_to_sampling_method_inputs_and_evidence(self):
+        fact = ('全部/件数', 9., 9.)
+        self.show(600_000, attempts=2, error=60_000)
+        self.show(700_000, attempts=18, error=64_000)
+        self.show(650_000, method='EV · grouped fallback')
+        self.show(640_000, method='EV · grouped fallback', inputs=(('Board observations', 'b1'), ('Round', 2)))
+        self.show(500_000, facts=(fact,), method='EV · grouped fallback',
+                  inputs=(('Board observations', 'b1'), ('Round', 2)))
+        causes = [entry['cause'] for entry in self.evidence.ev_trace]
+        self.assertEqual(causes, ['sampling', 'method', 'inputs', 'evidence'])
+        sampling = self.evidence.ev_trace[0]
+        self.assertEqual(sampling['attempts'], (2, 18))
+        self.assertAlmostEqual(sampling['z'], 100_000/(60_000**2+64_000**2)**.5, places=2)
+        self.assertIn('Board observations', self.evidence.ev_trace[2]['changes'])
+        self.assertTrue(any('全部/件数' in change for change in self.evidence.ev_trace[3]['changes']))
+        # Only moves of at least 10% and 10,000 coins enter the headline list.
+        self.assertEqual([entry['cause'] for entry in self.evidence.ev_changes], ['sampling', 'evidence'])
+
+    def test_input_change_is_credited_to_the_later_move_it_causes(self):
+        self.show(600_000, attempts=48, error=10_000)
+        # A new board read restarts the search; the old value stays on screen.
+        changed = (('Board observations', 'b1'), ('Round', 2))
+        self.show(600_000, inputs=changed, attempts=48, error=10_000)
+        self.show(680_000, inputs=changed, attempts=3, error=50_000)
+        self.show(690_000, inputs=changed, attempts=6, error=40_000)
+        self.assertEqual([entry['cause'] for entry in self.evidence.ev_trace], ['inputs', 'sampling'])
+

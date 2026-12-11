@@ -814,7 +814,7 @@ class Calculator:
                             tuple(evidence.rows.values()),evidence.visible_offers(),evidence.facts_in_use,
                             evidence.model_facts,evidence.signals_in_use,tuple(evidence.ev_changes))
 
-    def track_evidence_forecast(self,state,mean,provisional,red_signal,*,blocked=False):
+    def track_evidence_forecast(self,state,mean,provisional,red_signal,*,blocked=False,diagnostics=None):
         evidence=self.evidence
         facts=state.facts
         rows=[]
@@ -861,7 +861,7 @@ class Calculator:
         inputs=(('Board observations', (state.tiles,state.floors,state.rows,state.space)),
                 ('Game reference range', state.reference), ('Round',state.turn), ('Room',state.entry),
                 ('Red count override',self.manual_red), ('Occupied cells override',self.manual_cells))
-        evidence.forecast(mean,facts,inputs,rows,signals)
+        evidence.forecast(mean,facts,inputs,rows,signals,diagnostics)
         evidence.model_facts=tuple((key,low,high) for key,low,high in facts if key not in used)
         self.publish_evidence()
 
@@ -916,7 +916,8 @@ class Calculator:
                 if self.gameplay.auction is not None:
                     self.gameplay.auction.update(automatic_clue_observations=self.evidence.observations,
                                                  manual_clue_corrections=self.evidence.corrections,
-                                                 evidence_ev_changes=self.evidence.ev_changes)
+                                                 evidence_ev_changes=self.evidence.ev_changes,
+                                                 evidence_ev_trace=self.evidence.ev_trace)
                 self.gameplay.finish(status)
             except OSError as error:print(f'Gameplay log write failed: {error}',flush=True)
 
@@ -2085,8 +2086,13 @@ class Calculator:
             used_preview=preview is not None and view.caption==preview.caption and main_amount in ('推演中','等待盘面组合')
             evidence_state=preview_state if used_preview else solver_state if selection_active else packing_state
             mean=self.forecast[1] if self.forecast and view.amount.replace(',','').isdigit() else None
+            sampled_now=sampled and not used_preview
             self.track_evidence_forecast(evidence_state,mean,new_stats if used_preview else (),red_signal,
-                                         blocked=caption=='已读线索冲突')
+                                         blocked=caption=='已读线索冲突',diagnostics=dict(
+                                             method=' · '.join(filter(None,(view.caption,view.reliability_source))),
+                                             attempts=result.attempts if sampled_now else None,
+                                             standard_error=round(result.mcse) if sampled_now and result.mcse is not None else None,
+                                             stop=result.stop if sampled_now else None))
             if self.gameplay:
                 used_preview=preview is not None and view.caption==preview.caption and main_amount in ('推演中','等待盘面组合')
                 logged_state=preview_state if used_preview else packing_state

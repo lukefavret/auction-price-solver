@@ -11,6 +11,7 @@ from gameplay_log import utc_now
 AUCTIONS = count(1)
 SOURCES = {'公共线索': '公共', '线索购买': '个人', '线索拍卖': '竞拍'}
 WITNESSES = {'最高品质单价', '占格最多单价', '最高品质单件占格'}
+TRACE_LIMIT = 5000
 
 
 def clue_text(text):
@@ -134,9 +135,12 @@ class AuctionEvidence:
         self.observations = []
         self.corrections = []
         self.ev_changes = []
+        self.ev_trace = []
         self.last_forecast = None
         self.last_mean = None
+        self.last_diagnostics = None
         self.changed_inputs = set()
+        self.changed_kinds = set()
         self.facts_in_use = ()
         self.model_facts = ()
         self.signals_in_use = ()
@@ -425,17 +429,32 @@ class AuctionEvidence:
                 self.reveal_overrides = True
         return row
 
-    def forecast(self, mean, facts, inputs, row_ids, signals=()):
+    def forecast(self, mean, facts, inputs, row_ids, signals=(), diagnostics=None):
+        """Track the inputs behind each displayed EV and attribute every move.
+
+        A move is attributed to ``evidence`` when accepted clue facts, clue
+        rows or reveal signals changed, to ``inputs`` when other model inputs
+        (board, reference range, round, room or manual overrides) changed, to
+        ``method`` when only the estimator producing the number changed, and
+        otherwise to ``sampling``: the same inputs and estimator with a
+        different number of seeded batches. Nothing is smoothed.
+        """
         facts = tuple(sorted(set(facts)))
         row_ids = tuple(sorted(row_ids))
         signals = tuple(sorted(set(signals)))
         current = (facts, inputs, row_ids, signals)
+        diagnostics = dict(diagnostics or {})
         if current != self.last_forecast:
             if self.last_forecast is not None:
                 old_facts, old_inputs, old_ids, old_signals = self.last_forecast
                 self.changed_inputs.update(f'+ {key} {lo:g}–{hi:g}' for key, lo, hi in set(facts)-set(old_facts))
                 self.changed_inputs.update(f'− {key} {lo:g}–{hi:g}' for key, lo, hi in set(old_facts)-set(facts))
-                self.changed_inputs.update(key for (key, value), (_, prev) in zip(inputs, old_inputs) if value != prev)
+                changed_model_inputs = [key for (key, value), (_, prev) in zip(inputs, old_inputs) if value != prev]
+                self.changed_inputs.update(changed_model_inputs)
+                if changed_model_inputs:
+                    self.changed_kinds.add('inputs')
+                if facts != old_facts or row_ids != old_ids or signals != old_signals:
+                    self.changed_kinds.add('evidence')
                 for sign, ids in (('+', set(row_ids)-set(old_ids)), ('−', set(old_ids)-set(row_ids))):
                     for i in ids:
                         row = self.rows.get(i)
@@ -451,9 +470,33 @@ class AuctionEvidence:
         if mean is None:
             return
         previous = self.last_mean
-        if previous is not None and abs(mean-previous) >= max(10_000, abs(previous)*.10):
-            self.ev_changes.append(dict(at=utc_now(), before=previous, after=mean,
-                                        changes=sorted(self.changed_inputs)))
-            self.version += 1
+        before = self.last_diagnostics or {}
+        if previous is not None and mean != previous:
+            if 'evidence' in self.changed_kinds:
+                cause = 'evidence'
+            elif 'inputs' in self.changed_kinds:
+                cause = 'inputs'
+            elif diagnostics.get('method') != before.get('method'):
+                cause = 'method'
+            else:
+                cause = 'sampling'
+            entry = dict(at=utc_now(), before=previous, after=mean, cause=cause,
+                         method=diagnostics.get('method'), previous_method=before.get('method'),
+                         attempts=(before.get('attempts'), diagnostics.get('attempts')),
+                         standard_error=(before.get('standard_error'), diagnostics.get('standard_error')),
+                         changes=sorted(self.changed_inputs))
+            errors = [e for e in entry['standard_error'] if e is not None]
+            if cause == 'sampling' and len(errors) == 2 and sum(e*e for e in errors) > 0:
+                # Batches are nested, so this overstates independence; it is a
+                # scale for the move, not a significance test.
+                entry['z'] = round((mean-previous)/sum(e*e for e in errors)**.5, 2)
+            if len(self.ev_trace) < TRACE_LIMIT:
+                self.ev_trace.append(entry)
+            if abs(mean-previous) >= max(10_000, abs(previous)*.10):
+                self.ev_changes.append(entry)
+                self.version += 1
+        if previous is None or mean != previous:
+            self.changed_inputs.clear()
+            self.changed_kinds.clear()
         self.last_mean = mean
-        self.changed_inputs.clear()
+        self.last_diagnostics = diagnostics
