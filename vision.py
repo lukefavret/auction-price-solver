@@ -18,19 +18,19 @@ CATS = ['工业物资','日用服饰','战术装备','珠宝饰品','收藏纪�
 COUNT_SUBJECT = re.compile(r'(?:(?:所有|全部)?(?:[CBASZ]级|(?:'+'|'.join(CATS)+r')类)|所有|全部)藏品的',re.I)
 RECORD_PREFIX = re.compile(r'^(公共|个人|竞拍)线[索素]{1,2}[:：]')
 X0,Y0,DX,DY=179,199,45.1,45.35
-def normalize(bgr):
-    h,w=bgr.shape[:2]
+def normalize(frame,*,channels=3):
+    h,w=frame.shape[:2]
     # Use the centered 16:9 game viewport, registered against a static HUD label below.
     aw,ah=min(w,round(h*16/9)),min(h,round(w*9/16))
     x,y=(w-aw)//2,(h-ah)//2
-    scaled=cv2.resize(bgr[y:y+ah,x:x+aw,:3],(1280,720),interpolation=cv2.INTER_AREA)
+    scaled=cv2.resize(frame[y:y+ah,x:x+aw,:channels],(1280,720),interpolation=cv2.INTER_AREA)
     # The clue drawer is anchored to the right edge of an ultrawide window.
     # Preserve that edge without moving any of the central HUD coordinates.
     extra=w-x-aw
     if extra>0:
         width=round(extra*1280/aw)
         if width:
-            right=cv2.resize(bgr[y:y+ah,x+aw:,:3],(width,720),interpolation=cv2.INTER_AREA)
+            right=cv2.resize(frame[y:y+ah,x+aw:,:channels],(width,720),interpolation=cv2.INTER_AREA)
             scaled=np.concatenate((scaled,right),axis=1)
     return cv2.copyMakeBorder(scaled,40,40,0,0,cv2.BORDER_CONSTANT)
 

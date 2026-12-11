@@ -16,6 +16,14 @@ py -3.13 -m venv .venv
 
 Open the auction in the game and keep its window visible. The overlay reads the board as information becomes available. It captures the game window for local OCR and saves settings and recent auction results under `%LOCALAPPDATA%\Auction Price Calculator`. Run it with your normal user account.
 
+## HDR capture
+
+You can keep Windows HDR enabled. By default the overlay checks the monitor containing the game window. On HDR it captures that window in linear, 16-bit floating-point scRGB, then tone-maps it to 8-bit sRGB before OCR, color matching, or screenshot saving. SDR uses the existing 8-bit capture path. The overlay checks for display mode changes while running.
+
+After updating a source checkout, rerun the requirements install command above to get the HDR capture dependencies. If auto-detection misses your setup, set `$env:AUCTION_CAPTURE_COLOR = 'hdr'` before launching. Use `'sdr'` to force the existing 8-bit path or remove the variable to return to auto. HDR uses the Windows SDR white level when available, with a 203-nit fallback. You can override it with `$env:AUCTION_HDR_SDR_WHITE_NITS = '203'`. Increase the value if captures still look too bright or decrease it if they look too dim.
+
+**Ctrl+Shift+F9** writes a normalized PNG and a text file with a **Capture color** line showing the active format and reference white. If the floating-point backend is unavailable in auto mode, the line reports the 8-bit fallback. Forced HDR reports a startup error if the floating-point backend cannot be opened.
+
 ## Using the estimate
 
 - An average value per cell gives candidate totals based on possible occupied-cell counts and the catalog’s price increment.

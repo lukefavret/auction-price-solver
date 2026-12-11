@@ -3,8 +3,12 @@ from ctypes import wintypes as wt
 import threading
 import time
 import os
+
+import numpy as np
 from windows_capture import WindowsCapture
 from vision import normalize
+from capture_color import capture_settings, scrgb_to_bgr
+from display_color import monitor_color
 
 u,k=ct.windll.user32,ct.windll.kernel32
 k.OpenProcess.argtypes=[wt.DWORD,wt.BOOL,wt.DWORD];k.OpenProcess.restype=wt.HANDLE
@@ -52,20 +56,65 @@ class GameSource:
     def __init__(self,minimum_update_interval=110):
         self.minimum_update_interval=minimum_update_interval
         self.sample_period=0.
+        self.color_mode,self.white_override=capture_settings()
+        self.display=None
+        self.display_checked=0.
+        self.hdr=None
+        self.hdr_failed=False
+        self.color_status='Waiting for capture'
         self._capture_options = dict(cursor_capture=False, draw_border=False,
                                      minimum_update_interval=minimum_update_interval)
         if os.environ.get('AUCTION_CAPTURE_SYSTEM_DEFAULTS')=='1':
             self._capture_options=dict.fromkeys(self._capture_options)
         self.control=None;self.window=None;self.latest=None;self.stamp=0;self.lock=threading.Lock();self.generation=0
     def set_sample_period(self,seconds):
+        if self.window and self.color_mode!='sdr' and time.monotonic()-self.display_checked>=2:
+            before=self.display
+            self.check_display(self.window)
+            if before!=self.display:
+                self.hdr_failed=False
+                if self.color_mode=='auto' and (before[0] is True)!=(self.display[0] is True):
+                    self.close()
+                elif self.hdr:
+                    self.update_hdr_status()
         if seconds==self.sample_period:return
         self.sample_period=seconds
-        if self._capture_options['minimum_update_interval'] is not None:
+        if not self.hdr and self._capture_options['minimum_update_interval'] is not None:
             self._capture_options['minimum_update_interval']=max(self.minimum_update_interval,round(seconds*1000))
             self.close()
 
+    def check_display(self,hwnd):
+        self.display_checked=time.monotonic()
+        self.display=monitor_color(hwnd)
+
+    def update_hdr_status(self):
+        self.white_nits=self.white_override or self.display[1] or 203.
+        self.color_status=f'WGC RGBA16_FLOAT → SDR sRGB, white {self.white_nits:g} nits ({self.color_mode})'
+
     def attach(self,hwnd):
         self.close()
+        if self.color_mode!='sdr':
+            before=self.display
+            self.check_display(hwnd)
+            if before!=self.display:self.hdr_failed=False
+        hdr_active=self.display is not None and self.display[0] is True
+        if self.color_mode=='hdr' or hdr_active and not self.hdr_failed:
+            try:
+                from hdr_capture import HdrCapture
+                self.control=self.hdr=HdrCapture(hwnd,self._capture_options)
+                self.window=hwnd
+                self.update_hdr_status()
+                return
+            except (ImportError,OSError,RuntimeError,ValueError) as error:
+                if self.color_mode=='hdr':
+                    self.color_status=f'HDR capture could not start: {error}'
+                    raise RuntimeError(f'HDR capture could not start: {error}') from error
+                self.hdr_failed=True
+                print(f'HDR capture unavailable, using 8-bit capture: {error}',flush=True)
+        self.color_status=('WGC BGRA8 (HDR fallback, highlight information may be clipped)' if hdr_active
+                           else f'WGC BGRA8 ({self.color_mode}, display HDR unknown)'
+                           if self.color_mode=='auto' and self.display[0] is None
+                           else f'WGC BGRA8 ({self.color_mode})')
         unsupported_options = {
             'toggling the capture border is not supported': 'draw_border',
             'toggling cursor capture is not supported': 'cursor_capture',
@@ -102,11 +151,26 @@ class GameSource:
             if generation==self.generation:self.window=None
         return cap.start_free_threaded()
     def read(self):
+        if self.hdr and time.monotonic()-self.stamp>=max(self.minimum_update_interval/1000,self.sample_period):
+            try:
+                frame=self.hdr.read()
+                if frame is not None:
+                    client=client_frame(self.window,frame)
+                    if client is not None and min(client.shape[:2])>=180:
+                        # Resize in linear light and tone-map only the normalized OCR viewport.
+                        rgba=normalize(client.astype(np.float32),channels=4)
+                        self.latest=scrgb_to_bgr(rgba,self.white_nits)
+                        self.stamp=time.monotonic()
+            except (OSError,RuntimeError) as error:
+                self.close()
+                self.hdr_failed=True
+                self.color_status=f'HDR capture interrupted: {error}'
+                print(self.color_status,flush=True)
         with self.lock:return self.latest,self.stamp
     def close(self):
         self.generation+=1
         if self.control:
             try:self.control.stop()
             except Exception:pass
-        self.control=None;self.window=None
+        self.control=None;self.window=None;self.hdr=None
         with self.lock:self.latest=None;self.stamp=0

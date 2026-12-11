@@ -701,6 +701,7 @@ class Calculator:
     def __init__(self,history_path=None,legacy_path=None,*,previous_folder=None):
         self.stop=Event();self.paused=Event()
         self.diagnostic_requests=SimpleQueue()
+        self.capture_color_status='Waiting for capture'
         self.evidence_requests=SimpleQueue()
         self.evidence_error=None
         self.capture_archive=CaptureArchive(Path(os.environ['LOCALAPPDATA'])/'Auction Price Calculator'/'diagnostics')
@@ -2143,6 +2144,7 @@ class Calculator:
             details+=f", stage: {english(frame['stage'])}, turn: {frame.get('turn')}, rows: {frame.get('rows')}"
             details+=f", marks: {len(marks) if marks is not None else 'unread'}, complete: {frame.get('board_complete')}"
         lines=[f'Capture diagnostic ({details})',f'Overlay: {english(self.output.stage)} · {english(self.output.caption)} · {self.output.amount}']
+        lines.append(f'Capture color: {self.capture_color_status}')
         png=None
         if image is not None:
             boxes={'turn':(477,68,585,95),'stage':(680,62,814,100),'reference heading':(332,127,572,151),
@@ -2189,8 +2191,11 @@ class Calculator:
             print(f'Capture diagnostic failed: {error}',flush=True)
 
     def run(self):
+        try:source=GameSource(minimum_update_interval=75)
+        except ValueError as error:
+            self.output=Display('读取已停止',note=str(error))
+            return
         self.live=LiveForecast()
-        source=GameSource(minimum_update_interval=75)
         stamp_used=0;last_lookup=0;hwnd=None;attached=0;frame=None;inspected_image=None
         try:
             vision=CalculatorVision()
@@ -2211,7 +2216,11 @@ class Calculator:
                 if source.window!=hwnd:
                     try:source.attach(hwnd)
                     except (OSError,RuntimeError):
-                        self.output=Display('正在连接游戏窗口');self.stop.wait(.6);continue
+                        self.capture_color_status=source.color_status
+                        self.output=Display('正在连接游戏窗口',
+                                            note=source.color_status if source.color_mode=='hdr' else '')
+                        self.stop.wait(.6)
+                        continue
                     attached=now;stamp_used=0;frame=None;inspected_image=None
                 if (self.final_board and self.final_view and
                         self.final_settings!=(self.room_choice or self.detected_entry,self.manual_red,self.manual_cells)):
@@ -2220,6 +2229,7 @@ class Calculator:
                     self.record_gameplay_forecast(self.output)
                 self.refresh_forecast()
                 image,stamp=source.read()
+                self.capture_color_status=source.color_status
                 if self.settings_edit.is_set():
                     self.settings_edit.clear()
                     if stamp_used and stamp==stamp_used:

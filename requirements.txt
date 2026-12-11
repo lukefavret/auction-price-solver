@@ -5,3 +5,11 @@ highspy==1.16.1
 windows-capture==2.0.1
 pyinstaller==6.22.3
 tesserocr==2.13.0
+winrt-runtime==3.2.1; sys_platform == "win32"
+winrt-Windows.Foundation==3.2.1; sys_platform == "win32"
+winrt-Windows.Graphics==3.2.1; sys_platform == "win32"
+winrt-Windows.Graphics.Capture==3.2.1; sys_platform == "win32"
+winrt-Windows.Graphics.Capture.Interop==3.2.1; sys_platform == "win32"
+winrt-Windows.Graphics.DirectX==3.2.1; sys_platform == "win32"
+winrt-Windows.Graphics.DirectX.Direct3D11==3.2.1; sys_platform == "win32"
+winrt-Windows.Graphics.DirectX.Direct3D11.Interop==3.2.1; sys_platform == "win32"
