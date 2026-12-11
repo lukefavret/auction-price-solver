@@ -17,7 +17,20 @@ OBSERVED_FIELDS = ('stage', 'turn', 'rows', 'marks', 'board_complete', 'unmarked
                    'roles', 'excluded_red_art', 'record_outlines',
                    'offers', 'clue_visible', 'fee', 'reference', 'spent', 'wallet', 'final')
 RECEIPT_FIELDS = ('final_ready', 'warehouse_visible', 'total', 'own_won', 'own_expense',
-                  'net', 'settlement_readings', 'warehouse_mask')
+                  'net', 'settlement_readings', 'warehouse_mask', 'settled_board')
+
+
+def verified_value(log):
+    """Require agreement between the receipt and the itemized settlement."""
+    board = log.get('settled_board') or {}
+    total = (log.get('settle') or {}).get('box_value')
+    if (board.get('status') != 'complete' or type(total) is not int or total <= 0
+            or total != board.get('box_value')):
+        return None
+    values = [item.get('exact_value') for item in board.get('items', ())]
+    if all(type(v) is int and v > 0 for v in values) and sum(values) == total:
+        return total
+    return None
 
 
 def utc_now():
@@ -83,6 +96,12 @@ class GameplayLog:
             self.last_observation = self.last_receipt = None
         if stage=='结算':
             receipt = freeze({key: frame.get(key) for key in RECEIPT_FIELDS})
+            if receipt.get('final_ready'):
+                readings = receipt.get('settlement_readings') or {}
+                self.auction.update(settle=dict(box_value=receipt['total'],
+                                                winner_cost=readings.get('winner_expense')),
+                                    settled_board=receipt.get('settled_board'))
+                self.auction['verified_value'] = verified_value(self.auction)
             if receipt != self.last_receipt:
                 self.auction['receipt_attempts'].append(dict(at=utc_now(), observations=receipt))
                 self.last_receipt = receipt

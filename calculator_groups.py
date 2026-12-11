@@ -218,7 +218,11 @@ def grouped_price_draws(anchors, pools, hidden, rows, facts, weights, target_are
 
     remaining = deadline-monotonic()
     if remaining<=0:return None
-    model.setOptionValue('time_limit',remaining)
+    if np.isinf(deadline):
+        model.setOptionValue('mip_max_nodes', 1)
+        model.setOptionValue('mip_max_improving_sols', 1)
+    else:
+        model.setOptionValue('time_limit',remaining)
     model.run()
     if model.getModelStatus()==highspy.HighsModelStatus.kInfeasible:
         raise BoardInfeasible
