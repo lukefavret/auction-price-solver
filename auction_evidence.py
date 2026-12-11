@@ -12,6 +12,7 @@ AUCTIONS = count(1)
 SOURCES = {'公共线索': '公共', '线索购买': '个人', '线索拍卖': '竞拍'}
 WITNESSES = {'最高品质单价', '占格最多单价', '最高品质单件占格'}
 TRACE_LIMIT = 5000
+ACQUIRED = frozenset(SOURCES.values())
 
 
 def clue_text(text):
@@ -148,6 +149,7 @@ class AuctionEvidence:
         self._ids = count(1)
         self.version = 0
         self.reveal_overrides = False
+        self.card_reads = (None, set())
 
     def automatic(self, row, result='accepted', against=None):
         observation = dict(text=row.text, source=row.source, round=row.round, cid=row.cid,
@@ -250,9 +252,17 @@ class AuctionEvidence:
         candidates = [row for row in self.rows.values() if row.source == source and
                       (turn is None or row.round in (None, turn)) and
                       (slot is None or row.slot in (None, slot))]
-        return next((row for row in candidates if slot and row.slot == slot and row.round == turn),
-                    next((row for row in candidates if matches(row) and
-                          (not row.fact or row.acquisition != '完整轮廓')), None))
+        found = next((row for row in candidates if slot and row.slot == slot and row.round == turn),
+                     next((row for row in candidates if matches(row) and
+                           (not row.fact or row.acquisition != '完整轮廓')), None))
+        if found or turn is None or source not in ACQUIRED:
+            return found
+        # The same card read under another acquisition channel in the same
+        # round is one clue: a shop or auction card seen again on a frame
+        # classified as the public stage must not become a second clue.
+        return next((row for row in self.rows.values() if row.source in ACQUIRED and row.source != source
+                     and row.round == turn and not row.offered and matches(row) and
+                     (not row.fact or row.acquisition != '完整轮廓')), None)
 
     def blocked(self, text, cid, source, turn, slot=None):
         row = self.find_card(text, cid, source, turn, slot)
@@ -311,7 +321,15 @@ class AuctionEvidence:
         texts = dict.fromkeys((*frame.get('confirmed_text', ()), *frame.get('confirmed_reveals', ())))
         if stage == '线索记录':
             texts.update(dict.fromkeys(frame.get('skill_text', ())))
-        for text in texts:
+        # Like numeric clues, a card's text must be read on two consecutive
+        # frames of the same stage and round before it becomes a clue. A
+        # single frame misclassified during a stage transition would otherwise
+        # file the previous stage's card under the wrong source.
+        phase, previous = (turn, stage), self.card_reads
+        self.card_reads = (phase, set(texts))
+        if previous[0] != phase:
+            return
+        for text in [text for text in texts if text in previous[1]]:
             if self.catalog.parse(text):
                 continue
             origin = source_by_text.get(text, source)

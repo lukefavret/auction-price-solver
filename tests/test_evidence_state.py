@@ -4,7 +4,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from test_evidence_ui import live, total
+from test_evidence_ui import live, offer, total
 from test_remediation import CLUE_CATALOG, Calculator
 
 
@@ -99,9 +99,6 @@ class EvidenceStateTests(unittest.TestCase):
         self.assertEqual(app.session.turn, 3)
 
 
-if __name__ == '__main__':
-    unittest.main()
-
     def test_manual_edit_move_is_attributed_to_evidence(self):
         app = self.app
         self.confirm(total(1_000_000), turn=2)
@@ -110,6 +107,40 @@ if __name__ == '__main__':
         change, = app.evidence.ev_changes
         self.assertEqual(change['cause'], 'evidence')
         self.assertEqual(app.evidence.ev_trace, [change])
+
+    def test_personal_card_read_again_on_public_or_auction_frames_stays_one_clue(self):
+        app = self.app
+        text, _ = CLUE_CATALOG.parse_entry(5001, ('珠宝饰品',))
+        for _ in range(2):
+            app.feed_capture(live(turn=2, offers=[offer(5001, True)]), None)
+        row, = app.evidence.rows.values()
+        self.assertEqual(row.source, '个人')
+        for stage in ('公共线索', '线索拍卖'):
+            for _ in range(3):
+                app.feed_capture(live(stage, 2, confirmed_text=[text]), None)
+        self.assertEqual([(r.id, r.source) for r in app.evidence.rows.values()], [(row.id, '个人')])
+        # Excluding the clue also blocks the same card read on another channel.
+        self.change('exclude', row)
+        self.assertNotIn('珠宝饰品', app.category_reveals.promised)
+        for _ in range(2):
+            app.feed_capture(live('公共线索', 2, confirmed_text=[text]), None)
+        self.assertNotIn('珠宝饰品', app.category_reveals.promised)
+        self.assertEqual(len(app.evidence.rows), 1)
+
+    def test_card_text_needs_two_frames_of_the_same_stage(self):
+        app = self.app
+        text, _ = CLUE_CATALOG.parse_entry(5001, ('珠宝饰品',))
+        app.feed_capture(live('公共线索', 2, confirmed_text=[text]), None)
+        app.feed_capture(live('线索拍卖', 2, confirmed_text=[text]), None)
+        self.assertFalse(app.evidence.rows)
+        app.feed_capture(live('公共线索', 3, confirmed_text=[text]), None)
+        app.feed_capture(live('公共线索', 3, confirmed_text=[text]), None)
+        row, = app.evidence.rows.values()
+        self.assertEqual((row.source, row.round), ('公共', 3))
+        # The same card in a later round is a new public clue.
+        for _ in range(2):
+            app.feed_capture(live('公共线索', 4, confirmed_text=[text]), None)
+        self.assertEqual(sorted(r.round for r in app.evidence.rows.values()), [3, 4])
 
 
 class EvAttributionTests(unittest.TestCase):
@@ -155,3 +186,6 @@ class EvAttributionTests(unittest.TestCase):
         self.show(690_000, inputs=changed, attempts=6, error=40_000)
         self.assertEqual([entry['cause'] for entry in self.evidence.ev_trace], ['inputs', 'sampling'])
 
+
+if __name__ == '__main__':
+    unittest.main()
