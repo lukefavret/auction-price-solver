@@ -3,6 +3,7 @@ from hashlib import blake2s
 from pathlib import Path
 import math
 import re
+from decimal import Decimal
 
 import cv2
 import numpy as np
@@ -387,10 +388,11 @@ def parse_stat(text):
     label=re.search(r'(?:平均单件价值|平均单价|每格(?:的)?均价|总占格数|总?数量|总?件数|总价值)',text)
     if not label:return None
     if label[0] in ('数量','件数') and not COUNT_SUBJECT.fullmatch(text[:label.start()]):return None
-    m=re.fullmatch(r'(?:为|是)(\d[\d,]*(?:\.\d{1,2})?)(件|格)?[。.！]?',text[label.end():])
+    m=re.fullmatch(r'(?:为|是)(\d[\d,]*(?:\.\d{1,6})?)([KMkm])?(件|格)?[。.！]?',text[label.end():])
     if not m:return None
     raw=m[1]
-    if ',' in raw and not re.fullmatch(r'\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?',raw):return None
+    if ',' in raw and not re.fullmatch(r'\d{1,3}(?:,\d{3})+(?:\.\d{1,6})?',raw):return None
+    if not m[2] and len(raw.partition('.')[2])>2:return None
     v=raw.replace(',','')
     grade=re.search(r'([CBASZ])级',text,re.I)
     size=re.search(r'恰好为?(\d+)格',text)
@@ -399,7 +401,19 @@ def parse_stat(text):
     kind={'平均单件价值':'单件均价','平均单价':'单件均价','每格均价':'每格均价','每格的均价':'每格均价',
           '总占格数':'占格','总价值':'总价'}.get(label[0],'件数')
     if not kind or not scope:return None
-    if (kind=='件数' and m[2]=='格') or (kind=='占格' and m[2]=='件'):return None
+    suffix,unit=m[2],m[3]
+    if (kind=='件数' and unit=='格') or (kind=='占格' and unit=='件'):return None
+    if suffix:
+        if '均价' not in kind or unit:return None
+        # 980K is displayed to the nearest thousand, 980.0K to the nearest hundred.
+        scale=1000 if suffix.upper()=='K' else 1_000_000
+        number=Decimal(v)
+        if number<=0:return None
+        center=number*scale
+        half=Decimal(scale).scaleb(number.as_tuple().exponent)/2
+        return dict(scope=scope,kind=kind,value=format(center-half,'f'),
+                    upper=format(center+half,'f'),owner='1P')
+
     if kind in ('占格','件数') and ('.' in v or int(v)>120):return None
     if kind=='总价' and ('.' in v or int(v)%50):return None
     if '均价' in kind and float(v)==0:return None
@@ -439,7 +453,7 @@ class Vision:
         wallet=im[64:90,1040:1136]
         balances=[number(self.reader,roi) for roi in (wallet,cv2.resize(wallet,None,fx=2,fy=2,interpolation=cv2.INTER_CUBIC))]
         result['wallet']=min((v for v in balances if v is not None),default=None)
-        result['spent']=after_coin(self.reader,im,929,148,1130,178,retry=True)
+        result['spent']=after_coin(self.reader,im,929,148,1170,178,retry=True)
         return result
 
     def reads_label(self,im,box,*labels,minimum=.83):
@@ -822,7 +836,7 @@ class Vision:
             if fact:
                 fact.update(owner='公共' if stage=='公共线索' else '1P',clue_text=txt,clue_slot=i+1)
                 result['stats'].append(fact)
-                if conf>.94:self.verify_fact(roi,fact,result)
+                if conf>.94 or ('均价' in fact['kind'] and conf>=.90):self.verify_fact(roi,fact,result)
             elif self.evidence.clue(txt) and conf>.88 and not re.search('价值为|格数为|数量为|件数为',txt):
                 result.setdefault('confirmed_text',[]).append(txt)
             if fact is None and re.fullmatch(r'(已揭示|已显示).{1,64}(品质|品类|轮廓|完整信息|品类信息)[。.]?',txt):
@@ -833,7 +847,8 @@ class Vision:
     def verify_fact(self,roi,fact,result):
         enlarged=cv2.resize(roi,None,fx=1.5,fy=1.5,interpolation=cv2.INTER_CUBIC)
         txt,conf=self.evidence.read_clue_card(enlarged,parse_stat);again=parse_stat(txt)
-        if again and conf>.92 and all(again[k]==fact[k] for k in ('scope','kind','value')):
+        confident=conf>.92 or ('均价' in fact['kind'] and conf>=.89)
+        if again and confident and all(again.get(k)==fact.get(k) for k in ('scope','kind','value','upper')):
             result.setdefault('verified_stats',[]).append(fact)
 
     def reference(self,im):

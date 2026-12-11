@@ -465,6 +465,19 @@ class Evidence:
         left=re.search(r'(?:次数|次数耗尽)[：:]?([0-5])',txt)
         if left and cf>.75:f['left']=int(left[1])
         if '次数耗尽' in txt and cf>.8:f['left']=0
+        if 'left' not in f:
+            # Isolate white letters, the yellow count and red exhausted text
+            # from the English final bar's pale background.
+            roi=im[639:677,777:1188].astype(np.int16)
+            blue,green,red=cv2.split(roi)
+            white=(blue>231)&(green>239)&(red>239)&(red-blue<16)
+            yellow=(red>220)&(green>180)&(blue<100)
+            warning=(red>200)&(green<100)
+            clean=cv2.cvtColor(np.uint8(white|yellow|warning)*255,cv2.COLOR_GRAY2BGR)
+            txt,cf=self.reader.read(clean)
+            if cf>=.83:
+                if txt=='次数耗尽':f['left']=0
+                if (match:=re.fullmatch(r'次数([0-5])',txt)):f['left']=int(match[1])
         sec=self.clock_seconds(im)
         if sec is not None:f['seconds']=sec
         return f

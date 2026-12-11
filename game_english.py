@@ -48,7 +48,11 @@ LABELS = {
 }
 
 NUMBER = r'(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{1,2})?|\?'
+AVERAGE_NUMBER = r'(?:\d{1,3}(?:,\d{3})+|\d+)(?:(?:\.\d{1,6})?\s*[km]|(?:\.\d{1,2})?)|\?'
 CATEGORY = '|'.join(map(re.escape, CATEGORY_ALIASES))
+CATEGORY_KEYS = {re.sub(r'[^a-z0-9]', '', name.replace('&', 'and')): key
+                 for name, key in CATEGORY_ALIASES.items()}
+
 CATEGORY_SCOPE = rf'(?:{CATEGORY})(?:(?:, | and )(?:{CATEGORY}))*'
 SELECTIONS = {'highest-grade': '最高品质', 'highest-quality': '最高品质',
               'highest-value': '最高价值', 'largest': '占格最多'}
@@ -61,6 +65,8 @@ METRICS = {
     'total value': '总价值', 'total price': '总价值',
     'total count': '总数量', 'total number': '总数量', 'count': '总数量',
     'number': '总数量', 'average value per cell': '每格的均价',
+    'average value per occupied cell': '每格的均价', 'average value per occupied tile': '每格的均价',
+    'average value per tile': '每格的均价', 'average price per occupied cell': '每格的均价',
     'average price per cell': '每格的均价', 'average cell value': '每格的均价',
     'average item value': '平均单件价值', 'average value per item': '平均单件价值',
     'average value': '平均单件价值', 'average price': '平均单件价值',
@@ -95,11 +101,16 @@ def canonical_text(text):
     if not re.search(r'[a-zA-Z]', text) or re.search(r'[\u3400-\u9fff]', text):
         return text
     text = ' '.join(text.strip().split())
-    english = text.lower().replace('’', "'").rstrip('.!')
+    english = text.lower().replace('’', "'").replace('，', ',').replace('．', '.').rstrip('.!')
+    english = re.sub(r'(?<=\d),\s+(?=\d{3}(?:\D|$))', ',', english)
     english=re.sub(r'(?<![a-z0-9])\$-rank\b','s-rank',english)
     english=re.sub(r'(?<![\d,])7\?(?= (?:tiles?|items?)(?:$|[.!]))','?',english)
     english=re.sub(r'\b(?:sithouette|siihovetta|silhouetta)\b','silhouette',english)
     english=re.sub(r'\bfull (?:detalls|detalis|detalles)\b','full details',english)
+
+    if re.fullmatch(r'[b3]idl[i1l]{1,2}mitreached,?nomorebids(?:allowed)?',
+                    re.sub(r'\s+', '', english)):
+        return '次数耗尽'
 
     # Small text can lose spaces between words in OCR. These patterns still
     # require the full clue, including its count and any grade qualifier.
@@ -112,12 +123,19 @@ def canonical_text(text):
         for label,category in CATEGORY_ALIASES.items():
             if words(label)==words(category_outline[1]):
                 return f'显示{category}类藏品的轮廓'
-    category_value = re.fullmatch(r'(?:the)?averagevalueperitemin(.+?)is(\d+(?:,\d{3})*(?:\.\d{1,2})?|\?)',compact)
-    if category_value:
-        name=category_value[1].removesuffix('items')
-        for label,category in CATEGORY_ALIASES.items():
-            if words(label)==words(name):
-                return f'{category}类藏品的平均单件价值为{category_value[2]}'
+    # Keep the metric prefix explicit. Compact only this anchored category
+    # sentence so wrapped and joined OCR lines can use the same category map.
+    category_average = re.fullmatch(
+        rf'(?:the)?average(?:item)?(?:value|price)(per(?:item|(?:occupied)?(?:cell|tile)))?'
+        rf'(?:of|in|for)(.+?)is({AVERAGE_NUMBER})', re.sub(r'\s+', '', english))
+    if category_average:
+        name = category_average[2].removeprefix('the')
+        name = re.sub(r'(?:items?|collectibles?|category)$', '', name)
+        category = CATEGORY_KEYS.get(words(name.replace('&', 'and')))
+        if category:
+            unit = category_average[1] or ''
+            kind = '每格的均价' if unit.endswith(('cell', 'tile')) else '平均单件价值'
+            return f'{category}类藏品的{kind}为{category_average[3].upper()}'
     largest_item_value = re.fullmatch(
         rf'1randomitemthattakesupthemosttileshasavalueof({NUMBER})', compact)
     if largest_item_value:
@@ -189,12 +207,12 @@ def canonical_text(text):
     if grade_average:
         return f'所有{grade_average[1].upper()}级藏品的平均单件价值为{grade_average[2]}'
     metric = '|'.join(METRICS)
-    stat = re.fullmatch(rf'(?:the )?({metric}) (?:of|for) ({SCOPE})\s*(?:is|:)\s*({NUMBER})(?: (?:items?|cells?))?', english)
+    stat = re.fullmatch(rf'(?:the )?({metric}) (?:of|for|in) ({SCOPE})\s*(?:is|:)\s*({AVERAGE_NUMBER})(?: (?:items?|cells?))?', english)
     if stat:
         subject = scope_text(stat[2])
         if '、' not in subject:
             return subject + '的' + METRICS[stat[1]] + '为' + stat[3]
-    stat = re.fullmatch(rf'({SCOPE})\s*[:–-]\s*({metric})\s*(?:is|:)\s*({NUMBER})(?: (?:items?|cells?))?', english)
+    stat = re.fullmatch(rf'({SCOPE})\s*[:–-]\s*({metric})\s*(?:is|:)\s*({AVERAGE_NUMBER})(?: (?:items?|cells?))?', english)
     if stat:
         subject = scope_text(stat[1])
         if '、' not in subject:

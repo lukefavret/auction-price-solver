@@ -150,6 +150,7 @@ class AuctionEvidence:
         self.version = 0
         self.reveal_overrides = False
         self.card_reads = (None, set())
+        self.retired_shop_slots = set()
 
     def automatic(self, row, result='accepted', against=None):
         observation = dict(text=row.text, source=row.source, round=row.round, cid=row.cid,
@@ -242,7 +243,7 @@ class AuctionEvidence:
                 not self.blocked(fact.get('clue_text', ''), self.catalog.identify(fact.get('clue_text', '')),
                                  source_for(fact, stage), turn, fact.get('clue_slot'))]
 
-    def find_card(self, text, cid, source, turn, slot=None):
+    def find_card(self, text, cid, source, turn, slot=None, *, historical=False):
         text = clue_text(text)
         def matches(row):
             # Category templates can produce different clues on the same round.
@@ -252,7 +253,12 @@ class AuctionEvidence:
         candidates = [row for row in self.rows.values() if row.source == source and
                       (turn is None or row.round in (None, turn)) and
                       (slot is None or row.slot in (None, slot))]
-        found = next((row for row in candidates if slot and row.slot == slot and row.round == turn),
+        if historical:
+            retired = next((row for row in candidates if row.id in self.retired_shop_slots and matches(row)), None)
+            if retired:
+                return retired
+        found = next((row for row in candidates if slot and row.slot == slot and row.round == turn
+                      and row.id not in self.retired_shop_slots),
                      next((row for row in candidates if matches(row) and
                            (not row.fact or row.acquisition != '完整轮廓')), None))
         if found or turn is None or source not in ACQUIRED:
@@ -265,7 +271,7 @@ class AuctionEvidence:
                      (not row.fact or row.acquisition != '完整轮廓')), None)
 
     def blocked(self, text, cid, source, turn, slot=None):
-        row = self.find_card(text, cid, source, turn, slot)
+        row = self.find_card(text, cid, source, turn, slot, historical=True)
         if not row:
             return False
         return (row.excluded or row.edited or
@@ -292,8 +298,21 @@ class AuctionEvidence:
         self.automatic(proposed)
         self.put(proposed)
 
+    def observe_shop_replacement(self, frame, turn):
+        if frame['stage'] != '线索购买':
+            return
+        for offer in frame.get('offers', ()):
+            if offer.get('obtained') or not offer.get('buy_enabled') or offer.get('id') not in self.catalog.texts:
+                continue
+            # A different recognized card with a live Buy button is a fresh
+            # offer. Keep the old acquisition and retire only its slot binding.
+            row = self.find_card('', offer['id'], SOURCES['线索购买'], turn, offer['slot'])
+            if row and row.slot == offer['slot'] and row.cid and row.cid != offer['id']:
+                self.retired_shop_slots.add(row.id)
+
     def observe_cards(self, frame, turn, index):
         stage = frame['stage']
+        self.observe_shop_replacement(frame, turn or None)
         source = SOURCES.get(stage, '记录')
         if stage in SOURCES:
             offered = []

@@ -29,7 +29,7 @@ After updating a source checkout, rerun the requirements install command above t
 - An average value per cell gives candidate totals based on possible occupied-cell counts and the catalog’s price increment.
 - From round two onward, the calculator simulates layouts and values consistent with visible items and acquired clues. The overlay can show the expected value, probable price bands, and the estimated chance of landing within 10% of the expected value. Complex combinations can produce a rough estimate.
 - By default, the occupied-cell estimate starts from the rightmost visible item on the lowest visible occupied row and treats preceding rows as full. Use **Confirm cell count** when you know the actual count. **Reset to auto** restores automatic estimation. Explicit game clues take precedence.
-- **Red items** accepts **Auto**, **0**, **1**, **2**, or a typed count. Manual settings apply to the current auction.
+- **Red items** accepts **Auto**, **0**, **1**, **2**, or a typed count. Manual settings apply to the current auction. Auto leaves the count open when no clue or board observation establishes it.
 - During final bidding, the calculator uses its most complete verified board and continues reading bids and settlement status. If clues conflict, open the game’s acquired-clues history and scroll through the entries so the overlay can check them again.
 - Settlement shows the actual item value and compares it with the estimate from before bidding. The signed difference is actual value minus the pre-auction reference value.
 
@@ -60,7 +60,7 @@ Start the overlay as above, leave the game window visible, and play normally. Le
 - **Data** — `%LOCALAPPDATA%\Auction Price Calculator\diagnostics\gameplay\auctions.jsonl`
 - **Receipt and final bid images** — the `receipts` subfolder beside the data file. Each JSON record links its images by auction ID.
 
-The log stores OCR observations, forecasts and bid inputs separately. Unread fields remain unknown. Grade counts still need review from the automatically saved warehouse image. If the winning bid or a transfer is missing from both the log and its images, use the diagnostic hotkey below on the relevant game screen when available. The images can contain in-game identifiers. To disable automatic collection for a source run, set `$env:AUCTION_GAMEPLAY_LOG = '0'` before launching.
+The log stores OCR observations, forecasts and bid inputs separately. The `capture_color_modes` field lists the capture formats reported during the auction. Unread fields remain unknown. Grade counts still need review from the automatically saved warehouse image. If the winning bid or a transfer is missing from both the log and its images, use the diagnostic hotkey below on the relevant game screen when available. The images can contain in-game identifiers. To disable automatic collection for a source run, set `$env:AUCTION_GAMEPLAY_LOG = '0'` before launching.
 
 ## Replay an auction offline
 

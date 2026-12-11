@@ -168,3 +168,25 @@ class SelectionOverlayTests(unittest.TestCase):
         corrected=pair['corrected_state']
         self.assertEqual(corrected.pop('facts'),[*baseline.pop('facts'),list(WITNESS_MODEL)])
         self.assertEqual(baseline,corrected)
+
+    def test_auto_keeps_red_count_open_without_a_red_clue(self):
+        from test_evidence_ui import live
+
+        with TemporaryDirectory() as folder, patch.dict(
+                'os.environ', LOCALAPPDATA=folder, AUCTION_GAMEPLAY_LOG='1'):
+            app = Calculator()
+            app.room_choice = 50_000
+            app.live = SimpleForecast()
+            board = live(turn=4,marks=[mark(352,1)],rows=4,board_complete=True)
+            app.feed_capture(board,None)
+            app.feed_capture(board,None)
+            final = live('最终拍卖',0,final=dict(highest=1_000_000,step=250_000,seconds=5,left=2,leading=False))
+            app.feed_capture(final,None)
+            forecast = app.gameplay.auction['forecasts'][-1]
+            self.assertIsNone(forecast['requested_red'])
+            self.assertNotIn(['Z/件数',0,0],forecast['solver_state']['facts'])
+            app.manual_red = 0
+            app.feed_capture(final,None)
+            forecast = app.gameplay.auction['forecasts'][-1]
+            self.assertEqual(forecast['requested_red'],0)
+            self.assertIn(['Z/件数',0,0],forecast['solver_state']['facts'])

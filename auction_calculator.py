@@ -1217,6 +1217,10 @@ class Calculator:
         if stage!='结算' and (stage not in PLAY_STAGES or self.previous_stage=='结算'):
             return view
         self.gameplay.observe(raw,self.session.turn or None)
+        if self.gameplay.auction is not None and image is not None:
+            modes=self.gameplay.auction.setdefault('capture_color_modes',[])
+            if self.capture_color_status not in modes:
+                modes.append(self.capture_color_status)
         if self.gameplay.auction is not None and (stage!='结算' or 'room' not in self.gameplay.auction):
             entry=self.review_entry if stage=='结算' else self.room_choice or self.detected_entry
             self.gameplay.auction['room']=dict(entry=entry or None,
@@ -1374,6 +1378,7 @@ class Calculator:
         previous=s.previous
         previous_notice=s.read_notice
         previous_stats=dict(s.stats)
+        self.evidence.observe_shop_replacement(r,r.get('turn') or s.turn or None)
         s.ingest(clean,restart=False)
         if s.rows:self.board_memory=[m for m in self.board_memory if fits_board(m,s.rows)]
         fresh=s.marks if marks is not None and marks==previous else stable_tiles(previous,marks)
@@ -1585,8 +1590,9 @@ class Calculator:
                              sum(coverage.awards.values()),coverage.covered_count,bottom_history)
         state=board_state(inferred_stats,active_marks)
         selected=self.manual_red
-        auto_zero=(not red_signal and (stage=='最终拍卖' or state.turn>=4))
-        requested=selected if selected is not None else 0 if auto_zero else None
+        # A settled warehouse can contain red items before any red clue is read.
+        # Only an explicit override or the existing evidence constrains the count.
+        requested=selected
         # First sightings are usable for a provisional number only. The normal
         # two-frame check still owns board memory, exact counts and settlement.
         preview_marks=active_marks or marks or []
@@ -1710,7 +1716,6 @@ class Calculator:
                 forecast_state=conditioned
             else:rejected_choice=True
         conditional=forecast_state is not state
-        default_zero=conditional and selected is None
         observed=state if conditional else None
         cases=()
         case_points={}
@@ -1802,7 +1807,6 @@ class Calculator:
                 red_info=f'手选 {selected} 红与已知线索冲突，采用盘面结果'
             elif known_red is not None:red_info=f'盘面已确定 {known_red} 红'
             elif selected is not None:red_info=f'按手选 {selected} 红预测'
-            elif default_zero and applied:red_info='末轮未见 Z 线索，主预测暂按 0 红'
             else:red_info=''
             case_values=case_points.copy()
             if result:
@@ -2140,7 +2144,7 @@ class Calculator:
                     normalized_offers=offers,clue_quotes=quotes,purchase_history=[(*key,cid) for key,cid in self.purchase_history.items()],
                     reference_interval=state.reference,limits=limits,interval=interval,
                     red_signal=red_signal,requested_red=requested,manual_red=selected,
-                    red_condition_applied=applied,auto_zero=default_zero,manual_cells=manual_cells,
+                    red_condition_applied=applied,auto_zero=False,manual_cells=manual_cells,
                     cells_applied=cells_applied,packing_footprint=packing_footprint(logged_state),
                     search=dict(draws=result.draws,layouts=result.layouts,finished=result.finished,
                                 failed=result.failed,infeasible=result.infeasible,
