@@ -226,7 +226,7 @@ def fallback_offers(offers,clues,stars,stats,marks,forecast,wallet=None,personal
 def short_clue(text):
     effect=rule(text)
     scope='全箱' if effect.scope=='全部' else effect.scope+'级' if effect.scope in tuple(GRADES) else effect.scope
-    if effect.measure:return (effect.select or scope)+effect.measure
+    if effect.measure:return (effect.select or scope)+' · '+effect.measure
     fields='完整信息' if 'id' in effect.fields else '、'.join({'shape':'轮廓','q':'品质','cat':'品类'}[f] for f in effect.fields)
     target=effect.select or (f'随机{effect.categories}类' if effect.categories else f'随机{effect.take}件' if effect.take else scope)
-    return target+' '+fields
+    return target+' · '+fields

@@ -79,6 +79,10 @@ def acquired_badge(im,top):
 
 def clue_card_image(im,top):
     roi=im[top+6:top+67,903:1202]
+    # Some English clues run to a fourth line. Extend only when the bottom
+    # of the usual crop still contains lettering, keeping clear of bid prices.
+    if np.count_nonzero(roi[-6:,:200].max(axis=2)>215)>48:
+        roi=im[top+6:top+89,903:1202]
     if not acquired_badge(im,top):return roi
     roi=roi.copy()
     corner=roi[35:,220:]

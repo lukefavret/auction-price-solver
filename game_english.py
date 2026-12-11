@@ -11,6 +11,7 @@ CATEGORIES = {
 }
 CATEGORY_ALIASES = {
     **CATEGORIES,
+    'clothing & everyday': '日用服饰', 'clothing & dally goods': '日用服饰',
     'clothing & daily use': '日用服饰', 'tactics equipment': '战术装备',
     'collectibles & commemoratives': '收藏纪念',
     'industrial materials': '工业物资',
@@ -100,6 +101,11 @@ def canonical_text(text):
     rank_outline = re.fullmatch(r'revealthes(?:i|l)lhouettes?ofall([cbasz])rankitems',compact)
     if rank_outline:
         return f'显示所有{rank_outline[1].upper()}级藏品的轮廓'
+    category_outline=re.fullmatch(r'revealthes(?:i|l)lhouettes?of(?:all)?(.+?)items',compact)
+    if category_outline:
+        for label,category in CATEGORY_ALIASES.items():
+            if words(label)==words(category_outline[1]):
+                return f'显示{category}类藏品的轮廓'
     category_value = re.fullmatch(r'(?:the)?averagevalueperitemin(.+?)is(\d+(?:,\d{3})*(?:\.\d{1,2})?|\?)',compact)
     if category_value:
         name=category_value[1].removesuffix('items')
@@ -140,6 +146,10 @@ def canonical_text(text):
     if auction_quality:
         grade=auction_quality[1]
         return '本场藏品的最高品质为'+('?' if grade=='7' else grade.upper())
+    english=english.replace('fulldetalis','fulldetails').replace('full detalis','full details')
+    selection_reveal=re.fullmatch(r'randomly select ([12]) categor(?:y|ies),? then reveal the (?:quality|quotity) of all items in the selected(?: categor(?:y|ies))?',english)
+    if selection_reveal:
+        return f'随机选择{selection_reveal[1]}种品类，显示所选品类全部藏品的品质'
     english=re.sub(r'^randomly reveals\b','randomly reveal',english)
     english=re.sub(r'of (\d+) items? that tak(?:e|es|as) up the most tiles$',r'of \1 largest item',english)
     highest = re.fullmatch(r'(?:the )?highest (?:quality|rarity|grade)(?: (?:of|among) (?:the )?(?:items|collectibles))?\s*(?:is|:)\s*(?:grade |rank )?([cbasz?])(?:-rank|-grade)?', english)
