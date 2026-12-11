@@ -8,6 +8,7 @@ import math
 from pathlib import Path
 import highspy
 import numpy as np
+from clue_value import max_clue_bid
 from clue_context import known_state, role_covers, miyabi_reveal_turn, regress, crossfit, payoff
 from clue_prices import covered
 from clue_rules import GRADES, CATEGORIES, rule, reveals_more, personal_exhausted, novelty
@@ -1973,7 +1974,14 @@ def baseline(state,skill,turn):
 
 
 @lru_cache(maxsize=768)
-def marginal_outcome(state,skill,turn,cid,subtotal,bonus,obtained=(),known_features=(),revealed=()):
+def decision_paths(state,skill,turn,cid,subtotal,bonus,obtained=(),known_features=(),revealed=()):
+    """Paired warehouse samples with and without a clue.
+
+    Returns sample weights, representative final-bid thresholds and grid step,
+    the per-sample error reduction, a tuple of ``(probability, before, after,
+    truth)`` decision paths and whether the bank support is sparse. Each path
+    compares the final-bid estimate before the clue with the estimate after
+    it on the same sampled warehouses."""
     ix,w,y,x,before,unsupported=baseline(state,skill,turn)
     model=bank(sample_key(state))
     if obtained or known_features:
@@ -1984,7 +1992,6 @@ def marginal_outcome(state,skill,turn,cid,subtotal,bonus,obtained=(),known_featu
     opening,step=price_grid({},state[-1])
     levels=weighted_quantiles(y,w,np.linspace(.1,.9,9))[:,None]*np.array([.8,1.,1.2])
     ticks=(opening+np.maximum(0,np.ceil((levels-opening)/step))*step).ravel()
-    old_pay=payoff(before,y,ticks,step)
     card=rule(TEXT[cid]) if cid else None
     if skill==2 and card and card.scope in ('C','B','A') and card.measure in ('总价','单件均价','每格均价'):
         # With count/area supplied, each of these prices the same group.
@@ -2011,7 +2018,7 @@ def marginal_outcome(state,skill,turn,cid,subtotal,bonus,obtained=(),known_featu
         effect=prior_error-np.abs(y-after)
         # Evaluate the decision at the revised conditional estimate. Unseen
         # gold/red prices cannot be learned from the low-grade price itself.
-        decision_gain=w@(payoff(after,after,ticks,step)-payoff(before,after,ticks,step))
+        paths=((1.,before,after,after),)
     elif skill==2 and card and card.take and card.scope=='全部' and card.fields==('shape',) and not card.select and not obtained and not bonus:
         # The random sample exposes the footprints of specific items. Credit
         # their catalog value differences only for draws whose shapes are new.
@@ -2027,11 +2034,11 @@ def marginal_outcome(state,skill,turn,cid,subtotal,bonus,obtained=(),known_featu
         new_fraction=(fresh+(card.take-fresh)*partial/np.maximum(known_positions,1))/card.take
         after=before+(proxy-crossfit(x,proxy,w))*new_fraction
         effect=prior_error-np.abs(y-after)
-        decision_gain=w@(payoff(after,after,ticks,step)-payoff(before,after,ticks,step))
+        paths=((1.,before,after,after),)
     elif card and card.categories and revealed:
         # Each draw selects one or two distinct categories. Price the new
         # observations for that draw, then average over the possible draws.
-        existing=dict(revealed);effects=[];gains=[]
+        existing=dict(revealed);effects=[];afters=[]
         for selected in combinations(CATEGORIES,card.categories):
             columns=[]
             for cat in selected:
@@ -2044,14 +2051,28 @@ def marginal_outcome(state,skill,turn,cid,subtotal,bonus,obtained=(),known_featu
             features=[model[k][ix] for k in columns if k not in known_features]
             after=crossfit(np.column_stack(base+features),y,w) if features or bonus else before
             effects.append(prior_error-np.abs(y-after))
-            gains.append(w@(payoff(after,y,ticks,step)-old_pay))
+            afters.append(after)
         effect=np.mean(effects,axis=0)
-        decision_gain=np.mean(gains)
+        paths=tuple((1/len(afters),before,after,y) for after in afters)
     else:
         if cid:base.append(model[subtotal][ix,None] if subtotal else model[str(cid)][ix])
         after=crossfit(np.column_stack(base),y,w)
         effect=prior_error-np.abs(y-after)
-        decision_gain=w@(payoff(after,y,ticks,step)-old_pay)
+        paths=((1.,before,after,y),)
+    return w,ticks,step,effect,paths,unsupported
+
+
+@lru_cache(maxsize=768)
+def clue_bid(path_key,wallet):
+    """Maximum rational clue-auction bid; see clue_value for the model and its assumptions."""
+    w,ticks,step,_,paths,_=decision_paths(*path_key)
+    return max_clue_bid(w,ticks,step,paths,wallet=wallet)
+
+
+@lru_cache(maxsize=768)
+def marginal_outcome(state,skill,turn,cid,subtotal,bonus,obtained=(),known_features=(),revealed=()):
+    w,ticks,step,effect,paths,unsupported=decision_paths(state,skill,turn,cid,subtotal,bonus,obtained,known_features,revealed)
+    decision_gain=sum(p*(w@(payoff(after,truth,ticks,step)-payoff(before,truth,ticks,step))) for p,before,after,truth in paths)
     mean=w@effect;se=np.sqrt(np.sum((w*(effect-mean))**2))
     return max(0,round(mean-se)),max(0,round(decision_gain)),unsupported
 
@@ -2133,10 +2154,15 @@ def offers_for(frame,session,state,limits,*,marks=None):
             continue
         other={'单件均价':'件数','件数':'单件均价','每格均价':'占格','占格':'每格均价'}.get(e.measure)
         paired=other in group
-        gain,gross,sparse=marginal_outcome(state,skill,turn,0 if redundant else cid,e.scope+'/总价' if paired else '',
-                             bonus,tuple(c for c in bought if c!=cid),known_features,revealed if e.categories else ())
+        path_key=(state,skill,turn,0 if redundant else cid,e.scope+'/总价' if paired else '',
+                  bonus,tuple(c for c in bought if c!=cid),known_features,revealed if e.categories else ())
+        gain,gross,sparse=marginal_outcome(*path_key)
         # The paired coin payoff is separate from the learned ranking blend.
-        if can_price and not sparse:row['clue_bid_ceiling']=gross
+        if can_price and not sparse:
+            value=clue_bid(path_key,session.wallet)
+            row.update(clue_bid_ceiling=value.ceiling,clue_information_value=round(value.information_value),
+                       clue_value_error=round(value.standard_error),clue_budget_limited=value.budget_limited,
+                       clue_denial_value=value.denial_value)
         if leading:
             row['reason']='领先'
             continue

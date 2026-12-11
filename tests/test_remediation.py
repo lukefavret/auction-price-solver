@@ -12,6 +12,7 @@ import numpy as np
 
 from calculator_live import BoardSearch, sample_board
 from calculator_model import (
+    clue_bid,
     comparable_price_samples,
     current_distribution,
     final_quote,
@@ -156,13 +157,21 @@ class ClueRankingTests(unittest.TestCase):
         session = Match()
         session.turn = 2
         state = state_for([], [], 8, entry=ROOM, turn=2)
-        with patch('calculator_model.sequence_returns', return_value={16001: (180_000, 1)}):
+        # Two equally likely warehouses worth 0 or 1,000,000, one rival threshold
+        # of 80,000 and a clue that reveals which. EVOI is half the threshold.
+        truth = np.array([0., 1_000_000.])
+        paths = ((1., np.full(2, 500_000.), truth, truth),)
+        analytic = (np.ones(2), np.array([80_000.]), 500_000, np.zeros(2), paths, False)
+        clue_bid.cache_clear()
+        self.addCleanup(clue_bid.cache_clear)
+        with patch('calculator_model.sequence_returns', return_value={16001: (180_000, 1)}), \
+                patch('calculator_model.decision_paths', return_value=analytic):
             for sparse in (False, True):
                 with self.subTest(sparse=sparse), patch('calculator_model.marginal_outcome',
                                                       return_value=(300_000, 40_000, sparse)):
                     row, = offers_for(frame, session, state, (0, 4_000_000))
                     self.assertGreater(row['gross'], 40_000)
-                    self.assertEqual(row.get('clue_bid_ceiling'), None if sparse else 40_000)
+                    self.assertEqual(row.get('clue_bid_ceiling'), None if sparse else 39_900)
                     conflict, = offers_for(dict(frame, clue_conflict=True), session, state, (0, 4_000_000))
                     self.assertNotIn('clue_bid_ceiling', conflict)
                     personal, = offers_for(dict(frame, stage='线索购买'), session, state, (0, 4_000_000))

@@ -605,7 +605,13 @@ def shop_rows(offers,quotes,last_rows=(),*,suppress_paid=False):
 
 def clue_ceiling_text(row):
     cap=row.get('clue_bid_ceiling')
-    return f'{cap:,}' if cap is not None else '—'
+    if cap is None:return '—'
+    return f'{cap:,}'+(' · 余额限' if row.get('clue_budget_limited') else '')
+
+
+def clue_value_text(row):
+    if row.get('clue_bid_ceiling') is None or row.get('clue_information_value') is None:return '—'
+    return f"{row['clue_information_value']:,} ±{row.get('clue_value_error') or 0:,}"
 
 
 def shop_cards(rows,*,clue_auction=False):
@@ -620,11 +626,11 @@ def shop_cards(rows,*,clue_auction=False):
 
 def detail_tables(state,quotes,revealed=(),read_counts=(),*,clue_auction=False):
     data=group_tables(state,revealed,read_counts).copy()
-    headings=('号','线索','下一价','线索估算上限','推荐') if clue_auction else ('号','线索','价格','推荐')
+    headings=('号','线索','下一价','线索估算上限','信息价值','推荐') if clue_auction else ('号','线索','价格','推荐')
     rows=[]
     for q in quotes:
         base=(q['slot'],q['name'],amount(q['cost']))
-        rows.append((*base,clue_ceiling_text(q),q['rank']) if clue_auction else (*base,q['rank']))
+        rows.append((*base,clue_ceiling_text(q),clue_value_text(q),q['rank']) if clue_auction else (*base,q['rank']))
     data['在售']=(headings,rows)
     return data
 
