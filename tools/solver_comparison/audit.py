@@ -29,7 +29,7 @@ coll=[r for r in rows if r['lp10']==r['lp90']]
 print('collapsed',len(coll))
 # contribution: excess error fork-gavel
 tot=sum(r['lape']-r['gape'] for r in rows); print('total excess',round(tot,2))
-for name,fn in (('collapsed',lambda r:r['lp10']==r['lp90']),('fallback 可行摆放粗估',lambda r:r['src']=='可行摆放粗估'),('quick/none',lambda r:r['src']==''),('sampler',lambda r:r['src']=='本盘组合推演' and r['lp10']!=r['lp90'])):
+for name,fn in (('collapsed',lambda r:r['lp10']==r['lp90']),('fallback 可行摆放粗估',lambda r:r['src']=='可行摆放粗估' and r['lp10']!=r['lp90']),('quick/none',lambda r:r['src']=='' and r['lp10']!=r['lp90']),('sampler',lambda r:r['src']=='本盘组合推演' and r['lp10']!=r['lp90'])):
     x=[r for r in rows if fn(r)]
     print(f'{name}: n={len(x)} excess={round(sum(r["lape"]-r["gape"] for r in x),2)} fork MAPE={round(st.mean(r["lape"] for r in x),3)} gavel={round(st.mean(r["gape"] for r in x),3)} gavel wins={sum(r["gape"]<r["lape"] for r in x)}')
 print()

@@ -33,7 +33,7 @@ The Wuwang777 adapter imports these packages, even though the benchmark does no 
 | `fetch_inputs.sh [dir]` | Clones the inputs at their pinned commits |
 | `bench.py BACKEND WUWANG_ROOT FORK_ROOT NEROU2_ROOT BUDGET_S OUT.jsonl [noref] [files...]` | Replays each settled log's pre-final-bid board through Wuwang777's adapter (`exact_calc_engine.evaluate_exact_calc`). `BACKEND` is `w`, `luke` or `nerou2`; it chooses whose `calculator_model`, `calculator_live` and `calculator_space` modules are swapped in. `noref` drops the reference range. Writes one JSON line per board. |
 | `gavel_bench.py GAVEL_ROOT DATA_ROOT OUT.json` | Runs zzz-gavel's `engine.estimate` on the same boards, with parsed clues and the reference range |
-| `synth.py WUWANG_ROOT OUT_DIR` | Builds 136 synthetic observations, sparse and rich, from the real settled layouts. Pass `OUT_DIR` to `bench.py` and `gavel_bench.py` as the data root. |
+| `synth.py WUWANG_ROOT OUT_DIR` | Builds 136 synthetic observations, sparse and rich, from the real settled layouts. Pass `OUT_DIR` to `gavel_bench.py` as `DATA_ROOT`. For `bench.py`, keep the real Wuwang777 root and list the generated logs as `files...` (for example `$OUT_DIR/backtest_data/*/*_log.json`). |
 | `wlogs.py DATA_ROOT` | Summarizes the logs: calibration of the logged predictions and reference-range containment. Writes `results/wrows.json`. |
 | `settle.py DATA_ROOT` | Hammer price against box value. Note that `rebate` in the logs is computed by Wuwang777's code, not read from the game. |
 | `an.py FILE.jsonl...` | Error, bias, 10–90% coverage and sources for one or more result files |

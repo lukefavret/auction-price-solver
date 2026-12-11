@@ -11,10 +11,10 @@ from auction_advisor.catalog import load_catalog
 from auction_advisor.strategies import default_strategies_dir, load_strategies
 from auction_advisor.valuation import ValuationEngine
 if backend in ('luke', 'nerou2'):
-    root = LR if backend == 'luke' else NR
+    root = os.path.realpath(LR if backend == 'luke' else NR)
     sys.path.insert(1, root)
     cm = importlib.import_module('calculator_model'); cl = importlib.import_module('calculator_live'); cs = importlib.import_module('calculator_space')
-    assert cm.__file__.startswith(root), cm.__file__
+    assert os.path.realpath(cm.__file__).startswith(root + os.sep), cm.__file__
     ece.cm, ece.cl, ece.cs = cm, cl, cs
     import calculator_groups
     ece.BoardInfeasible = calculator_groups.BoardInfeasible
