@@ -1,0 +1,2586 @@
+[
+{
+"scenario": "rich",
+"file": "001923_rich_log.json",
+"true": 4998650,
+"ref": null,
+"revealed_range": [
+3856800,
+5522550
+],
+"ev": 4675502,
+"p10": 3392150,
+"p90": 6399600,
+"ess": 4504,
+"relax": 3,
+"secs": 0.42,
+"ev_noref": 4675502,
+"nclues": 3,
+"ntext": 3
+},
+{
+"scenario": "rich",
+"file": "002215_rich_log.json",
+"true": 3293450,
+"ref": null,
+"revealed_range": [
+2173500,
+2960400
+],
+"ev": 4114776,
+"p10": 2460650,
+"p90": 6617250,
+"ess": 1027,
+"relax": 2,
+"secs": 0.28,
+"ev_noref": 4114776,
+"nclues": 3,
+"ntext": 3
+},
+{
+"scenario": "rich",
+"file": "002725_rich_log.json",
+"true": 4819600,
+"ref": null,
+"revealed_range": [
+2339800,
+3925900
+],
+"ev": 3899401,
+"p10": 2556900,
+"p90": 6186800,
+"ess": 1339,
+"relax": 2,
+"secs": 0.26,
+"ev_noref": 3899401,
+"nclues": 3,
+"ntext": 3
+},
+{
+"scenario": "rich",
+"file": "003014_rich_log.json",
+"true": 11561500,
+"ref": null,
+"revealed_range": [
+8026700,
+10306150
+],
+"ev": 7521130,
+"p10": 6010800,
+"p90": 9217350,
+"ess": 2223,
+"relax": 3,
+"secs": 0.26,
+"ev_noref": 7521130,
+"nclues": 3,
+"ntext": 3
+},
+{
+"scenario": "rich",
+"file": "003910_rich_log.json",
+"true": 4321450,
+"ref": null,
+"revealed_range": [
+3509400,
+5847700
+],
+"ev": 5305706,
+"p10": 3893900,
+"p90": 7381000,
+"ess": 2763,
+"relax": 3,
+"secs": 0.3,
+"ev_noref": 5305706,
+"nclues": 3,
+"ntext": 3
+},
+{
+"scenario": "rich",
+"file": "004404_rich_log.json",
+"true": 4896300,
+"ref": null,
+"revealed_range": [
+3826100,
+4981800
+],
+"ev": 5438243,
+"p10": 3982900,
+"p90": 7701150,
+"ess": 2413,
+"relax": 2,
+"secs": 0.29,
+"ev_noref": 5438243,
+"nclues": 3,
+"ntext": 3
+},
+{
+"scenario": "rich",
+"file": "004829_rich_log.json",
+"true": 5235100,
+"ref": null,
+"revealed_range": [
+4638650,
+6180300
+],
+"ev": 6274239,
+"p10": 4979650,
+"p90": 8062400,
+"ess": 1297,
+"relax": 2,
+"secs": 0.3,
+"ev_noref": 6274239,
+"nclues": 3,
+"ntext": 3
+},
+{
+"scenario": "rich",
+"file": "005950_rich_log.json",
+"true": 3645950,
+"ref": null,
+"revealed_range": [
+2235000,
+3392000
+],
+"ev": 3853987,
+"p10": 2497100,
+"p90": 6201300,
+"ess": 892,
+"relax": 2,
+"secs": 0.26,
+"ev_noref": 3853987,
+"nclues": 3,
+"ntext": 3
+},
+{
+"scenario": "rich",
+"file": "105102_rich_log.json",
+"true": 10468900,
+"ref": null,
+"revealed_range": [
+7507550,
+9602500
+],
+"ev": 9536861,
+"p10": 7708050,
+"p90": 12011000,
+"ess": 1134,
+"relax": 2,
+"secs": 0.29,
+"ev_noref": 9536861,
+"nclues": 3,
+"ntext": 3
+},
+{
+"scenario": "rich",
+"file": "105417_rich_log.json",
+"true": 4505100,
+"ref": null,
+"revealed_range": [
+4240100,
+5323300
+],
+"ev": 6312547,
+"p10": 4501900,
+"p90": 9028900,
+"ess": 1267,
+"relax": 2,
+"secs": 0.29,
+"ev_noref": 6312547,
+"nclues": 3,
+"ntext": 3
+},
+{
+"scenario": "rich",
+"file": "105901_rich_log.json",
+"true": 9719950,
+"ref": null,
+"revealed_range": [
+7242850,
+9937950
+],
+"ev": 9285098,
+"p10": 7611350,
+"p90": 11860750,
+"ess": 649,
+"relax": 2,
+"secs": 0.27,
+"ev_noref": 9285098,
+"nclues": 3,
+"ntext": 3
+},
+{
+"scenario": "rich",
+"file": "110127_rich_log.json",
+"true": 7662600,
+"ref": null,
+"revealed_range": [
+4906200,
+6642400
+],
+"ev": 6268677,
+"p10": 4998850,
+"p90": 8026100,
+"ess": 477,
+"relax": 2,
+"secs": 0.25,
+"ev_noref": 6268677,
+"nclues": 3,
+"ntext": 3
+},
+{
+"scenario": "rich",
+"file": "124335_rich_log.json",
+"true": 3131350,
+"ref": null,
+"revealed_range": [
+2256650,
+2878000
+],
+"ev": 4046626,
+"p10": 2464200,
+"p90": 6713950,
+"ess": 1360,
+"relax": 2,
+"secs": 0.25,
+"ev_noref": 4046626,
+"nclues": 3,
+"ntext": 3
+},
+{
+"scenario": "rich",
+"file": "124822_rich_log.json",
+"true": 8698600,
+"ref": null,
+"revealed_range": [
+7729950,
+10524800
+],
+"ev": 8729742,
+"p10": 7289400,
+"p90": 10510200,
+"ess": 6207,
+"relax": 3,
+"secs": 0.27,
+"ev_noref": 8729742,
+"nclues": 3,
+"ntext": 3
+},
+{
+"scenario": "rich",
+"file": "125143_rich_log.json",
+"true": 3694700,
+"ref": null,
+"revealed_range": [
+2791050,
+3230600
+],
+"ev": 4366253,
+"p10": 2964850,
+"p90": 6670750,
+"ess": 1204,
+"relax": 2,
+"secs": 0.3,
+"ev_noref": 4366253,
+"nclues": 3,
+"ntext": 3
+},
+{
+"scenario": "rich",
+"file": "125405_rich_log.json",
+"true": 9623900,
+"ref": null,
+"revealed_range": [
+4900100,
+7559050
+],
+"ev": 7148891,
+"p10": 5310400,
+"p90": 10109750,
+"ess": 595,
+"relax": 2,
+"secs": 0.28,
+"ev_noref": 7148891,
+"nclues": 3,
+"ntext": 3
+},
+{
+"scenario": "rich",
+"file": "130353_rich_log.json",
+"true": 4786750,
+"ref": null,
+"revealed_range": [
+3264700,
+5781200
+],
+"ev": 5330065,
+"p10": 3675650,
+"p90": 7926550,
+"ess": 1281,
+"relax": 2,
+"secs": 0.31,
+"ev_noref": 5330065,
+"nclues": 3,
+"ntext": 3
+},
+{
+"scenario": "rich",
+"file": "131007_rich_log.json",
+"true": 4988800,
+"ref": null,
+"revealed_range": [
+4349550,
+6833600
+],
+"ev": 6255350,
+"p10": 4614100,
+"p90": 8550200,
+"ess": 416,
+"relax": 1,
+"secs": 0.34,
+"ev_noref": 6255350,
+"nclues": 3,
+"ntext": 3
+},
+{
+"scenario": "rich",
+"file": "131306_rich_log.json",
+"true": 4658900,
+"ref": null,
+"revealed_range": [
+1847400,
+2469950
+],
+"ev": 3090185,
+"p10": 2007850,
+"p90": 4886950,
+"ess": 1089,
+"relax": 2,
+"secs": 0.28,
+"ev_noref": 3090185,
+"nclues": 3,
+"ntext": 3
+},
+{
+"scenario": "rich",
+"file": "131734_rich_log.json",
+"true": 8708650,
+"ref": null,
+"revealed_range": [
+7252100,
+8239150
+],
+"ev": 7474246,
+"p10": 5825800,
+"p90": 9406750,
+"ess": 1325,
+"relax": 3,
+"secs": 0.3,
+"ev_noref": 7474246,
+"nclues": 3,
+"ntext": 3
+},
+{
+"scenario": "rich",
+"file": "132051_rich_log.json",
+"true": 9393350,
+"ref": null,
+"revealed_range": [
+8075800,
+10303900
+],
+"ev": 7762107,
+"p10": 6234800,
+"p90": 9550800,
+"ess": 5733,
+"relax": 3,
+"secs": 0.29,
+"ev_noref": 7762107,
+"nclues": 3,
+"ntext": 3
+},
+{
+"scenario": "rich",
+"file": "134147_rich_log.json",
+"true": 11347300,
+"ref": null,
+"revealed_range": [
+7131850,
+8364700
+],
+"ev": 6993132,
+"p10": 5070400,
+"p90": 9230650,
+"ess": 798,
+"relax": 3,
+"secs": 0.27,
+"ev_noref": 6993132,
+"nclues": 3,
+"ntext": 3
+},
+{
+"scenario": "rich",
+"file": "134600_rich_log.json",
+"true": 9568850,
+"ref": null,
+"revealed_range": [
+6680850,
+7885050
+],
+"ev": 8844595,
+"p10": 6965250,
+"p90": 11647400,
+"ess": 1208,
+"relax": 2,
+"secs": 0.28,
+"ev_noref": 8844595,
+"nclues": 3,
+"ntext": 3
+},
+{
+"scenario": "rich",
+"file": "135305_rich_log.json",
+"true": 4693900,
+"ref": null,
+"revealed_range": [
+3667150,
+7211000
+],
+"ev": 5928967,
+"p10": 3931350,
+"p90": 8193850,
+"ess": 1039,
+"relax": 2,
+"secs": 0.28,
+"ev_noref": 5928967,
+"nclues": 3,
+"ntext": 3
+},
+{
+"scenario": "rich",
+"file": "135633_rich_log.json",
+"true": 6277850,
+"ref": null,
+"revealed_range": [
+4373300,
+5410500
+],
+"ev": 5973721,
+"p10": 4714700,
+"p90": 7901800,
+"ess": 773,
+"relax": 2,
+"secs": 0.29,
+"ev_noref": 5973721,
+"nclues": 3,
+"ntext": 3
+},
+{
+"scenario": "rich",
+"file": "135910_rich_log.json",
+"true": 8367900,
+"ref": null,
+"revealed_range": [
+5208950,
+7948600
+],
+"ev": 6612608,
+"p10": 5508500,
+"p90": 8139950,
+"ess": 447,
+"relax": 2,
+"secs": 0.28,
+"ev_noref": 6612608,
+"nclues": 3,
+"ntext": 3
+},
+{
+"scenario": "rich",
+"file": "140133_rich_log.json",
+"true": 4985600,
+"ref": null,
+"revealed_range": [
+3812350,
+5480800
+],
+"ev": 5709377,
+"p10": 4196750,
+"p90": 7999400,
+"ess": 1749,
+"relax": 3,
+"secs": 0.31,
+"ev_noref": 5709377,
+"nclues": 3,
+"ntext": 3
+},
+{
+"scenario": "rich",
+"file": "140656_rich_log.json",
+"true": 6745700,
+"ref": null,
+"revealed_range": [
+5084750,
+8360000
+],
+"ev": 6300449,
+"p10": 4524650,
+"p90": 8445600,
+"ess": 6031,
+"relax": 3,
+"secs": 0.25,
+"ev_noref": 6300449,
+"nclues": 3,
+"ntext": 3
+},
+{
+"scenario": "rich",
+"file": "140954_rich_log.json",
+"true": 5435100,
+"ref": null,
+"revealed_range": [
+3893400,
+4557100
+],
+"ev": 5298135,
+"p10": 3894600,
+"p90": 7755150,
+"ess": 593,
+"relax": 2,
+"secs": 0.31,
+"ev_noref": 5298135,
+"nclues": 3,
+"ntext": 3
+},
+{
+"scenario": "rich",
+"file": "141253_rich_log.json",
+"true": 4887850,
+"ref": null,
+"revealed_range": [
+4382700,
+5113050
+],
+"ev": 6167288,
+"p10": 4439850,
+"p90": 8711850,
+"ess": 1402,
+"relax": 2,
+"secs": 0.28,
+"ev_noref": 6167288,
+"nclues": 3,
+"ntext": 3
+},
+{
+"scenario": "rich",
+"file": "141656_rich_log.json",
+"true": 11403850,
+"ref": null,
+"revealed_range": [
+6197700,
+8342400
+],
+"ev": 7564787,
+"p10": 6339350,
+"p90": 9366700,
+"ess": 1508,
+"relax": 2,
+"secs": 0.28,
+"ev_noref": 7564787,
+"nclues": 3,
+"ntext": 3
+},
+{
+"scenario": "rich",
+"file": "142250_rich_log.json",
+"true": 11002100,
+"ref": null,
+"revealed_range": [
+7375650,
+11035450
+],
+"ev": 6197550,
+"p10": 4345400,
+"p90": 8393800,
+"ess": 12170,
+"relax": 4,
+"secs": 0.32,
+"ev_noref": 6197550,
+"nclues": 3,
+"ntext": 3
+},
+{
+"scenario": "rich",
+"file": "143613_rich_log.json",
+"true": 4221750,
+"ref": null,
+"revealed_range": [
+1984600,
+3409300
+],
+"ev": 4138238,
+"p10": 2381350,
+"p90": 7007950,
+"ess": 956,
+"relax": 2,
+"secs": 0.33,
+"ev_noref": 4138238,
+"nclues": 3,
+"ntext": 3
+},
+{
+"scenario": "rich",
+"file": "143859_rich_log.json",
+"true": 6273450,
+"ref": null,
+"revealed_range": [
+4709950,
+6280600
+],
+"ev": 6160811,
+"p10": 4430850,
+"p90": 8690100,
+"ess": 1749,
+"relax": 3,
+"secs": 0.28,
+"ev_noref": 6160811,
+"nclues": 3,
+"ntext": 3
+},
+{
+"scenario": "rich",
+"file": "144403_rich_log.json",
+"true": 5995500,
+"ref": null,
+"revealed_range": [
+5432000,
+7123700
+],
+"ev": 6795285,
+"p10": 5637100,
+"p90": 8511650,
+"ess": 615,
+"relax": 2,
+"secs": 0.31,
+"ev_noref": 6795285,
+"nclues": 3,
+"ntext": 3
+},
+{
+"scenario": "rich",
+"file": "144714_rich_log.json",
+"true": 4241450,
+"ref": null,
+"revealed_range": [
+2587700,
+3526600
+],
+"ev": 4219255,
+"p10": 2821000,
+"p90": 6352550,
+"ess": 701,
+"relax": 2,
+"secs": 0.27,
+"ev_noref": 4219255,
+"nclues": 3,
+"ntext": 3
+},
+{
+"scenario": "rich",
+"file": "145015_rich_log.json",
+"true": 10101800,
+"ref": null,
+"revealed_range": [
+6403750,
+8820450
+],
+"ev": 8206624,
+"p10": 6199300,
+"p90": 11035500,
+"ess": 2304,
+"relax": 3,
+"secs": 0.31,
+"ev_noref": 8206624,
+"nclues": 3,
+"ntext": 3
+},
+{
+"scenario": "rich",
+"file": "145927_rich_log.json",
+"true": 3144900,
+"ref": null,
+"revealed_range": [
+2182800,
+4163000
+],
+"ev": 4543315,
+"p10": 2581050,
+"p90": 7243450,
+"ess": 833,
+"relax": 2,
+"secs": 0.29,
+"ev_noref": 4543315,
+"nclues": 3,
+"ntext": 3
+},
+{
+"scenario": "rich",
+"file": "150522_rich_log.json",
+"true": 4401300,
+"ref": null,
+"revealed_range": [
+3967400,
+5537850
+],
+"ev": 6119523,
+"p10": 4031000,
+"p90": 8972850,
+"ess": 3080,
+"relax": 3,
+"secs": 0.28,
+"ev_noref": 6119523,
+"nclues": 3,
+"ntext": 3
+},
+{
+"scenario": "rich",
+"file": "151036_rich_log.json",
+"true": 6340950,
+"ref": null,
+"revealed_range": [
+5761800,
+7342000
+],
+"ev": 7424151,
+"p10": 5948050,
+"p90": 9645100,
+"ess": 1253,
+"relax": 2,
+"secs": 0.3,
+"ev_noref": 7424151,
+"nclues": 3,
+"ntext": 3
+},
+{
+"scenario": "rich",
+"file": "151359_rich_log.json",
+"true": 9317900,
+"ref": null,
+"revealed_range": [
+5816250,
+8842700
+],
+"ev": 7265754,
+"p10": 5207200,
+"p90": 9962300,
+"ess": 2954,
+"relax": 3,
+"secs": 0.29,
+"ev_noref": 7265754,
+"nclues": 3,
+"ntext": 3
+},
+{
+"scenario": "rich",
+"file": "151823_rich_log.json",
+"true": 3867200,
+"ref": null,
+"revealed_range": [
+3193050,
+4890200
+],
+"ev": 5428027,
+"p10": 3556150,
+"p90": 7917850,
+"ess": 1725,
+"relax": 2,
+"secs": 0.27,
+"ev_noref": 5428027,
+"nclues": 3,
+"ntext": 3
+},
+{
+"scenario": "rich",
+"file": "152319_rich_log.json",
+"true": 4957050,
+"ref": null,
+"revealed_range": [
+4239750,
+5901100
+],
+"ev": 6405954,
+"p10": 4589000,
+"p90": 8714850,
+"ess": 523,
+"relax": 1,
+"secs": 0.27,
+"ev_noref": 6405954,
+"nclues": 3,
+"ntext": 3
+},
+{
+"scenario": "rich",
+"file": "152822_rich_log.json",
+"true": 5701650,
+"ref": null,
+"revealed_range": [
+4739150,
+5536400
+],
+"ev": 6127246,
+"p10": 4792700,
+"p90": 8140550,
+"ess": 1678,
+"relax": 2,
+"secs": 0.26,
+"ev_noref": 6127246,
+"nclues": 3,
+"ntext": 3
+},
+{
+"scenario": "rich",
+"file": "153132_rich_log.json",
+"true": 3642750,
+"ref": null,
+"revealed_range": [
+3366950,
+4369850
+],
+"ev": 4783153,
+"p10": 3526950,
+"p90": 6746700,
+"ess": 1488,
+"relax": 2,
+"secs": 0.28,
+"ev_noref": 4783153,
+"nclues": 3,
+"ntext": 3
+},
+{
+"scenario": "rich",
+"file": "153606_rich_log.json",
+"true": 6584350,
+"ref": null,
+"revealed_range": [
+5544700,
+7740600
+],
+"ev": 5103694,
+"p10": 2993300,
+"p90": 7639900,
+"ess": 12951,
+"relax": 4,
+"secs": 0.28,
+"ev_noref": 5103694,
+"nclues": 3,
+"ntext": 3
+},
+{
+"scenario": "rich",
+"file": "154204_rich_log.json",
+"true": 8703800,
+"ref": null,
+"revealed_range": [
+7743700,
+8934150
+],
+"ev": 8893387,
+"p10": 7585700,
+"p90": 10796700,
+"ess": 1550,
+"relax": 2,
+"secs": 0.27,
+"ev_noref": 8893387,
+"nclues": 3,
+"ntext": 3
+},
+{
+"scenario": "rich",
+"file": "154553_rich_log.json",
+"true": 11673950,
+"ref": null,
+"revealed_range": [
+8942150,
+10651600
+],
+"ev": 8768624,
+"p10": 6769900,
+"p90": 11183650,
+"ess": 3201,
+"relax": 3,
+"secs": 0.3,
+"ev_noref": 8768624,
+"nclues": 3,
+"ntext": 3
+},
+{
+"scenario": "rich",
+"file": "154827_rich_log.json",
+"true": 4358350,
+"ref": null,
+"revealed_range": [
+3391500,
+4288850
+],
+"ev": 5084571,
+"p10": 3605600,
+"p90": 7406550,
+"ess": 1806,
+"relax": 2,
+"secs": 0.3,
+"ev_noref": 5084571,
+"nclues": 3,
+"ntext": 3
+},
+{
+"scenario": "rich",
+"file": "155415_rich_log.json",
+"true": 5079450,
+"ref": null,
+"revealed_range": [
+4974000,
+5203500
+],
+"ev": 6962978,
+"p10": 5164000,
+"p90": 9754750,
+"ess": 556,
+"relax": 1,
+"secs": 0.31,
+"ev_noref": 6962978,
+"nclues": 3,
+"ntext": 3
+},
+{
+"scenario": "rich",
+"file": "155705_rich_log.json",
+"true": 3319500,
+"ref": null,
+"revealed_range": [
+1593000,
+1893150
+],
+"ev": 2952730,
+"p10": 1715450,
+"p90": 5054400,
+"ess": 1166,
+"relax": 2,
+"secs": 0.32,
+"ev_noref": 2952730,
+"nclues": 3,
+"ntext": 3
+},
+{
+"scenario": "rich",
+"file": "160325_rich_log.json",
+"true": 8884000,
+"ref": null,
+"revealed_range": [
+6811250,
+8689750
+],
+"ev": 8788064,
+"p10": 7117250,
+"p90": 11047300,
+"ess": 1600,
+"relax": 2,
+"secs": 0.31,
+"ev_noref": 8788064,
+"nclues": 3,
+"ntext": 3
+},
+{
+"scenario": "rich",
+"file": "160629_rich_log.json",
+"true": 10916200,
+"ref": null,
+"revealed_range": [
+7384350,
+9891250
+],
+"ev": 7896027,
+"p10": 5970850,
+"p90": 10258450,
+"ess": 5317,
+"relax": 3,
+"secs": 0.29,
+"ev_noref": 7896027,
+"nclues": 3,
+"ntext": 3
+},
+{
+"scenario": "rich",
+"file": "161206_rich_log.json",
+"true": 8818100,
+"ref": null,
+"revealed_range": [
+6165900,
+7405700
+],
+"ev": 6830922,
+"p10": 5123250,
+"p90": 9086550,
+"ess": 1044,
+"relax": 3,
+"secs": 0.31,
+"ev_noref": 6830922,
+"nclues": 3,
+"ntext": 3
+},
+{
+"scenario": "rich",
+"file": "161538_rich_log.json",
+"true": 5257650,
+"ref": null,
+"revealed_range": [
+2569300,
+4016650
+],
+"ev": 4128404,
+"p10": 2795000,
+"p90": 6188700,
+"ess": 925,
+"relax": 2,
+"secs": 0.26,
+"ev_noref": 4128404,
+"nclues": 3,
+"ntext": 3
+},
+{
+"scenario": "rich",
+"file": "164046_rich_log.json",
+"true": 3951400,
+"ref": null,
+"revealed_range": [
+2184450,
+3812150
+],
+"ev": 4043371,
+"p10": 2437500,
+"p90": 6788250,
+"ess": 1354,
+"relax": 2,
+"secs": 0.28,
+"ev_noref": 4043371,
+"nclues": 3,
+"ntext": 3
+},
+{
+"scenario": "rich",
+"file": "164603_rich_log.json",
+"true": 4314500,
+"ref": null,
+"revealed_range": [
+1985800,
+2786900
+],
+"ev": 4790290,
+"p10": 2315500,
+"p90": 8456650,
+"ess": 1142,
+"relax": 2,
+"secs": 0.31,
+"ev_noref": 4790290,
+"nclues": 3,
+"ntext": 3
+},
+{
+"scenario": "rich",
+"file": "165140_rich_log.json",
+"true": 3393100,
+"ref": null,
+"revealed_range": [
+3030150,
+4313350
+],
+"ev": 5113883,
+"p10": 3104250,
+"p90": 8297900,
+"ess": 769,
+"relax": 2,
+"secs": 0.29,
+"ev_noref": 5113883,
+"nclues": 3,
+"ntext": 3
+},
+{
+"scenario": "rich",
+"file": "173619_rich_log.json",
+"true": 2280950,
+"ref": null,
+"revealed_range": [
+2034900,
+2083950
+],
+"ev": 6352595,
+"p10": 2388300,
+"p90": 12250400,
+"ess": 787,
+"relax": 2,
+"secs": 0.33,
+"ev_noref": 6352595,
+"nclues": 3,
+"ntext": 3
+},
+{
+"scenario": "rich",
+"file": "175941_rich_log.json",
+"true": 4249050,
+"ref": null,
+"revealed_range": [
+2546650,
+3451950
+],
+"ev": 5851720,
+"p10": 2837700,
+"p90": 10287050,
+"ess": 939,
+"relax": 2,
+"secs": 0.3,
+"ev_noref": 5851720,
+"nclues": 3,
+"ntext": 3
+},
+{
+"scenario": "rich",
+"file": "180356_rich_log.json",
+"true": 9966100,
+"ref": null,
+"revealed_range": [
+6187300,
+9272400
+],
+"ev": 7628056,
+"p10": 5708350,
+"p90": 9920300,
+"ess": 915,
+"relax": 3,
+"secs": 0.29,
+"ev_noref": 7628056,
+"nclues": 3,
+"ntext": 3
+},
+{
+"scenario": "rich",
+"file": "181553_rich_log.json",
+"true": 11939700,
+"ref": null,
+"revealed_range": [
+7671550,
+11708450
+],
+"ev": 10604443,
+"p10": 8447450,
+"p90": 13848350,
+"ess": 917,
+"relax": 1,
+"secs": 0.35,
+"ev_noref": 10604443,
+"nclues": 3,
+"ntext": 3
+},
+{
+"scenario": "rich",
+"file": "181942_rich_log.json",
+"true": 7796700,
+"ref": null,
+"revealed_range": [
+7143050,
+7712200
+],
+"ev": 7627693,
+"p10": 5772700,
+"p90": 9983050,
+"ess": 3757,
+"relax": 3,
+"secs": 0.26,
+"ev_noref": 7627693,
+"nclues": 3,
+"ntext": 3
+},
+{
+"scenario": "rich",
+"file": "182327_rich_log.json",
+"true": 4430750,
+"ref": null,
+"revealed_range": [
+3926900,
+5068000
+],
+"ev": 4956004,
+"p10": 4009500,
+"p90": 6209250,
+"ess": 529,
+"relax": 2,
+"secs": 0.27,
+"ev_noref": 4956004,
+"nclues": 3,
+"ntext": 3
+},
+{
+"scenario": "rich",
+"file": "202424_rich_log.json",
+"true": 3600900,
+"ref": null,
+"revealed_range": [
+3336250,
+3691750
+],
+"ev": 5702129,
+"p10": 3513450,
+"p90": 9136000,
+"ess": 1588,
+"relax": 2,
+"secs": 0.3,
+"ev_noref": 5702129,
+"nclues": 3,
+"ntext": 3
+},
+{
+"scenario": "rich",
+"file": "202755_rich_log.json",
+"true": 7838850,
+"ref": null,
+"revealed_range": [
+6823900,
+8151950
+],
+"ev": 8674624,
+"p10": 7077900,
+"p90": 11006050,
+"ess": 937,
+"relax": 2,
+"secs": 0.31,
+"ev_noref": 8674624,
+"nclues": 3,
+"ntext": 3
+},
+{
+"scenario": "rich",
+"file": "203031_rich_log.json",
+"true": 4402200,
+"ref": null,
+"revealed_range": [
+2465200,
+5172900
+],
+"ev": 5017992,
+"p10": 3006250,
+"p90": 7787550,
+"ess": 704,
+"relax": 2,
+"secs": 0.27,
+"ev_noref": 5017992,
+"nclues": 3,
+"ntext": 3
+},
+{
+"scenario": "rich",
+"file": "233817_rich_log.json",
+"true": 3824100,
+"ref": null,
+"revealed_range": [
+2533600,
+3840350
+],
+"ev": 4710236,
+"p10": 2998850,
+"p90": 7486650,
+"ess": 430,
+"relax": 2,
+"secs": 0.28,
+"ev_noref": 4710236,
+"nclues": 3,
+"ntext": 3
+},
+{
+"scenario": "sparse",
+"file": "001923_sparse_log.json",
+"true": 4998650,
+"ref": null,
+"revealed_range": [
+905500,
+3635250
+],
+"ev": 5908200,
+"p10": 2888950,
+"p90": 9935300,
+"ess": 828,
+"relax": 0,
+"secs": 0.29,
+"ev_noref": 5908200,
+"nclues": 2,
+"ntext": 2
+},
+{
+"scenario": "sparse",
+"file": "002215_sparse_log.json",
+"true": 3293450,
+"ref": null,
+"revealed_range": [
+248300,
+1298750
+],
+"ev": 7685083,
+"p10": 3463150,
+"p90": 13213550,
+"ess": 784,
+"relax": 2,
+"secs": 0.28,
+"ev_noref": 7685083,
+"nclues": 2,
+"ntext": 2
+},
+{
+"scenario": "sparse",
+"file": "002725_sparse_log.json",
+"true": 4819600,
+"ref": null,
+"revealed_range": [
+688500,
+1666400
+],
+"ev": 5301181,
+"p10": 2377400,
+"p90": 9136150,
+"ess": 863,
+"relax": 0,
+"secs": 0.28,
+"ev_noref": 5301181,
+"nclues": 2,
+"ntext": 2
+},
+{
+"scenario": "sparse",
+"file": "003014_sparse_log.json",
+"true": 11561500,
+"ref": null,
+"revealed_range": [
+1537800,
+7473000
+],
+"ev": 7764912,
+"p10": 4242550,
+"p90": 12108550,
+"ess": 758,
+"relax": 0,
+"secs": 0.29,
+"ev_noref": 7764912,
+"nclues": 2,
+"ntext": 2
+},
+{
+"scenario": "sparse",
+"file": "003910_sparse_log.json",
+"true": 4321450,
+"ref": null,
+"revealed_range": [
+293350,
+685550
+],
+"ev": 6401866,
+"p10": 2592100,
+"p90": 11439450,
+"ess": 1089,
+"relax": 1,
+"secs": 0.28,
+"ev_noref": 6401866,
+"nclues": 2,
+"ntext": 2
+},
+{
+"scenario": "sparse",
+"file": "004404_sparse_log.json",
+"true": 4896300,
+"ref": null,
+"revealed_range": [
+1552350,
+2220850
+],
+"ev": 6130815,
+"p10": 3243900,
+"p90": 9886950,
+"ess": 582,
+"relax": 0,
+"secs": 0.28,
+"ev_noref": 6130815,
+"nclues": 2,
+"ntext": 2
+},
+{
+"scenario": "sparse",
+"file": "004829_sparse_log.json",
+"true": 5235100,
+"ref": null,
+"revealed_range": [
+861600,
+3081450
+],
+"ev": 6926528,
+"p10": 3403000,
+"p90": 11134300,
+"ess": 483,
+"relax": 0,
+"secs": 0.31,
+"ev_noref": 6926528,
+"nclues": 2,
+"ntext": 2
+},
+{
+"scenario": "sparse",
+"file": "005950_sparse_log.json",
+"true": 3645950,
+"ref": null,
+"revealed_range": [
+340500,
+2584150
+],
+"ev": 8345059,
+"p10": 3898800,
+"p90": 13790850,
+"ess": 509,
+"relax": 2,
+"secs": 0.31,
+"ev_noref": 8345059,
+"nclues": 2,
+"ntext": 2
+},
+{
+"scenario": "sparse",
+"file": "105102_sparse_log.json",
+"true": 10468900,
+"ref": null,
+"revealed_range": [
+3441250,
+6974150
+],
+"ev": 9077542,
+"p10": 6076300,
+"p90": 12848500,
+"ess": 874,
+"relax": 0,
+"secs": 0.26,
+"ev_noref": 9077542,
+"nclues": 2,
+"ntext": 2
+},
+{
+"scenario": "sparse",
+"file": "105417_sparse_log.json",
+"true": 4505100,
+"ref": null,
+"revealed_range": [
+131300,
+325300
+],
+"ev": 6326792,
+"p10": 2560650,
+"p90": 11339750,
+"ess": 429,
+"relax": 0,
+"secs": 0.29,
+"ev_noref": 6326792,
+"nclues": 2,
+"ntext": 2
+},
+{
+"scenario": "sparse",
+"file": "105901_sparse_log.json",
+"true": 9719950,
+"ref": null,
+"revealed_range": [
+1821750,
+3036700
+],
+"ev": 8466429,
+"p10": 4451250,
+"p90": 13607750,
+"ess": 960,
+"relax": 1,
+"secs": 0.29,
+"ev_noref": 8466429,
+"nclues": 2,
+"ntext": 2
+},
+{
+"scenario": "sparse",
+"file": "110127_sparse_log.json",
+"true": 7662600,
+"ref": null,
+"revealed_range": [
+1346900,
+5502500
+],
+"ev": 7775908,
+"p10": 4141950,
+"p90": 12529350,
+"ess": 413,
+"relax": 0,
+"secs": 0.3,
+"ev_noref": 7775908,
+"nclues": 2,
+"ntext": 2
+},
+{
+"scenario": "sparse",
+"file": "124335_sparse_log.json",
+"true": 3131350,
+"ref": null,
+"revealed_range": [
+232550,
+491300
+],
+"ev": 5680141,
+"p10": 2327550,
+"p90": 10300050,
+"ess": 634,
+"relax": 0,
+"secs": 0.27,
+"ev_noref": 5680141,
+"nclues": 2,
+"ntext": 2
+},
+{
+"scenario": "sparse",
+"file": "124822_sparse_log.json",
+"true": 8698600,
+"ref": null,
+"revealed_range": [
+3215400,
+6506000
+],
+"ev": 7785633,
+"p10": 5002950,
+"p90": 11355400,
+"ess": 691,
+"relax": 1,
+"secs": 0.27,
+"ev_noref": 7785633,
+"nclues": 2,
+"ntext": 2
+},
+{
+"scenario": "sparse",
+"file": "125143_sparse_log.json",
+"true": 3694700,
+"ref": null,
+"revealed_range": [
+565800,
+1560500
+],
+"ev": 6377310,
+"p10": 2983250,
+"p90": 10711650,
+"ess": 665,
+"relax": 0,
+"secs": 0.31,
+"ev_noref": 6377310,
+"nclues": 2,
+"ntext": 2
+},
+{
+"scenario": "sparse",
+"file": "125405_sparse_log.json",
+"true": 9623900,
+"ref": null,
+"revealed_range": [
+311800,
+2694000
+],
+"ev": 6656758,
+"p10": 2721900,
+"p90": 11394500,
+"ess": 491,
+"relax": 1,
+"secs": 0.26,
+"ev_noref": 6656758,
+"nclues": 2,
+"ntext": 2
+},
+{
+"scenario": "sparse",
+"file": "130353_sparse_log.json",
+"true": 4786750,
+"ref": null,
+"revealed_range": [
+1058200,
+3285800
+],
+"ev": 6067555,
+"p10": 2967500,
+"p90": 10177500,
+"ess": 663,
+"relax": 0,
+"secs": 0.29,
+"ev_noref": 6067555,
+"nclues": 2,
+"ntext": 2
+},
+{
+"scenario": "sparse",
+"file": "131007_sparse_log.json",
+"true": 4988800,
+"ref": null,
+"revealed_range": [
+1127050,
+2755150
+],
+"ev": 6742934,
+"p10": 3555550,
+"p90": 10975350,
+"ess": 508,
+"relax": 0,
+"secs": 0.28,
+"ev_noref": 6742934,
+"nclues": 2,
+"ntext": 2
+},
+{
+"scenario": "sparse",
+"file": "131306_sparse_log.json",
+"true": 4658900,
+"ref": null,
+"revealed_range": [
+2042550,
+2991500
+],
+"ev": 7176276,
+"p10": 3969250,
+"p90": 11511150,
+"ess": 848,
+"relax": 0,
+"secs": 0.29,
+"ev_noref": 7176276,
+"nclues": 2,
+"ntext": 2
+},
+{
+"scenario": "sparse",
+"file": "131734_sparse_log.json",
+"true": 8708650,
+"ref": null,
+"revealed_range": [
+2671450,
+4395500
+],
+"ev": 9291772,
+"p10": 5626050,
+"p90": 13735300,
+"ess": 578,
+"relax": 0,
+"secs": 0.29,
+"ev_noref": 9291772,
+"nclues": 2,
+"ntext": 2
+},
+{
+"scenario": "sparse",
+"file": "132051_sparse_log.json",
+"true": 9393350,
+"ref": null,
+"revealed_range": [
+3261900,
+5719650
+],
+"ev": 7770947,
+"p10": 5239300,
+"p90": 11280350,
+"ess": 841,
+"relax": 0,
+"secs": 0.28,
+"ev_noref": 7770947,
+"nclues": 2,
+"ntext": 2
+},
+{
+"scenario": "sparse",
+"file": "134147_sparse_log.json",
+"true": 11347300,
+"ref": null,
+"revealed_range": [
+1791350,
+5214200
+],
+"ev": 7280627,
+"p10": 4084000,
+"p90": 11456550,
+"ess": 817,
+"relax": 0,
+"secs": 0.29,
+"ev_noref": 7280627,
+"nclues": 2,
+"ntext": 2
+},
+{
+"scenario": "sparse",
+"file": "134600_sparse_log.json",
+"true": 9568850,
+"ref": null,
+"revealed_range": [
+1987100,
+4102200
+],
+"ev": 9634251,
+"p10": 5121200,
+"p90": 14759850,
+"ess": 639,
+"relax": 2,
+"secs": 0.29,
+"ev_noref": 9634251,
+"nclues": 2,
+"ntext": 2
+},
+{
+"scenario": "sparse",
+"file": "135305_sparse_log.json",
+"true": 4693900,
+"ref": null,
+"revealed_range": [
+619050,
+2557800
+],
+"ev": 6401662,
+"p10": 2968450,
+"p90": 10772500,
+"ess": 607,
+"relax": 0,
+"secs": 0.28,
+"ev_noref": 6401662,
+"nclues": 2,
+"ntext": 2
+},
+{
+"scenario": "sparse",
+"file": "135633_sparse_log.json",
+"true": 6277850,
+"ref": null,
+"revealed_range": [
+855550,
+3040250
+],
+"ev": 6549668,
+"p10": 3106850,
+"p90": 10810200,
+"ess": 742,
+"relax": 0,
+"secs": 0.29,
+"ev_noref": 6549668,
+"nclues": 2,
+"ntext": 2
+},
+{
+"scenario": "sparse",
+"file": "135910_sparse_log.json",
+"true": 8367900,
+"ref": null,
+"revealed_range": [
+697800,
+2205800
+],
+"ev": 4763288,
+"p10": 1976900,
+"p90": 8674650,
+"ess": 961,
+"relax": 0,
+"secs": 0.29,
+"ev_noref": 4763288,
+"nclues": 2,
+"ntext": 2
+},
+{
+"scenario": "sparse",
+"file": "140133_sparse_log.json",
+"true": 4985600,
+"ref": null,
+"revealed_range": [
+492100,
+1100000
+],
+"ev": 7337087,
+"p10": 3307100,
+"p90": 12607750,
+"ess": 824,
+"relax": 1,
+"secs": 0.29,
+"ev_noref": 7337087,
+"nclues": 2,
+"ntext": 2
+},
+{
+"scenario": "sparse",
+"file": "140656_sparse_log.json",
+"true": 6745700,
+"ref": null,
+"revealed_range": [
+682900,
+3283750
+],
+"ev": 5917013,
+"p10": 2776700,
+"p90": 9859350,
+"ess": 817,
+"relax": 0,
+"secs": 0.31,
+"ev_noref": 5917013,
+"nclues": 2,
+"ntext": 2
+},
+{
+"scenario": "sparse",
+"file": "140954_sparse_log.json",
+"true": 5435100,
+"ref": null,
+"revealed_range": [
+298550,
+1306850
+],
+"ev": 7508141,
+"p10": 3210950,
+"p90": 13124300,
+"ess": 522,
+"relax": 0,
+"secs": 0.32,
+"ev_noref": 7508141,
+"nclues": 2,
+"ntext": 2
+},
+{
+"scenario": "sparse",
+"file": "141253_sparse_log.json",
+"true": 4887850,
+"ref": null,
+"revealed_range": [
+174600,
+269500
+],
+"ev": 7168226,
+"p10": 2860400,
+"p90": 12403150,
+"ess": 769,
+"relax": 1,
+"secs": 0.29,
+"ev_noref": 7168226,
+"nclues": 2,
+"ntext": 2
+},
+{
+"scenario": "sparse",
+"file": "141656_sparse_log.json",
+"true": 11403850,
+"ref": null,
+"revealed_range": [
+2735850,
+4196050
+],
+"ev": 7083174,
+"p10": 4426100,
+"p90": 10831750,
+"ess": 1033,
+"relax": 0,
+"secs": 0.29,
+"ev_noref": 7083174,
+"nclues": 2,
+"ntext": 2
+},
+{
+"scenario": "sparse",
+"file": "142250_sparse_log.json",
+"true": 11002100,
+"ref": null,
+"revealed_range": [
+402600,
+3244750
+],
+"ev": 5917612,
+"p10": 2673600,
+"p90": 10261650,
+"ess": 940,
+"relax": 1,
+"secs": 0.25,
+"ev_noref": 5917612,
+"nclues": 2,
+"ntext": 2
+},
+{
+"scenario": "sparse",
+"file": "143613_sparse_log.json",
+"true": 4221750,
+"ref": null,
+"revealed_range": [
+1516750,
+3003750
+],
+"ev": 7718941,
+"p10": 4013800,
+"p90": 12209750,
+"ess": 673,
+"relax": 1,
+"secs": 0.29,
+"ev_noref": 7718941,
+"nclues": 2,
+"ntext": 2
+},
+{
+"scenario": "sparse",
+"file": "143859_sparse_log.json",
+"true": 6273450,
+"ref": null,
+"revealed_range": [
+1072250,
+2700400
+],
+"ev": 7543569,
+"p10": 3767250,
+"p90": 12103200,
+"ess": 412,
+"relax": 0,
+"secs": 0.28,
+"ev_noref": 7543569,
+"nclues": 2,
+"ntext": 2
+},
+{
+"scenario": "sparse",
+"file": "144403_sparse_log.json",
+"true": 5995500,
+"ref": null,
+"revealed_range": [
+578650,
+1380100
+],
+"ev": 6774360,
+"p10": 2936950,
+"p90": 11699300,
+"ess": 403,
+"relax": 0,
+"secs": 0.3,
+"ev_noref": 6774360,
+"nclues": 2,
+"ntext": 2
+},
+{
+"scenario": "sparse",
+"file": "144714_sparse_log.json",
+"true": 4241450,
+"ref": null,
+"revealed_range": [
+401100,
+2295350
+],
+"ev": 6678128,
+"p10": 3009250,
+"p90": 11488950,
+"ess": 613,
+"relax": 0,
+"secs": 0.25,
+"ev_noref": 6678128,
+"nclues": 2,
+"ntext": 2
+},
+{
+"scenario": "sparse",
+"file": "145015_sparse_log.json",
+"true": 10101800,
+"ref": null,
+"revealed_range": [
+3698500,
+6038000
+],
+"ev": 9863277,
+"p10": 6339600,
+"p90": 14644450,
+"ess": 667,
+"relax": 0,
+"secs": 0.31,
+"ev_noref": 9863277,
+"nclues": 2,
+"ntext": 2
+},
+{
+"scenario": "sparse",
+"file": "145927_sparse_log.json",
+"true": 3144900,
+"ref": null,
+"revealed_range": [
+302450,
+3189500
+],
+"ev": 6491733,
+"p10": 2825600,
+"p90": 11406450,
+"ess": 785,
+"relax": 0,
+"secs": 0.29,
+"ev_noref": 6491733,
+"nclues": 2,
+"ntext": 2
+},
+{
+"scenario": "sparse",
+"file": "150522_sparse_log.json",
+"true": 4401300,
+"ref": null,
+"revealed_range": [
+279450,
+1365450
+],
+"ev": 6119054,
+"p10": 2503450,
+"p90": 10576950,
+"ess": 639,
+"relax": 0,
+"secs": 0.26,
+"ev_noref": 6119054,
+"nclues": 2,
+"ntext": 2
+},
+{
+"scenario": "sparse",
+"file": "151036_sparse_log.json",
+"true": 6340950,
+"ref": null,
+"revealed_range": [
+388550,
+916450
+],
+"ev": 8159299,
+"p10": 3704900,
+"p90": 14539550,
+"ess": 700,
+"relax": 2,
+"secs": 0.3,
+"ev_noref": 8159299,
+"nclues": 2,
+"ntext": 2
+},
+{
+"scenario": "sparse",
+"file": "151359_sparse_log.json",
+"true": 9317900,
+"ref": null,
+"revealed_range": [
+2154000,
+4778000
+],
+"ev": 8727062,
+"p10": 4923250,
+"p90": 13374300,
+"ess": 934,
+"relax": 1,
+"secs": 0.25,
+"ev_noref": 8727062,
+"nclues": 2,
+"ntext": 2
+},
+{
+"scenario": "sparse",
+"file": "151823_sparse_log.json",
+"true": 3867200,
+"ref": null,
+"revealed_range": [
+202400,
+350150
+],
+"ev": 3878445,
+"p10": 1282800,
+"p90": 7125100,
+"ess": 787,
+"relax": 0,
+"secs": 0.24,
+"ev_noref": 3878445,
+"nclues": 2,
+"ntext": 2
+},
+{
+"scenario": "sparse",
+"file": "152319_sparse_log.json",
+"true": 4957050,
+"ref": null,
+"revealed_range": [
+388100,
+1320700
+],
+"ev": 5880537,
+"p10": 2433750,
+"p90": 9843200,
+"ess": 583,
+"relax": 0,
+"secs": 0.26,
+"ev_noref": 5880537,
+"nclues": 2,
+"ntext": 2
+},
+{
+"scenario": "sparse",
+"file": "152822_sparse_log.json",
+"true": 5701650,
+"ref": null,
+"revealed_range": [
+1620150,
+3044150
+],
+"ev": 6781485,
+"p10": 3716000,
+"p90": 10774600,
+"ess": 719,
+"relax": 0,
+"secs": 0.26,
+"ev_noref": 6781485,
+"nclues": 2,
+"ntext": 2
+},
+{
+"scenario": "sparse",
+"file": "153132_sparse_log.json",
+"true": 3642750,
+"ref": null,
+"revealed_range": [
+254550,
+938350
+],
+"ev": 5208737,
+"p10": 1972550,
+"p90": 9608850,
+"ess": 589,
+"relax": 0,
+"secs": 0.27,
+"ev_noref": 5208737,
+"nclues": 2,
+"ntext": 2
+},
+{
+"scenario": "sparse",
+"file": "153606_sparse_log.json",
+"true": 6584350,
+"ref": null,
+"revealed_range": [
+1540150,
+3350750
+],
+"ev": 6222032,
+"p10": 3232250,
+"p90": 10022650,
+"ess": 834,
+"relax": 0,
+"secs": 0.28,
+"ev_noref": 6222032,
+"nclues": 2,
+"ntext": 2
+},
+{
+"scenario": "sparse",
+"file": "154204_sparse_log.json",
+"true": 8703800,
+"ref": null,
+"revealed_range": [
+1090400,
+2490300
+],
+"ev": 8324132,
+"p10": 4254200,
+"p90": 13642250,
+"ess": 434,
+"relax": 1,
+"secs": 0.32,
+"ev_noref": 8324132,
+"nclues": 2,
+"ntext": 2
+},
+{
+"scenario": "sparse",
+"file": "154553_sparse_log.json",
+"true": 11673950,
+"ref": null,
+"revealed_range": [
+645150,
+2450200
+],
+"ev": 8527884,
+"p10": 3916250,
+"p90": 15020750,
+"ess": 692,
+"relax": 1,
+"secs": 0.29,
+"ev_noref": 8527884,
+"nclues": 2,
+"ntext": 2
+},
+{
+"scenario": "sparse",
+"file": "154827_sparse_log.json",
+"true": 4358350,
+"ref": null,
+"revealed_range": [
+168650,
+1976250
+],
+"ev": 6983667,
+"p10": 2792150,
+"p90": 12341750,
+"ess": 1069,
+"relax": 2,
+"secs": 0.3,
+"ev_noref": 6983667,
+"nclues": 2,
+"ntext": 2
+},
+{
+"scenario": "sparse",
+"file": "155415_sparse_log.json",
+"true": 5079450,
+"ref": null,
+"revealed_range": [
+3055000,
+5285000
+],
+"ev": 7363116,
+"p10": 4796150,
+"p90": 10821550,
+"ess": 1018,
+"relax": 0,
+"secs": 0.24,
+"ev_noref": 7363116,
+"nclues": 2,
+"ntext": 2
+},
+{
+"scenario": "sparse",
+"file": "155705_sparse_log.json",
+"true": 3319500,
+"ref": null,
+"revealed_range": [
+403900,
+715150
+],
+"ev": 4730611,
+"p10": 1758750,
+"p90": 8604250,
+"ess": 669,
+"relax": 0,
+"secs": 0.27,
+"ev_noref": 4730611,
+"nclues": 2,
+"ntext": 2
+},
+{
+"scenario": "sparse",
+"file": "160325_sparse_log.json",
+"true": 8884000,
+"ref": null,
+"revealed_range": [
+2362700,
+4568700
+],
+"ev": 8080909,
+"p10": 4417100,
+"p90": 12984900,
+"ess": 517,
+"relax": 0,
+"secs": 0.29,
+"ev_noref": 8080909,
+"nclues": 2,
+"ntext": 2
+},
+{
+"scenario": "sparse",
+"file": "160629_sparse_log.json",
+"true": 10916200,
+"ref": null,
+"revealed_range": [
+2499850,
+4972750
+],
+"ev": 8210699,
+"p10": 5022850,
+"p90": 12356700,
+"ess": 829,
+"relax": 0,
+"secs": 0.24,
+"ev_noref": 8210699,
+"nclues": 2,
+"ntext": 2
+},
+{
+"scenario": "sparse",
+"file": "161206_sparse_log.json",
+"true": 8818100,
+"ref": null,
+"revealed_range": [
+386600,
+2663400
+],
+"ev": 5697201,
+"p10": 2565250,
+"p90": 9442100,
+"ess": 526,
+"relax": 0,
+"secs": 0.35,
+"ev_noref": 5697201,
+"nclues": 2,
+"ntext": 2
+},
+{
+"scenario": "sparse",
+"file": "161538_sparse_log.json",
+"true": 5257650,
+"ref": null,
+"revealed_range": [
+306850,
+827000
+],
+"ev": 7190184,
+"p10": 3209850,
+"p90": 12062950,
+"ess": 759,
+"relax": 2,
+"secs": 0.38,
+"ev_noref": 7190184,
+"nclues": 2,
+"ntext": 2
+},
+{
+"scenario": "sparse",
+"file": "164046_sparse_log.json",
+"true": 3951400,
+"ref": null,
+"revealed_range": [
+1494100,
+3125300
+],
+"ev": 6425645,
+"p10": 3214800,
+"p90": 10698850,
+"ess": 591,
+"relax": 0,
+"secs": 0.29,
+"ev_noref": 6425645,
+"nclues": 2,
+"ntext": 2
+},
+{
+"scenario": "sparse",
+"file": "164603_sparse_log.json",
+"true": 4314500,
+"ref": null,
+"revealed_range": [
+1833500,
+3506500
+],
+"ev": 7848798,
+"p10": 4236250,
+"p90": 12059200,
+"ess": 485,
+"relax": 0,
+"secs": 0.29,
+"ev_noref": 7848798,
+"nclues": 2,
+"ntext": 2
+},
+{
+"scenario": "sparse",
+"file": "165140_sparse_log.json",
+"true": 3393100,
+"ref": null,
+"revealed_range": [
+169550,
+574750
+],
+"ev": 4983978,
+"p10": 1796800,
+"p90": 9139900,
+"ess": 796,
+"relax": 0,
+"secs": 0.28,
+"ev_noref": 4983978,
+"nclues": 2,
+"ntext": 2
+},
+{
+"scenario": "sparse",
+"file": "173619_sparse_log.json",
+"true": 2280950,
+"ref": null,
+"revealed_range": [
+82500,
+1528000
+],
+"ev": 10141229,
+"p10": 4927500,
+"p90": 17359700,
+"ess": 423,
+"relax": 1,
+"secs": 0.3,
+"ev_noref": 10141229,
+"nclues": 2,
+"ntext": 2
+},
+{
+"scenario": "sparse",
+"file": "175941_sparse_log.json",
+"true": 4249050,
+"ref": null,
+"revealed_range": [
+722150,
+1496950
+],
+"ev": 8770092,
+"p10": 3894050,
+"p90": 14921650,
+"ess": 718,
+"relax": 2,
+"secs": 0.3,
+"ev_noref": 8770092,
+"nclues": 2,
+"ntext": 2
+},
+{
+"scenario": "sparse",
+"file": "180356_sparse_log.json",
+"true": 9966100,
+"ref": null,
+"revealed_range": [
+1395700,
+4438900
+],
+"ev": 7241444,
+"p10": 3711050,
+"p90": 11483350,
+"ess": 1091,
+"relax": 2,
+"secs": 0.29,
+"ev_noref": 7241444,
+"nclues": 2,
+"ntext": 2
+},
+{
+"scenario": "sparse",
+"file": "181553_sparse_log.json",
+"true": 11939700,
+"ref": null,
+"revealed_range": [
+3074750,
+4943900
+],
+"ev": 9521194,
+"p10": 5818600,
+"p90": 14003300,
+"ess": 750,
+"relax": 1,
+"secs": 0.29,
+"ev_noref": 9521194,
+"nclues": 2,
+"ntext": 2
+},
+{
+"scenario": "sparse",
+"file": "181942_sparse_log.json",
+"true": 7796700,
+"ref": null,
+"revealed_range": [
+1944350,
+2723250
+],
+"ev": 6771274,
+"p10": 3754350,
+"p90": 10367100,
+"ess": 885,
+"relax": 0,
+"secs": 0.31,
+"ev_noref": 6771274,
+"nclues": 2,
+"ntext": 2
+},
+{
+"scenario": "sparse",
+"file": "182327_sparse_log.json",
+"true": 4430750,
+"ref": null,
+"revealed_range": [
+169750,
+816000
+],
+"ev": 5029275,
+"p10": 1684750,
+"p90": 9180350,
+"ess": 719,
+"relax": 0,
+"secs": 0.29,
+"ev_noref": 5029275,
+"nclues": 2,
+"ntext": 2
+},
+{
+"scenario": "sparse",
+"file": "202424_sparse_log.json",
+"true": 3600900,
+"ref": null,
+"revealed_range": [
+436200,
+2138400
+],
+"ev": 7844578,
+"p10": 3430400,
+"p90": 13140800,
+"ess": 435,
+"relax": 1,
+"secs": 0.31,
+"ev_noref": 7844578,
+"nclues": 2,
+"ntext": 2
+},
+{
+"scenario": "sparse",
+"file": "202755_sparse_log.json",
+"true": 7838850,
+"ref": null,
+"revealed_range": [
+1020850,
+1901050
+],
+"ev": 6572449,
+"p10": 3273600,
+"p90": 11596900,
+"ess": 459,
+"relax": 0,
+"secs": 0.29,
+"ev_noref": 6572449,
+"nclues": 2,
+"ntext": 2
+},
+{
+"scenario": "sparse",
+"file": "203031_sparse_log.json",
+"true": 4402200,
+"ref": null,
+"revealed_range": [
+332800,
+1796900
+],
+"ev": 6203434,
+"p10": 2660850,
+"p90": 10727100,
+"ess": 613,
+"relax": 0,
+"secs": 0.31,
+"ev_noref": 6203434,
+"nclues": 2,
+"ntext": 2
+},
+{
+"scenario": "sparse",
+"file": "233817_sparse_log.json",
+"true": 3824100,
+"ref": null,
+"revealed_range": [
+337350,
+1255650
+],
+"ev": 5745769,
+"p10": 2323100,
+"p90": 10017250,
+"ess": 1133,
+"relax": 1,
+"secs": 0.3,
+"ev_noref": 5745769,
+"nclues": 2,
+"ntext": 2
+}
+]

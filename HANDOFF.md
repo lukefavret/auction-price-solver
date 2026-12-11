@@ -1,14 +1,14 @@
 # Handoff: improvement plan from the real-data solver comparison
 
-**Describes:** `integration/evidence-ui` code at commit **`23d7da9`**, the parent of the commit that adds this file. That commit is docs-only. Branch: `claude/project-thread-0iwh3b`.
+**Describes:** `integration/evidence-ui` at commit **`db976f1`**, the parent of the commit that updates this file. App code is unchanged since `23d7da9`. Since then, PR #2 added `docs/improvement-plan/PLAN.md`. This change adds `tools/solver_comparison/`, the benchmark scripts and raw results behind the plan. No app code changed. Branch: `claude/project-thread-0iwh3b`.
 
 **Staleness check before using this file:**
 
 ```sh
-git log --oneline 23d7da9..HEAD -- . ':!HANDOFF.md' ':!docs/improvement-plan'
+git log --oneline db976f1..HEAD -- . ':!HANDOFF.md' ':!docs/improvement-plan' ':!tools/solver_comparison'
 ```
 
-If that prints any commit, code has changed since this handoff was written. Re-verify the file and line references in the plan before acting on them. If `23d7da9` is not an ancestor of `HEAD`, this file does not describe your branch.
+If that prints any commit, code has changed since this handoff was written. Re-verify the file and line references in the plan before acting on them. If `db976f1` is not an ancestor of `HEAD`, this file does not describe your branch.
 
 ## What this change is
 
@@ -19,7 +19,7 @@ The plan is based on two sources:
 - `docs/inference-hardening/REPORT.md`: the earlier hardening work, merged as PR #1.
 - A benchmark of this fork, Nerou2, Wuwang777/zzz-auction and JohnathanT55/zzz-gavel. It ran on 69 real settled matches from Wuwang777's published logs and on 136 synthetic boards built from them.
 
-## State of the code at 23d7da9
+## State of the code at db976f1 (app code as at 23d7da9)
 
 - Tests: `OPENBLAS_NUM_THREADS=1 xvfb-run -a python -m unittest discover -s tests` runs **82 tests, OK, 1 expected failure** (F1). Use Python 3.12 with `python3-tk` and `xvfb`, and install numpy 2.5.5, opencv-python-headless, highspy 1.16.1, onnxruntime 1.32.0 and tesserocr 2.13.0.
 - Everything in REPORT.md still holds:
@@ -55,5 +55,5 @@ The plan is based on two sources:
 
 ## Suggested first steps
 
-1. Build the backtest command (PLAN P0). The comparison scripts in the project files (`solver-comparison/scripts/bench.py`, `audit.py`, `diag.py`) show how to drive the estimator on recorded boards.
+1. Build the backtest command (PLAN P0). `tools/solver_comparison/` holds the scripts and raw per-board results from the comparison; see its README. Use `results/` as a board-by-board reference when checking a new benchmark: the same inputs should give the same baseline numbers.
 2. Apply the reference fix (P1.3), then the never-collapse sampler (P1.1). Re-measure after each.
