@@ -1845,6 +1845,9 @@ class Calculator:
                     evidence+=f'\n{result.layouts} 种可行分组等权粗估，组内按候选价值抽样'
                 else:
                     evidence+=f'\n{result.layouts} 次摆放产生 {result.draws:,} 个符合本盘线索的总价结果'
+                if result.mcse is not None and result.layout_ess is not None:
+                    evidence+=f'\n抽样标准误 ±{round(result.mcse):,}，有效摆放 {result.layout_ess:.1f}'
+                    if result.layout_ess<8:evidence+='\n有效摆放少，输入的小变化也可能明显移动估值'
             elif quick is not None and caption!='已读线索冲突':
                 display_caption='本盘快速估值'
                 main_amount=f'{quick:,}'
