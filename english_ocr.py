@@ -16,12 +16,14 @@ class EnglishReader:
 
     def read(self, image, threshold=215):
         if not image.size:
+            self.last_raw=''
             return '', 0.
         pixels = image.tobytes()
         key = threshold, image.shape, blake2s(pixels, digest_size=16).digest()
         if key in self.cache:
             self.cache.move_to_end(key)
-            return self.cache[key]
+            result,self.last_raw=self.cache[key]
+            return result
 
         # All text is printed in light ink, including the colored emphasis.
         # Invert it for the English document recognizer and suppress the card texture.
@@ -37,7 +39,8 @@ class EnglishReader:
         # Dark borders sometimes read as a trailing pipe on wrapped log rows.
         lines = (' '.join(line.strip(' |').split()) for line in text.splitlines())
         result = canonical_text(' '.join(line for line in lines if line)), confidence
-        self.cache[key] = result
+        self.last_raw=text
+        self.cache[key] = result,text
         if len(self.cache) > 300:
             self.cache.popitem(last=False)
         return result

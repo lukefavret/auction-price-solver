@@ -235,21 +235,26 @@ class Evidence:
             if 0<=used<=limit<=4 and limit:return used,limit
 
     def read_clue_card(self,roi,recognize):
+        def read(reader,image,*args,**kwargs):
+            result=reader.read(image,*args,**kwargs)
+            self.last_clue_raw=getattr(reader,'last_raw',None)
+            return result
         if self.english_reader is not None:
             for threshold in (215,200,185,170,150):
-                text,confidence=self.english_reader.read(roi,threshold)
+                text,confidence=read(self.english_reader,roi,threshold)
                 if confidence>.78 and recognize(text):return text,confidence
-        text,confidence=self.reader.read(roi,card=True)
+        text,confidence=read(self.reader,roi,card=True)
         if confidence>.78 and recognize(text):return text,confidence
-        retry,quality=self.reader.read(roi,card=True,tight_lines=True)
+        original_raw=self.last_clue_raw
+        retry,quality=read(self.reader,roi,card=True,tight_lines=True)
         if quality>.78 and recognize(retry):return retry,quality
         # Brightly lit card backgrounds can end up merged with small glyphs.
         # Lower their intensity while keeping the colored rank labels.
         boosted=np.clip((roi.astype(np.float32)-35)*1.2,0,255).astype(np.uint8)
-        retry,quality=self.reader.read(boosted,card=True)
+        retry,quality=read(self.reader,boosted,card=True)
         if quality>.78 and recognize(retry):return retry,quality
         enlarged=cv2.resize(boosted,None,fx=2,fy=2,interpolation=cv2.INTER_CUBIC)
-        retry,quality=self.reader.read(enlarged,card=True)
+        retry,quality=read(self.reader,enlarged,card=True)
         if quality>.78 and recognize(retry):return retry,quality
         # Remove the card's broad highlights and textured background while
         # retaining the thin strokes shared by white and colored lettering.
@@ -257,8 +262,9 @@ class Evidence:
         local=cv2.morphologyEx(intensity,cv2.MORPH_TOPHAT,np.ones((9,9),np.uint8))
         strokes=np.where((intensity>145)&(local>38),intensity,0).astype(np.uint8)
         clean=cv2.cvtColor(strokes,cv2.COLOR_GRAY2BGR)
-        retry,quality=self.reader.read(clean,card=True,tight_lines=True)
+        retry,quality=read(self.reader,clean,card=True,tight_lines=True)
         if quality>.78 and recognize(retry):return retry,quality
+        self.last_clue_raw=original_raw
         return text,confidence
 
     def offers(self,im,stage,own_only=False,counter=None):
@@ -266,12 +272,14 @@ class Evidence:
         for i,top in enumerate((201,346,493)):
             roi=clue_card_image(im,top)
             text,conf=self.read_clue_card(roi,self.clue)
+            raw_text=self.last_clue_raw
             clue=self.clue(text) if conf>.70 else None
             if clue is None and stage=='线索拍卖' and self.english_reader is not None:
                 # The bidder strip can intrude below a two-line category heading.
                 heading,quality=self.english_reader.read(roi[:41])
                 if quality>.85 and re.fullmatch(r'显示.+类藏品的轮廓',heading):
                     text,conf=heading,quality
+                    raw_text=self.english_reader.last_raw
                     clue=self.clue(text)
             price=after_coin(self.reader,im,929,top+102,1052,top+136)
             # If no next-price coin is visible, keep the offer unknown.
@@ -314,7 +322,7 @@ class Evidence:
                         if not closing:
                             glyph=cv2.copyMakeBorder(cv2.cvtColor(mask[y:y+h,x:x+w],cv2.COLOR_GRAY2BGR),4,4,4,4,cv2.BORDER_CONSTANT)
                             digit,sc=self.reader.read(glyph);closing=digit=='0' and sc>.70
-            rows.append(dict(slot=i+1,id=clue,cost=price,who=who,bidders=bidders,bid=current,won=won,obtained=bool(green),closing=closing,locked='上限' in label or won,text=text))
+            rows.append(dict(slot=i+1,id=clue,cost=price,who=who,bidders=bidders,bid=current,won=won,obtained=bool(green),closing=closing,locked='上限' in label or won,text=text,raw_text=raw_text,text_confidence=conf))
             if conf>.78 and names_red_grade(text):rows[-1]['red_clue_visible']=True
             if stage=='线索购买' and lc>.88 and label.strip() in ('购买','免费'):
                 rows[-1]['buy_enabled']=True
@@ -342,34 +350,43 @@ class Evidence:
         label,confidence=self.reader.read(button)
         if label!='下一步' or confidence<.76:
             label,confidence=self.reader.read(cv2.resize(button,None,fx=2,fy=2,interpolation=cv2.INTER_CUBIC))
-        pending=dict(final_ready=False,winner=None,nets={},net=None)
+        readings=dict(total=total,winner_expense=None,winner_gain=None,
+                      loser_displayed_amounts={},loser_receipt_slots=[],winner_seat_from_badges=None,
+                      next_button_text=label,next_button_confidence=confidence)
+        pending=dict(final_ready=False,winner=None,nets={},net=None,settlement_readings=readings)
         if label!='下一步' or confidence<.76 or not total or total%50:return pending
         seats=[];nets={}
         expense=receipt_amount(self.reader,255-im[363:383,441:541])
         gain=receipt_signed(self.reader,im[425:452,350:482])
+        readings.update(winner_expense=expense,winner_gain=gain)
         if expense is None or gain is None or total-expense!=gain:return pending
-        for x in (327,417,507):
+        for slot,x in enumerate((327,417,507),1):
             badge=im[529:541,x-26:x+26].astype(float)
             b,g,r=cv2.split(badge)
             counts=[((r>155)&(g<95)&(b<90)).sum(),((r>155)&(g>100)&(b<80)).sum(),
                     ((r>150)&(b>140)&(g<110)).sum(),((b>152)&(r<104)&(g<185)).sum()]
-            if max(counts)<30:continue
-            seat=int(np.argmax(counts))+1;seats.append(seat)
+            seat=int(np.argmax(counts))+1 if max(counts)>=30 else None
             roi=im[544:571,x-44:x+44]
             amount=receipt_signed(self.reader,roi)
-            if amount is None:return pending
+            readings['loser_receipt_slots'].append(dict(slot=slot,seat=seat,displayed_amount=amount))
+            if seat is None:continue
+            seats.append(seat)
+            readings['loser_displayed_amounts'][seat]=amount
             if not own_only or seat==1:nets[seat]=amount
+        if any(row['seat'] is not None and row['displayed_amount'] is None
+               for row in readings['loser_receipt_slots']):return pending
         valid=len(set(seats))==len(seats)
         winner=next(iter(set(range(1,5))-set(seats))) if valid and len(seats)==3 else None
+        readings['winner_seat_from_badges']=winner
         # All three payouts appear after the inventory reveal, including when it is skipped.
         # The Next button and the winner's arithmetic are already valid during the count-up.
         if winner is None:return pending
         if own_only:
             net=gain if winner==1 else nets.get(1)
-            return dict(final_ready=True,net=net,own_won=winner==1,own_expense=expense if winner==1 else None)
+            return dict(final_ready=True,net=net,own_won=winner==1,own_expense=expense if winner==1 else None,settlement_readings=readings)
         if len(nets)!=3:return pending
         nets[winner]=gain
-        return dict(final_ready=True,winner=winner,winner_expense=expense,winner_gain=gain,nets=nets,net=nets.get(1))
+        return dict(final_ready=True,winner=winner,winner_expense=expense,winner_gain=gain,nets=nets,net=nets.get(1),settlement_readings=readings)
 
     def role_dialog(self,im,read_names=True):
         title,cf=self.reader.read(im[174:208,218:330])

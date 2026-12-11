@@ -23,6 +23,13 @@ class CaptureArchive:
         path.write_text('\n'.join(lines) + '\n', encoding='utf-8')
         return path
 
+    def save_receipt_image(self, auction_id, kind, png):
+        folder = self.root / 'gameplay' / 'receipts'
+        folder.mkdir(parents=True, exist_ok=True)
+        path = folder / f'{auction_id}-{kind}.png'
+        path.write_bytes(png)
+        return f'receipts/{path.name}'
+
     def export(self, part_limit=28 * 1024 * 1024):
         if self.folder is None:
             return []

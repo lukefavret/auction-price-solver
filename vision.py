@@ -351,7 +351,8 @@ class Reader:
         token=card,tight_lines,im.shape,blake2s(im.tobytes(),digest_size=16).digest()
         if token in self.cache:
             self.cache.move_to_end(token)
-            return self.cache[token]
+            value,self.last_raw=self.cache[token]
+            return value
         result=[];confidence=[]
         for line in line_images(im,card=card,tight_lines=tight_lines):
             width=max(12,round(48*line.shape[1]/line.shape[0]))
@@ -359,14 +360,14 @@ class Reader:
             pred=self.session.run(None,{self.input:norm[None]})[0][0]
             indices=pred.argmax(1);keep=(indices!=0)&np.r_[True,indices[1:]!=indices[:-1]]
             result.append(''.join(self.keys[i] for i in indices[keep]));confidence.extend(pred.max(1)[keep])
-        text=' '.join(result)
+        text=self.last_raw=' '.join(result)
         if re.search(r'[\u3400-\u9fff]',text):
             text=text.replace(' ','').replace('轮廊','轮廓').replace('减品','藏品')
             if text.casefold()=='reference估值':text='参考估值'
         else:
             text=canonical_text(text).replace(' ','')
         value=text,float(np.mean(confidence)) if confidence else 0.
-        self.cache[token]=value
+        self.cache[token]=value,self.last_raw
         if len(self.cache)>300:self.cache.popitem(last=False)
         return value
 
@@ -466,6 +467,7 @@ class Vision:
                 outline=cv2.resize(filled.astype('float32'),(12,10),interpolation=cv2.INTER_AREA)>.22
                 stable=self.receipt_board is not None and np.count_nonzero(outline!=self.receipt_board)<=1
                 self.receipt_board=outline
+                pending['warehouse_mask']=outline.astype(int).tolist()
                 if not stable or not outline.any():
                     self.receipt_candidate=None
                     return pending
@@ -474,11 +476,13 @@ class Vision:
             total=receipt_amount(self.reader,digits)
             receipt=self.evidence.settlement(im,total,own_only=self.own_only)
             if self.own_only:
+                pending['settlement_readings']=receipt.get('settlement_readings')
                 candidate=(total,receipt.get('net'),receipt.get('own_won'),receipt.get('own_expense')) if receipt['final_ready'] else None
                 confirmed=candidate is not None and candidate==self.receipt_candidate
                 self.receipt_candidate=candidate
                 if not confirmed:return pending
-            return dict(stage='结算',total=total if receipt['final_ready'] else None,**receipt)
+            return dict(stage='结算',total=total if receipt['final_ready'] else None,**receipt,
+                        **{key:pending[key] for key in ('warehouse_visible','warehouse_mask') if key in pending})
         self.receipt_board=self.receipt_candidate=None
         banner=self.evidence.extra.get('early_enter')
         if (banner is not None and score(cv2.cvtColor(im,cv2.COLOR_BGR2GRAY),banner,639,426)>.87
@@ -689,6 +693,7 @@ class Vision:
             if group[0]==0 or group[-1]==len(panel)-1:continue
             roi=panel[group[0]:group[-1]+1]
             text,confidence=self.evidence.read_clue_card(roi,self.recognizes_record)
+            result.setdefault('ocr_clues',[]).append(dict(text=text,raw_text=self.evidence.last_clue_raw,confidence=confidence))
             prefix=RECORD_PREFIX.match(text)
             if prefix:
                 if confidence<.85:continue
@@ -800,6 +805,7 @@ class Vision:
             roi=clue_card_image(im,top)
             if on_clue:on_clue('正在读取线索',i,roi)
             txt,conf=self.evidence.read_clue_card(roi,self.recognizes_clue)
+            result.setdefault('ocr_clues',[]).append(dict(slot=i+1,text=txt,raw_text=self.evidence.last_clue_raw,confidence=conf))
             if conf>.78 and names_red_grade(txt):result['red_clue_visible']=True
             if not txt or conf<=.78 or '?' in txt or '？' in txt:continue
             reveal=reveal_message(txt) or grade_reveal(txt)

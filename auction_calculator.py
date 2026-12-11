@@ -14,6 +14,7 @@ import cv2
 import numpy as np
 import hud_theme as hud
 from capture_archive import CaptureArchive
+from gameplay_log import GameplayLog, PLAY_STAGES, build_identity, freeze
 from english_ui import english,item_label
 from calculator_model import (ROOT, ROLES, TEXT, GRADES, CATEGORIES, FORECAST_TOLERANCE_PCT, state_for, valuation,apply_position_facts,tail_distribution,bounds,with_outlines,with_peak_counts,resolve_outline_grade,category_inventory,
                               offers_for, usable_marks, space_estimate, covered_area, final_quote, forecast_center, bank, sample_key, situation, weighted_quantiles, PriceDistribution,price_distribution,price_samples,peak_evidence,room_red_counts,board_count_limits)
@@ -647,6 +648,9 @@ class Calculator:
         self.stop=Event();self.paused=Event()
         self.diagnostic_requests=SimpleQueue()
         self.capture_archive=CaptureArchive(Path(os.environ['LOCALAPPDATA'])/'Auction Price Calculator'/'diagnostics')
+        self.gameplay=None
+        if os.environ.get('AUCTION_GAMEPLAY_LOG')!='0':
+            self.gameplay=GameplayLog(self.capture_archive,build_identity(ROOT))
         self.output=Display('等待拍卖画面')
         self.room_choice=0
         self.live=None
@@ -689,6 +693,8 @@ class Calculator:
         self.retry_records=False
         self.final_controls={}
         self.final_quote_basis=(None,'仅按已证下限',None)
+        self.gameplay_context=None
+        self.gameplay_quote=None
         self.board_hidden=False
         if self.live:self.live.clear()
         self.session=Match()
@@ -731,7 +737,13 @@ class Calculator:
         self.clue_notice=''
         self.notice_categories=()
 
+    def close_gameplay_log(self,status):
+        if self.gameplay:
+            try:self.gameplay.finish(status)
+            except OSError as error:print(f'Gameplay log write failed: {error}',flush=True)
+
     def next_game(self):
+        self.close_gameplay_log('incomplete')
         self.reset()
 
     def archive(self,receipt):
@@ -901,10 +913,11 @@ class Calculator:
     def show_final(self):
         view=self.final_view
         interval,caption,center=self.final_quote_basis
-        action=view.action if caption=='已读线索冲突' else final_quote(
+        quote=None if caption=='已读线索冲突' else final_quote(
             interval,caption,view.entry,self.final_controls,self.session.final_expenses(),self.session.wallet,center,
-            samples=self.operator.live_samples).text
-        view=replace(view,stage='最终拍卖',action=action,shop_until=None,cards=())
+            samples=self.operator.live_samples)
+        self.gameplay_quote=quote
+        view=replace(view,stage='最终拍卖',action=quote.text if quote else view.action,shop_until=None,cards=())
         bid=self.operator.submitted
         if interval is None and not self.forecast and bid is None:return view
         archived=replace(view,action=f'我的出价 {bid:,}\n'+action) if bid is not None else view
@@ -912,6 +925,83 @@ class Calculator:
         if self.last_final!=(archived,) or self.replay_error:
             self.last_final=(archived,)
             self.save_pages(self.final_path,self.last_final)
+        return view
+
+    def record_gameplay_forecast(self,view):
+        if not self.gameplay or self.gameplay.auction is None or not self.gameplay_context or self.board_hidden:
+            return
+        context,distribution,samples=self.gameplay_context
+        stage=context['stage']
+        if view.stage=='结算' or stage!=self.previous_stage:
+            return
+        summary=None
+        if distribution is not None:
+            summary=dict(mean=distribution.mean,bins=distribution.bins,
+                         hit_probability_pct=distribution.reliability_pct,source=distribution.reliability_source)
+        if samples is not None and len(samples[0]):
+            values,weights,_=samples
+            probabilities=np.linspace(.01,.99,99)
+            weights=weights/weights.sum()
+            highest=self.final_controls.get('highest') if stage=='最终拍卖' else None
+            summary=dict(summary or {},quantiles=weighted_quantiles(values,weights,probabilities),
+                         quantile_probabilities=probabilities,draws=len(values),
+                         weighted_draw_ess=1/float(weights@weights),weighted_mean=float(weights@values),
+                         expected_positive_premium=float(weights@np.maximum(highest-values,0)) if highest else None)
+        final=stage=='最终拍卖'
+        quote=self.gameplay_quote if final else None
+        interval,basis_caption,center=self.final_quote_basis if final else (None,None,None)
+        self.gameplay.forecast(dict(context,display=dict(caption=view.caption,amount=view.amount,
+                                       support=view.hit_window,hit_probability_pct=view.reliability_pct,
+                                       method=view.reliability_source,action=view.action),
+                                    distribution=summary,forecast=self.forecast,
+                                    actionable=bool(quote and quote.bid is not None),
+                                    final_controls=self.final_controls if final else None,
+                                    bid_basis=dict(interval=interval,caption=basis_caption,center=center,
+                                                   projected=forecast_center(interval,basis_caption,center) if interval else None,
+                                                   uses_weighted_samples=self.operator.live_samples is not None)
+                                                   if final else None,
+                                    recommendation=vars(quote) if quote else None,
+                                    tracked_own_bid=self.operator.submitted if final else None,
+                                    tracked_close=self.operator.close if final else None,
+                                    wallet=self.session.wallet,spent=self.session.final_expenses()))
+
+    def save_gameplay_image(self,kind,pixels):
+        if pixels is None or kind in self.gameplay.auction['receipt_images']:
+            return
+        try:
+            ok,png=cv2.imencode('.png',pixels)
+            if ok:self.gameplay.receipt_image(kind,png.tobytes())
+        except (OSError,cv2.error) as error:
+            print(f'Gameplay image write failed: {error}',flush=True)
+
+    def feed_capture(self,frame,image):
+        # Preserve OCR observations before feed normalizes offers, marks or prices.
+        if not self.gameplay or not frame:
+            return self.feed(frame)
+        raw=freeze(frame)
+        view=self.feed(frame)
+        stage=raw['stage']
+        if stage!='结算' and (stage not in PLAY_STAGES or self.previous_stage=='结算'):
+            return view
+        self.gameplay.observe(raw,self.session.turn or None)
+        if self.gameplay.auction is not None and (stage!='结算' or 'room' not in self.gameplay.auction):
+            entry=self.review_entry if stage=='结算' else self.room_choice or self.detected_entry
+            self.gameplay.auction['room']=dict(entry=entry or None,
+                source=('manual' if self.room_choice else 'detected') if entry else None)
+        if stage=='结算' and self.gameplay.auction is not None:
+            verified=bool(raw.get('final_ready') and raw.get('total') is not None)
+            kind='verified' if verified else 'pending'
+            # Keep receipt pixels and the revealed warehouse together at OCR scale.
+            self.save_gameplay_image(kind,image[220:650,270:1010] if image is not None else None)
+            self.save_gameplay_image('final-bid',self.gameplay.final_bid_pixels)
+            if verified:self.close_gameplay_log('settled')
+        elif stage in PLAY_STAGES:
+            if stage=='最终拍卖' and image is not None:
+                # A late frame may be obscured. Keep the latest readable bid controls.
+                if raw.get('final',{}).get('highest') is not None or self.gameplay.final_bid_pixels is None:
+                    self.gameplay.final_bid_pixels=image[60:695,600:1188].copy()
+                    self.gameplay.auction['final_bid_image_frame_at']=raw.get('captured')
+            self.record_gameplay_forecast(view)
         return view
 
     def feed(self,r):
@@ -1692,6 +1782,30 @@ class Calculator:
             if (not reference_only and not preview and main_amount in ('推演中','等待盘面组合') and self.last_priced_view
                     and not marks and not r.get('board_complete')):
                 return self.obscured_view()
+            if self.gameplay:
+                used_preview=preview is not None and view.caption==preview.caption and main_amount in ('推演中','等待盘面组合')
+                logged_state=preview_state if used_preview else packing_state
+                logged_distribution=self.operator.distribution
+                logged_samples=self.operator.live_samples
+                if logged_distribution is prior and prior is not None:
+                    logged_samples=comparable_price_samples(state)
+                self.gameplay_context=(dict(stage=stage,turn=s.turn,entry=entry or None,
+                    entry_source='manual' if self.room_choice else 'detected' if self.detected_entry else None,
+                    role=self.own_role or None,solver_state=logged_state,unconditioned_state=state if conditional else None,
+                    accepted_marks=active_marks,accepted_clue_facts=list(s.stats.values()),
+                    normalized_offers=offers,clue_quotes=quotes,purchase_history=[(*key,cid) for key,cid in self.purchase_history.items()],
+                    reference_interval=state.reference,limits=limits,interval=interval,
+                    red_signal=self.red_clue_seen,requested_red=requested,manual_red=selected,
+                    red_condition_applied=applied,auto_zero=default_zero,manual_cells=manual_cells,
+                    cells_applied=cells_applied,packing_footprint=packing_footprint(logged_state),
+                    search=dict(draws=result.draws,layouts=result.layouts,finished=result.finished,
+                                failed=result.failed,infeasible=result.infeasible,
+                                default_overruled=result.default_overruled) if result else None,
+                    displayed_preview=used_preview,
+                    method='reference' if reference_only else 'preview' if used_preview else
+                           'weighted' if logged_distribution and logged_distribution.reliability_pct is not None else
+                           'exact' if caption=='线索已确定' else 'conflict' if caption=='已读线索冲突' else 'bounds'),
+                    logged_distribution,logged_samples)
             self.operator.red_cases=view.red_cases
             if view.amount.replace(',','').isdigit():self.last_priced_view=view
             elif caption=='已读线索冲突':self.last_priced_view=None
@@ -1718,6 +1832,7 @@ class Calculator:
                 self.refresh=(job,result,render)
                 view=render(result)
                 self.output=self.obscured_view() if self.board_hidden else view
+                self.record_gameplay_forecast(self.output)
 
     def save_capture_diagnostic(self,image,stamp,frame,vision):
         details='no frame' if image is None else f'frame age: {max(0,time.monotonic()-stamp):.2f}s'
@@ -1786,7 +1901,7 @@ class Calculator:
                 if now-last_lookup>1:
                     found=find_game()
                     if found!=hwnd and hwnd:
-                        source.close();self.reset();self.preview_role=''
+                        source.close();self.next_game();self.preview_role=''
                     hwnd=found;last_lookup=now
                 if not hwnd or u.IsIconic(hwnd):
                     if source.control:source.close()
@@ -1801,6 +1916,7 @@ class Calculator:
                         self.final_settings!=(self.room_choice or self.detected_entry,self.manual_red,self.manual_cells)):
                     self.settings_edit.clear()
                     self.output=self.feed(dict(stage='最终拍卖',turn=0,final=self.final_controls,_settings_only=True))
+                    self.record_gameplay_forecast(self.output)
                 self.refresh_forecast()
                 image,stamp=source.read()
                 if self.settings_edit.is_set():
@@ -1829,11 +1945,12 @@ class Calculator:
                     if frame is not None:
                         frame['captured']=stamp
                         frame['_read_started']=now
-                    self.output=self.feed(frame)
+                    self.output=self.feed_capture(frame,image)
                     stamp_used=stamp
                     inspected_image=image
         except Exception as e:self.output=Display('读取已停止',note=str(e)[:120])
         finally:
+            self.close_gameplay_log('incomplete')
             self.live.close()
             source.close()
 
@@ -2299,7 +2416,7 @@ def main():
     Panel(root,reader);hud.dark_caption(root)
     def close():
         reader.stop.set();root.destroy()
-    root.protocol('WM_DELETE_WINDOW',close);Thread(target=reader.run,daemon=True).start()
+    root.protocol('WM_DELETE_WINDOW',close);Thread(target=reader.run).start()
     root.mainloop()
 
 
