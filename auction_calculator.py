@@ -31,6 +31,7 @@ from calculator_space import SHAPES, ITEMS, layout, candidate_indices, partial_c
 from grade_forecast import short_clue
 from match import Match
 from source import GameSource,find_game,u
+from evidence import acquired_badge,clue_card_image
 from vision import Vision,grid_rows,number,score,tile_quality,red_art_absent,X0,Y0,DX,DY
 
 TITLE='Auction Price Calculator'
@@ -1722,10 +1723,12 @@ class Calculator:
         english_reader=vision.evidence.english_reader
         print('English clue OCR: '+('available' if english_reader is not None else 'unavailable'),flush=True)
         for i,top in enumerate((201,346,493),1):
-            roi=image[top+6:top+67,903:1202]
+            roi=clue_card_image(image,top)
             text,confidence=vision.evidence.read_clue_card(roi,vision.recognizes_clue)
             clue=vision.evidence.clue(text)
-            print(f'Clue card {i}: {english(text)!r} ({confidence:.2f}), catalog match={clue}',flush=True)
+            shop=frame is not None and frame['stage']=='线索购买'
+            source='' if not shop else 'purchased, ' if acquired_badge(image,top) else 'shop preview, '
+            print(f'Clue card {i}: {source}{english(text)!r} ({confidence:.2f}), catalog match={clue}',flush=True)
         try:
             folder.mkdir(parents=True,exist_ok=True)
             encoded,png=cv2.imencode('.png',image)

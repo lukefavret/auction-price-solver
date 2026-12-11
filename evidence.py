@@ -72,6 +72,22 @@ def compact(raw,kind,scope):
         if kind=='总价' and lo==hi:row.pop('upper');row['value']=str(int(lo))
     return row
 
+def acquired_badge(im,top):
+    badge=im[top+76:top+138,1130:1203]
+    return np.count_nonzero((badge[:,:,1]>138)&(badge[:,:,0]<110)&(badge[:,:,2]<115))>100
+
+
+def clue_card_image(im,top):
+    roi=im[top+6:top+67,903:1202]
+    if not acquired_badge(im,top):return roi
+    roi=roi.copy()
+    corner=roi[35:,220:]
+    blue,green,red=cv2.split(corner.astype(np.int16))
+    check=(green>145)&(green-blue>65)&(green-red>75)
+    corner[check]=0
+    return roi
+
+
 class Evidence:
     def __init__(self,root,reader,assets):
         self.a=assets;self.reader=reader;self.extra=dict(np.load(root/'evidence.npz',allow_pickle=False));self.faces={}
@@ -241,7 +257,7 @@ class Evidence:
     def offers(self,im,stage,own_only=False,counter=None):
         rows=[]
         for i,top in enumerate((201,346,493)):
-            text,conf=self.read_clue_card(im[top+6:top+67,903:1202],self.clue)
+            text,conf=self.read_clue_card(clue_card_image(im,top),self.clue)
             clue=self.clue(text) if conf>.70 else None
             price=after_coin(self.reader,im,929,top+102,1052,top+136)
             # If no next-price coin is visible, keep the offer unknown.
@@ -258,8 +274,7 @@ class Evidence:
                                             (red>155)&(blue>165)&(gr<100),(blue>160)&(red<100)&(gr<175)),1):
                     if seat!=who and mask.sum()>14:bidders.append(seat)
             current=number(self.reader,im[top+70:top+94,931:998]) if who and not own_only else None
-            badge=im[top+58:top+138,1130:1203]
-            green=((badge[:,:,1]>138)&(badge[:,:,0]<110)&(badge[:,:,2]<115)).sum()>100
+            green=acquired_badge(im,top)
             label,lc=self.reader.read(im[top+105:top+132,1072:1189])
             if stage=='线索购买' and (label not in ('购买','免费','上限') or lc<=.88):
                 inner,quality=self.reader.read(im[top+106:top+125,1076:1175])

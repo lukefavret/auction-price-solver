@@ -7,7 +7,7 @@ import re
 import cv2
 import numpy as np
 import onnxruntime as ort
-from evidence import Evidence,after_coin,number,receipt_amount
+from evidence import Evidence,acquired_badge,after_coin,clue_card_image,number,receipt_amount
 from gold_art import GoldArt
 from category_evidence import reveal_message,grade_reveal
 from clue_rules import names_red_grade
@@ -790,14 +790,13 @@ class Vision:
         for i,top in enumerate((201,) if stage=='公共线索' else (201,346,493)):
             if stage=='线索购买':
                 if self.own_only and result['offers'] and not result['offers'][i].get('obtained'):continue
-                badge=im[top+58:top+138,1130:1203]
-                if ((badge[:,:,1]>138)&(badge[:,:,0]<110)&(badge[:,:,2]<115)).sum()<100:continue
+                if not acquired_badge(im,top):continue
             if stage=='线索拍卖':
                 offer=result['offers'][i]
                 if not (offer['won'] and offer['who']==1):continue
             result['clue_visible']=True
-            if on_clue:on_clue('正在读取线索',i,im[top+6:top+67,903:1202])
-            roi=im[top+6:top+67,903:1202]
+            roi=clue_card_image(im,top)
+            if on_clue:on_clue('正在读取线索',i,roi)
             txt,conf=self.evidence.read_clue_card(roi,self.recognizes_clue)
             if conf>.78 and names_red_grade(txt):result['red_clue_visible']=True
             if not txt or conf<=.78 or '?' in txt or '？' in txt:continue

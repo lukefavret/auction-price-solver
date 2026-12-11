@@ -133,6 +133,9 @@ def canonical_text(text):
     highest = re.fullmatch(r'(?:the )?highest (?:quality|rarity|grade)(?: (?:of|among) (?:the )?(?:items|collectibles))?\s*(?:is|:)\s*(?:grade |rank )?([cbasz?])(?:-rank|-grade)?', english)
     if highest:
         return '本场藏品的最高品质为' + highest[1].upper()
+    ranked_tiles = re.fullmatch(rf'all ([cbasz])[- ]rank items take up a total of ({NUMBER}) tiles?',english)
+    if ranked_tiles:
+        return f'所有{ranked_tiles[1].upper()}级藏品的总占格数为{ranked_tiles[2]}格'
     top_value = re.fullmatch(rf'1 random top-quality item has a value of ({NUMBER})', english)
     if top_value:
         return '随机1件最高品质藏品的价值为' + top_value[1]
