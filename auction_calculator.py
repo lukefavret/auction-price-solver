@@ -284,6 +284,16 @@ class ForecastInput:
     settings_only: bool
 
 
+def highest_grade_conflict(facts, marks):
+    """Return the clue ceiling and the highest independently observed grade."""
+    cap=min((int(float(f.get('upper',f['value']))) for f in facts
+             if f['scope']=='全部' and f['kind']=='最高品质'),default=len(GRADES)-1)
+    highest=max((GRADES.index(m['q']) for m in marks if m.get('q') in tuple(GRADES)),default=-1)
+    if 0<=cap<highest:
+        return GRADES[cap],GRADES[highest]
+    return None
+
+
 def reconcile_records(receipts,all_facts,marks,rows,reference,entry,turn,evaluate):
     """Keep verified receipts, then restore compatible board evidence in batches."""
     facts=list(receipts)
@@ -1589,6 +1599,7 @@ class Calculator:
             return state_for(stats,marks,s.rows,s.ref,entry,self.dark_tail,forecast_turn,self.own_role,stable_dark,
                              sum(coverage.awards.values()),coverage.covered_count,bottom_history)
         state=board_state(inferred_stats,active_marks)
+        grade_conflict=highest_grade_conflict(direct_stats,(*self.board_memory,*context.fresh))
         selected=self.manual_red
         # A settled warehouse can contain red items before any red clue is read.
         # Only an explicit override or the existing evidence constrains the count.
@@ -1612,9 +1623,9 @@ class Calculator:
             self.preview_key=preview_key
             self.preview,self.preview_hit=self.initial_view(preview_state,preview_marks,preview_stats,r,
                                                            entry or context.room_signal or 0,self.own_role or context.role,requested,manual_cells)
-            if self.preview:
+            if self.preview and not grade_conflict:
                 self.output=self.last_priced_view=self.preview
-        preview,preview_hit=self.preview,self.preview_hit
+        preview,preview_hit=(None,None) if grade_conflict else (self.preview,self.preview_hit)
         if not (preview or state.tiles or state.facts) and self.last_priced_view and not marks:
             view=self.obscured_view()
             if eligible_stage and r.get('offers'):
@@ -1644,8 +1655,8 @@ class Calculator:
         receipts=[fact for fact in direct_stats if fact in protected or
                   fact.get('source') in ('线索记录','技能记录')]
         reconciled=False
-        caption,interval,limits=evaluate(state)
-        if caption=='已读线索冲突' and (active_marks or inferred_stats):
+        caption,interval,limits=('已读线索冲突',None,None) if grade_conflict else evaluate(state)
+        if not grade_conflict and caption=='已读线索冲突' and (active_marks or inferred_stats):
             gap_notes=[]
             # An ambiguous tile assignment must not erase a separately
             # completed census. Prefer those counts with the direct board.
@@ -1680,7 +1691,7 @@ class Calculator:
                     if corrected:
                         active_marks,inferred_stats,state,(caption,interval,limits)=corrected
                         reconciled=True
-        if state.space and not (state.tiles or state.facts) and limits is None:
+        if not grade_conflict and state.space and not (state.tiles or state.facts) and limits is None:
             limits=bounds((),(),state.rows,state.space.free_caps)
             if not interval:interval=limits
         if not self.final_board and state.space and state.tiles and limits and caption!='已读线索冲突':
@@ -2081,6 +2092,9 @@ class Calculator:
             risk=''
             if hit and caption!='线索已确定':
                 risk=value_warning(state,clued_categories)
+            if grade_conflict:
+                cap,observed_grade=grade_conflict
+                risk=f'Highest-grade clue caps the lot at {cap}. The board shows a stable {observed_grade}-grade item.'
             if caption=='已读线索冲突' or reference_conflict or rough_conflict or '冲突' in red_info:
                 risk='\n'.join(filter(None,(REVIEW_CLUES,risk)))
             view=Display(status,role,display_caption,main_amount,evidence,cards,action=action,space=space_text,
@@ -2121,6 +2135,23 @@ class Calculator:
                     and not marks and not r.get('board_complete')):
                 return self.obscured_view()
             used_preview=preview is not None and view.caption==preview.caption and main_amount in ('推演中','等待盘面组合')
+            reference_mass=None
+            if state.reference:
+                reference_text='Game reference (advisory) '+span(state.reference)
+                samples=self.operator.live_samples if not used_preview and distribution else None
+                if not used_preview and distribution and self.operator.distribution is distribution and samples is None:
+                    if distribution.reliability_pct is not None:
+                        samples=comparable_price_samples(prior_state if distribution is prior else state)
+                if samples is not None and distribution.reliability_pct is not None:
+                    values,mass,_=samples
+                    lo,hi=state.reference
+                    reference_mass=float(100*np.average((values>=lo)&(values<=hi),weights=mass))
+                    reference_text+=f' · {reference_mass:.1f}% of forecast weight inside'
+                if view.amount.replace(',','').isdigit():
+                    estimate=int(view.amount.replace(',',''))
+                    if not state.reference[0]<=estimate<=state.reference[1]:
+                        reference_text+=' · estimate outside'
+                view=replace(view,space='\n'.join(filter(None,(reference_text,view.space))))
             evidence_state=preview_state if used_preview else solver_state if selection_active else packing_state
             mean=self.forecast[1] if self.forecast and view.amount.replace(',','').isdigit() else None
             sampled_now=sampled and not used_preview
@@ -2142,7 +2173,8 @@ class Calculator:
                     role=self.own_role or None,solver_state=logged_state,unconditioned_state=state if conditional else None,
                     accepted_marks=active_marks,accepted_clue_facts=list(s.stats.values()),
                     normalized_offers=offers,clue_quotes=quotes,purchase_history=[(*key,cid) for key,cid in self.purchase_history.items()],
-                    reference_interval=state.reference,limits=limits,interval=interval,
+                    reference_interval=state.reference,reference_mass_pct=reference_mass,
+                    highest_grade_conflict=grade_conflict,limits=limits,interval=interval,
                     red_signal=red_signal,requested_red=requested,manual_red=selected,
                     red_condition_applied=applied,auto_zero=False,manual_cells=manual_cells,
                     cells_applied=cells_applied,packing_footprint=packing_footprint(logged_state),
@@ -2668,7 +2700,8 @@ class Panel:
             if self.price_font.measure(headline)<self.width-30:break
         self.amount.config(text=english(headline))
         if v.reliability_pct is not None:
-            pct=f'约 {v.reliability_pct:.1f}%'
+            pct=('<0.1%' if 0<v.reliability_pct<.05 else
+                 '0%' if not v.reliability_pct else f'约 {v.reliability_pct:.1f}%')
             if v.caption=='藏品总值' or v.reliability_source=='线索已确定':pct='100%'
             elif v.reliability_pct>=99.95:pct='≥99.9%'
             label=v.reliability_source or '原模型估计'

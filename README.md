@@ -27,6 +27,7 @@ After updating a source checkout, rerun the requirements install command above t
 ## Using the estimate
 
 - An average value per cell gives candidate totals based on possible occupied-cell counts and the catalog’s price increment.
+- The game reference is advisory. A settled lot can fall outside it. The overlay shows the accepted reference separately from the model’s valuation range and, when weighted samples are available, shows the forecast weight inside the game reference. The probability beside **Expected value ±10%** uses the window around the model mean.
 - From round two onward, the calculator simulates layouts and values consistent with visible items and acquired clues. The overlay can show the expected value, probable price bands, and the estimated chance of landing within 10% of the expected value. Complex combinations can produce a rough estimate.
 - By default, the occupied-cell estimate starts from the rightmost visible item on the lowest visible occupied row and treats preceding rows as full. Use **Confirm cell count** when you know the actual count. **Reset to auto** restores automatic estimation. Explicit game clues take precedence.
 - **Red items** accepts **Auto**, **0**, **1**, **2**, or a typed count. Manual settings apply to the current auction. Auto leaves the count open when no clue or board observation establishes it.
