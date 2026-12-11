@@ -1805,7 +1805,7 @@ class FinalQuote:
     recovery: int|None=None
 
 
-def final_quote(interval,caption,entry,final,spent,wallet,center=None):
+def final_quote(interval,caption,entry,final,spent,wallet,center=None,*,samples=None):
     if entry not in ROOMS:return FinalQuote('终拍报价 · 当前场次无出价模型')
     if not interval:return FinalQuote('终拍报价 · 等待有效估值')
     opening,step=price_grid(final,entry)
@@ -1829,7 +1829,20 @@ def final_quote(interval,caption,entry,final,spent,wallet,center=None):
     recovery=max(opening,floor_tick(projected+4*costs+step-1))
     safe_text=f'{safe:,}' if safe>=opening else '无可报档'
     info=f'按估值下沿不亏上限 {safe_text}　·　落拍回本成交价 ≥ {recovery:,}'
-    cap=floor_tick(projected-costs-1)
+    compensation=0.
+    if highest and final.get('leading') is False:
+        if samples is not None:
+            values,weights,_=samples
+            compensation=float(np.average(np.maximum(highest-values,0),weights=weights))/4
+        elif interval[0]==interval[1]:
+            compensation=max(0,highest-projected)/4
+        if compensation>0:
+            info+=f'\n当前最高价成交，落拍预计补偿 {round(compensation):,}'
+    # Winning must yield positive net profit and beat the alternative of passing.
+    # Entry and clue costs are incurred in either outcome.
+    profit_cap=floor_tick(projected-costs-1)
+    pass_cap=floor_tick(math.ceil(projected-compensation)-1)
+    cap=min(profit_cap,pass_cap)
     if wallet is not None:cap=min(cap,floor_tick(wallet))
     first=highest+step if highest else opening
     band=None
@@ -1839,6 +1852,9 @@ def final_quote(interval,caption,entry,final,spent,wallet,center=None):
     elif final.get('seconds')==0:message='出价已结束'
     elif final.get('left')==0:message='出价次数已用完'
     elif highest is None:message='当前最高价待读取'
+    elif (pass_cap<first<=profit_cap and compensation>0 and
+          (wallet is None or first<=wallet)):
+        message=f'停手 · 当前最高价成交时，落拍收益不低于下一档 {first:,} 的获拍收益'
     elif cap<first:message=f'停手 · 下一可报档 {first:,} 超出盈利区间或余额'
     else:
         band=(first,cap)

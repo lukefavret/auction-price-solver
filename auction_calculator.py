@@ -892,7 +892,8 @@ class Calculator:
         view=self.final_view
         interval,caption,center=self.final_quote_basis
         action=view.action if caption=='已读线索冲突' else final_quote(
-            interval,caption,view.entry,self.final_controls,self.session.final_expenses(),self.session.wallet,center).text
+            interval,caption,view.entry,self.final_controls,self.session.final_expenses(),self.session.wallet,center,
+            samples=self.operator.live_samples).text
         view=replace(view,stage='最终拍卖',action=action,shop_until=None,cards=())
         bid=self.operator.submitted
         if interval is None and not self.forecast and bid is None:return view
