@@ -619,6 +619,39 @@ def packing_footprint(state):
     return floors,caps
 
 
+MIN_DRAWS = 8
+MIN_LAYOUT_ESS = 4
+
+
+def effective_size(mass):
+    """Kish ESS for finite, positive total mass, including layout aggregates."""
+    mass = np.asarray(mass, dtype=float)
+    if not mass.size or not np.all(np.isfinite(mass)) or mass.min() < 0 or mass.max() == 0:
+        return 0.
+    scaled = mass / mass.max()
+    return float(scaled.sum()**2 / (scaled @ scaled))
+
+
+def support_warning(values, mass, layout_ess):
+    values, mass = np.asarray(values), np.asarray(mass, dtype=float)
+    if not np.all(np.isfinite(values)):
+        return 'invalid prices'
+    if not np.all(np.isfinite(mass)) or np.any(mass < 0) or not np.any(mass > 0):
+        return 'invalid weights'
+    if np.count_nonzero(mass) < MIN_DRAWS:
+        return 'too few draws'
+    if layout_ess is None or not np.isfinite(layout_ess) or layout_ess < MIN_LAYOUT_ESS:
+        return 'low layout ESS'
+    # Check probability *at each price*. Interpolating quantiles across
+    # a single dominant atom can otherwise manufacture apparent spread.
+    prices, index = np.unique(values, return_inverse=True)
+    cumulative = np.cumsum(np.bincount(index, weights=mass))
+    ends = prices[np.searchsorted(cumulative, cumulative[-1]*np.array([.1, .9]))]
+    if ends[0] == ends[1] or np.ptp(np.rint(weighted_quantiles(values, mass/mass.sum(), [.1,.9])/50)) == 0:
+        return 'collapsed interval'
+    return ''
+
+
 def weighted_quantiles(v,w,quantiles):
     order=np.argsort(v)
     return np.interp(quantiles,np.cumsum(w[order])-w[order]*.5,v[order])
@@ -966,13 +999,10 @@ def situation(state, independent_tail=False):
         if np.isfinite(log_likelihood).any():w*=np.exp(log_likelihood-log_likelihood.max())
     if peak_weight is not None and np.count_nonzero(w*peak_weight[ix]>1e-4)>=8:w*=peak_weight[ix]
     if reference:
-        low,high=reference
         reference_values=y[ix]
         if closed and inventory is not None:
             reference_values=sum((model[c+'/总价'][ix] for c in CATEGORIES if c not in closed),start=np.full(len(ix),inventory.mean()))
-        error=np.maximum(np.maximum(low-reference_values,reference_values-high),0)
-        scale=max(50.,high-low,high*.20)
-        w*=.2+.8*np.exp(-np.minimum(error/scale,40))
+        w*=reference_weight(reference_values,reference)
     threshold=1e-4*w.max() if space and space.dark_tail else 1e-4
     keep=w>threshold; ix=ix[keep];w=w[keep];w/=w.sum()
     # Substitute confirmed disjoint subtotals exactly; overlapping partitions never add twice.
@@ -1001,6 +1031,15 @@ def room_red_counts(state):
     physical=with_outlines(facts,space)
     return tuple(n for n in range(low,high+1) if bounds(tiles,(*physical,('Z/件数',n,n)),rows,
                                                       space.free_caps if space else (),check_only=True))
+
+
+def reference_weight(values, reference):
+    """A stable low is evidence, not proof. Keep contradictory catalog support."""
+    if not reference:
+        return 1.
+    low = reference[0]
+    shortfall = np.maximum(low - np.asarray(values, dtype=float), 0)
+    return .2 + .8 * np.exp(-shortfall / max(50., .2 * low))
 
 
 def warehouse_quantiles(state,values,weights,indices):
@@ -1131,7 +1170,6 @@ def located_price_samples(state):
         for grade,(low,high) in zip('SZ',room_count_limits(state)):
             n=(grades==grade).sum(axis=0)
             valid &= (n>=low)&(n<=high)
-    if reference and total.max()>=reference[0]:valid &= total>=reference[0]
     if valid.sum()<16:return None
     if experimental:
         likelihood=trial_selection_weights(picks,facts)
@@ -1139,6 +1177,7 @@ def located_price_samples(state):
         if valid.sum()<16:return None
     total=total[valid]
     weights=red_count_weight((np.asarray([i['q']=='Z' for i in ITEMS])[picks[:,valid]]).sum(axis=0))
+    weights*=reference_weight(total,reference)
     if experimental:weights*=likelihood[valid]
     weights/=weights.sum()
     if entry==RICH_ROOM_ENTRY:
@@ -1149,6 +1188,16 @@ def located_price_samples(state):
 
 @lru_cache(maxsize=48)
 def comparable_price_samples(state):
+    samples = _comparable_price_samples(state)
+    if samples is None:
+        return None
+    values, weights, _ = samples
+    if support_warning(values, weights, effective_size(weights)):
+        return None
+    return samples
+
+
+def _comparable_price_samples(state):
     located=located_price_samples(state)
     if located is not None:return located[0],located[1],None
     if any(k in ('全部/单件最高占格','全部/占格最多单价','全部/占格最多单件占格')
@@ -1222,8 +1271,6 @@ def comparable_price_samples(state):
     else:
         valid &= predicted>=limits[0]
         if limits[1] is not None:valid &= predicted<=limits[1]
-        if reference and (limits[1] is None or reference[0]<=limits[1]):
-            valid &= predicted>=reference[0]
     kept=w[valid]*red_count_weight(model['Z/件数'][ix[valid]])
     if not kept.size or kept.sum()**2<16*(kept@kept):return None
     values=predicted[valid]
@@ -1424,11 +1471,6 @@ def board_hit_estimate(limits, reference, pairs=None, mean=None):
 
     low, high = limits or (0, None)
     tick = 50
-    if reference:
-        start = max(low, reference[0])
-        end = min(high, reference[1]) if high is not None else reference[1]
-        if (start + tick - 1) // tick <= end // tick:
-            low, high = start, end
     if high is None:
         return None
     first, last = (int(low) + tick - 1) // tick, int(high) // tick
@@ -1455,10 +1497,6 @@ def simulate_board(state,conditional,control=None):
     batches=None
     if located is not None:
         values,weights,*_=located
-        if reference and state.turn<2:
-            keep=(values>=reference[0])&(values<=reference[1])
-            values,weights=values[keep],weights[keep]
-            if weights.size:weights=weights/weights.sum()
         if weights.size and weights@weights<=1/16:return values,weights,None
     if space.covered_count is not None:
         if not conditional:return None
@@ -1498,18 +1536,13 @@ def simulate_board(state,conditional,control=None):
     if limits is None:return None
     confirmed=max(confirmed_value(tiles,facts),limits[0])
     def publish_first(values,mass):
-        if reference and (limits[1] is None or reference[0]<=limits[1]):
-            keep=values>=reference[0]
-            values,mass=values[keep],mass[keep]
+        mass=mass*reference_weight(values,reference)
         if len(mass):control.publish((values,mass/mass.sum(),np.zeros(len(mass),int)))
     enumerated_trials=None
     n=next((int(lo) for k,lo,hi in facts if k=='全部/件数' and lo==hi),None)
     if conditional and state.turn>=2 and tiles and n is not None and 0<=n-len(tiles)<=2:
         def publish_counted(values,mass):
-            keep=values>=reference[0] if reference and (limits[1] is None or reference[0]<=limits[1]) else np.ones(len(values),bool)
-            if not keep.any():return
-            values=values[keep]
-            w=tail_weight(values,entry)*mass[keep]
+            w=tail_weight(values,entry)*mass*reference_weight(values,reference)
             w=final_value_weights(values,w,confirmed) if entry==RICH_ROOM_ENTRY else w/w.sum()
             control.publish((values,w,None))
         exact=counted_price_trials(space.anchors,pools,hidden,facts,rows,n-len(tiles),area,
@@ -1517,8 +1550,7 @@ def simulate_board(state,conditional,control=None):
                                    progress=publish_counted if control else None)
         if exact is not None:
             values,mass=exact
-            if reference and (limits[1] is None or reference[0]<=limits[1]):
-                keep=values>=reference[0];values,mass=values[keep],mass[keep]
+            mass=mass*reference_weight(values,reference)
             if len(mass):
                 w=tail_weight(values,entry)*mass
                 w=final_value_weights(values,w,confirmed) if entry==RICH_ROOM_ENTRY else w/w.sum()
@@ -1546,12 +1578,7 @@ def simulate_board(state,conditional,control=None):
                               on_first=publish_first if control and not accepted else None)
         if trials is None:continue
         values,batches,proposal_mass=trials
-        # The game's estimate is not an item receipt. For late rounds retain
-        # a feasible catalog outcome even when it exceeds the reference high.
-        if reference and (state.turn<2 or limits[1] is None or reference[0]<=limits[1]):
-            keep=values>=reference[0]
-            if state.turn<2:keep &= values<=reference[1]
-            values,batches,proposal_mass=values[keep],batches[keep],proposal_mass[keep]
+        proposal_mass=proposal_mass*reference_weight(values,reference)
         if not values.size:continue
         accepted.append((values,batches+attempt*batch_size,proposal_mass))
         values,batches,mass=map(np.concatenate,zip(*accepted))
@@ -1576,6 +1603,9 @@ def live_price_samples(state,conditional=False):
     if batches is not None:
         grouped=np.bincount(batches,weights=weights)
         if len(values)<64 or grouped@grouped>1/16:return None
+    mass = grouped if batches is not None else weights
+    if support_warning(values, weights, effective_size(mass)):
+        return None
     return trials
 
 
@@ -1619,11 +1649,15 @@ def current_distribution(values, mass, source):
 def summarize_trials(trials,limits):
     values,weights,batches=trials
     mass=np.bincount(batches,weights=weights) if batches is not None else weights
-    effective=1/float(mass@mass)
+    effective=effective_size(mass)
+    if not effective or not len(values) or values.min()==values.max():
+        return limits,None,effective
     if len(values)<64 or effective<16:
         return (int(values.min()),int(values.max())),None,effective
     low,high=weighted_quantiles(values,weights,[.1,.9])
     band=(int(np.floor(low/50))*50,int(np.ceil(high/50))*50)
+    if band[0]==band[1]:
+        band=(int(values.min()),int(values.max()))
     dist=current_distribution(values,weights,'本盘模拟')
     return band,PriceDistribution(dist.mean,dist.bins,dist.reliability_pct,effective,dist.reliability_source),effective
 
@@ -1647,22 +1681,6 @@ def price_distribution(state,prior_only=False):
 
 @lru_cache(maxsize=48)
 def valuation(state,preview=False):
-    caption,band,limits=_valuation(state,preview)
-    reference=state[4]
-    if not band or not reference or caption in ('线索已确定','全箱格均速算','盘面与线索边界','本盘模拟','已算组合范围'):return caption,band,limits
-    # A stable game reference is a floor for the displayed forecast only.
-    # It never proves a subtotal or overrides a contradictory catalog bound.
-    lower=math.ceil(reference[0]/50)*50
-    upper=math.floor(reference[1]/50)*50
-    if lower>upper or band[0]>=lower or limits and limits[1] is not None and limits[1]<lower:
-        return caption,band,limits
-    if band[1] is not None and lower<band[1]:
-        return caption,(lower,band[1]),limits
-    if limits and limits[1] is not None:upper=min(upper,limits[1])
-    return '按游戏参考暂估',(lower,upper),limits
-
-
-def _valuation(state,preview=False):
     tiles,facts,_,rows,reference,space,_,entry=state
     if not tiles and not facts:
         if state.turn>=2:
@@ -1695,24 +1713,13 @@ def _valuation(state,preview=False):
         examples=board_price_trials(state,True)
         if examples is not None:
             values=examples[0]
-            return '已算组合范围',(int(values.min()),int(values.max())),limits
-        if reference:
-            low=max(limits[0],reference[0])
-            high=min(limits[1],reference[1]) if limits[1] is not None else reference[1]
-            if low<=high:return '按游戏参考暂估',(low,high),limits
+            if values.min() < values.max():
+                return '已算组合范围',(int(values.min()),int(values.max())),limits
         return '线索可行范围',limits,limits
     normal,has_lower,has_lower_price=forecast_bounds(tiles,physical,rows,space.free_caps if space else ())
     typical=normal or limits
     lo,hi=typical
     fallback=('线索可行范围',limits,limits)
-    if reference:
-        # The game's own estimate can miss. Show the overlap as a separate
-        # provisional forecast, and keep the catalog bounds available in the HUD.
-        ref_low=int(np.ceil(reference[0]/50))*50
-        ref_high=int(np.floor(reference[1]/50))*50
-        provisional=(max(lo,ref_low),min(hi,ref_high) if hi is not None else ref_high)
-        if provisional[0]<=provisional[1]:
-            fallback=('按游戏参考暂估',provisional,limits)
     if not has_lower or not has_lower_price:
         return fallback
     ix,w,y,x,obs,unsupported=situation(state)

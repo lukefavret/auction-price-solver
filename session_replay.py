@@ -160,7 +160,7 @@ def snapshot_rows(evidence):
                  conflicts=len(row.conflicts)) for row in evidence.rows.values()]
 
 
-def replay(stream):
+def replay(stream, *, before_settlement=False):
     """Feed a recorded stream to a fresh headless calculator.
 
     Returns the per-frame display, every evidence state transition and the
@@ -190,7 +190,11 @@ def replay(stream):
             last_version = version
 
     index = 0
+    final = None
+    final_method = 'replay'
     for event in stream['events']:
+        if before_settlement and (event.get('frame') or {}).get('stage') == '结算':
+            break
         if 'settings' in event:
             for key, value in event['settings'].items():
                 setattr(app, key, value)
@@ -212,10 +216,14 @@ def replay(stream):
             with patch('peak_reveal.monotonic', lambda clock=clock: clock):
                 view = app.feed(frame)
             app.output = view
+            if frame and frame.get('stage') == '最终拍卖':
+                final = app.forecast
+                final_method = 'exact' if view.reliability_source=='线索已确定' else 'replay'
             displays.append(dict(index=index, stage=view.stage, caption=view.caption, amount=view.amount))
             capture_state(index, 'frame')
             index += 1
     return dict(frames=index, displays=displays, transitions=transitions,
+                final_forecast=final, final_method=final_method,
                 ev_trace=app.evidence.ev_trace, ev_changes=app.evidence.ev_changes,
                 final_rows=snapshot_rows(app.evidence))
 

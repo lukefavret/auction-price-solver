@@ -17,6 +17,7 @@ class Match:
         self.rows=None;self.row_read=None
         self.turn=0;self.stage='';self.stats={};self.shared={};self.spent=None;self.wallet=None
         self.roles=['']*4;self.role_prev=None;self.marks=[];self.previous=None;self.readings=set();self.ref=None
+        self.rejected_reference=None
         self.confirmed_items={}
         self.public={};self.before_public=None;self.wins={};self.win_costs={};self.won_prev=set()
         self.messages={};self.last_skill=set();self.read_notice='';self.notice_seen=set()
@@ -107,6 +108,16 @@ class Match:
             self.wallet=r['wallet']
             if stage=='最终拍卖':self.close_wallet_read=True
 
+    def observe_reference(self, reading):
+        """Retain the highest confirmed low within this auction, including final bids."""
+        if not reading or reading == self.ref:
+            return False
+        if self.ref and reading[0] < self.ref[0]:
+            self.rejected_reference = reading
+            return False
+        self.ref = reading
+        return True
+
     def ingest(self,r,*,restart=None):
         turn,stage=r['turn'],r['stage']
         if restart is None:restart=self.begins_next_game(r)
@@ -118,7 +129,7 @@ class Match:
         self.turn=turn or self.turn
         if stage in ('公共线索','线索购买','线索拍卖','最终拍卖'):self.stage=stage
         self.observe_balances(r)
-        if r['reference'] is not None:self.ref=r['reference']
+        self.observe_reference(r['reference'])
         if 'manual_roles' in r:
             roles=list(r['manual_roles'])
             if roles[0]!=self.roles[0]:
