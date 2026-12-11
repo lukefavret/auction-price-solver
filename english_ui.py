@@ -83,6 +83,7 @@ PHRASES = {
         'Open the game’s acquired clues and scroll through the Log. The calculator will verify clues and update the estimate.',
     '金红': 'Gold and red', '未知品类': 'Unknown categories', '品类': 'Category',
     '品质': 'Grade', '位置': 'Position', '占格': 'Cells used', '在售': 'For sale',
+    '实验性线索选择模型': 'Experimental clue selection model',
     '已见': 'Seen', '件数范围': 'Item count range', '件数': 'Item count', '总数量': 'Total count',
     '件 / 格数': 'Items / cells', '单件均价': 'Avg. per item', '平均单件价值': 'Avg. per item',
     '组内总价': 'Group value', '总价值': 'Total value', '总价': 'Total value',

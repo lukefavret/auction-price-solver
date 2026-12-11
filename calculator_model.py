@@ -13,7 +13,7 @@ from clue_prices import covered
 from clue_rules import GRADES, CATEGORIES, rule, reveals_more, personal_exhausted, novelty
 from clue_sequence import sequence_returns,family
 from calculator_rooms import ROOMS,USUAL_TOP,tail_weight,red_count_weight
-from calculator_trials import compatible_trials,partial_trials,board_profiles,receipt_candidates,counted_price_trials
+from calculator_trials import compatible_trials,CAP_FIELD,WITNESS,WITNESS_MODEL,has_selection_evidence,trial_selection_weights,selection_caps,partial_trials,board_profiles,receipt_candidates,counted_price_trials
 from calculator_space import DEFAULT_EMPTY_CELLS,SHAPES,Layout,layout,candidate_indices,weighted_item_value,closed_last_rows,pocket_items,covered_layouts,bottom_empty_weight,row_mask
 from auction_policy import price_grid
 
@@ -139,6 +139,8 @@ def bank(entry=0):
     model['item_weight'] = catalog_weights(entry)
     for kind in ('件数','占格'):
         model['金红/'+kind]=model['S/'+kind]+model['Z/'+kind]
+    # Column 1 of the 16001 feature is each lot's maximum item price.
+    model['全部/单件最高价']=model['16001'][:,1]
     return model
 
 
@@ -280,8 +282,37 @@ def bounds(tiles,constraints,rows,free_caps=(),require_lower_grade=False,remaini
     for ix in pools[1:]:
         lp.addRow(1,1,len(ix),idx[offset:offset+len(ix)],np.ones(len(ix)));offset+=len(ix)
     measures={key:(lo,hi) for key,lo,hi in constraints}
+    fields=None
+    big=12*rows if rows else None
     for key,lo,hi in constraints:
         scope,kind=key.split('/')
+        if scope=='全部' and kind in ('单件最高价','单件最高占格'):
+            field=p*50 if kind=='单件最高价' else area
+            add(0,0,field>hi)
+            add(1,inf,field>=lo)
+            continue
+        if scope=='选中' and kind in ('最高品质','最高价值','占格最多'):
+            if fields is None:
+                fields={'最高品质':np.array([GRADES.index(g) for g in q])[items],'最高价值':p,'占格最多':area}
+            # The selected tile r is a maximum: any other column above a level
+            # requires r's chosen candidate to reach that level (valid big-M rows).
+            r=int(lo)
+            if not 0<=r<len(pools)-1:return None
+            start=len(ITEMS)+sum(len(pool) for pool in pools[1:r+1])
+            own=np.zeros(n,bool);own[start:start+len(pools[r+1])]=True
+            field=fields[kind]
+            levels=np.unique(field[own])
+            add(0,0,~own&(field>levels[-1]))
+            previous=-np.inf
+            # Without a row count, hidden counts have no finite big-M.
+            for level in (levels if rows else ()):
+                band=~own&(field>previous)&(field<=level)
+                if band.any():
+                    cols=np.concatenate([idx[band],idx[own&(field>=level)]])
+                    coeff=np.concatenate([np.ones(band.sum()),-big*np.ones((own&(field>=level)).sum())])
+                    lp.addRow(-inf,0,len(cols),cols.astype('int32'),coeff)
+                previous=level
+            continue
         mask=(all_items if scope=='全部' else np.isin(q[items],('S','Z')) if scope=='金红' else q[items]==scope if scope in tuple(GRADES) else
               cat[items]==scope if scope in CATEGORIES else area==int(scope[:-1]) if scope.endswith('格') and scope[:-1].isdigit() else None)
         if mask is None:continue
@@ -344,8 +375,12 @@ def possible_at(tiles,facts,rows,caps,tile,category):
     # Force this one item into the category. A feasible relaxation is only a
     # possibility; proven infeasibility rules out the category at this position.
     forced=list(tiles)
-    forced[forced.index(tile)]=(*tile[:3],category,*tile[4:])
-    return bounds(tuple(sorted(forced)),facts,rows,caps,check_only=True)
+    position=forced.index(tile)
+    forced[position]=(*tile[:3],category,*tile[4:])
+    order=sorted(range(len(forced)),key=lambda i:forced[i])
+    moved={old:new for new,old in enumerate(order)}
+    facts=tuple((k,moved[int(a)],moved[int(a)]) if k.startswith('选中/') else (k,a,b) for k,a,b in facts)
+    return bounds(tuple(forced[i] for i in order),facts,rows,caps,check_only=True)
 
 
 def with_outlines(facts,space):
@@ -468,6 +503,50 @@ def with_peak_counts(stats):
     return stats
 
 
+def selection_facts(marks,tiles):
+    """Build indexed reveal facts in the same order as the physical anchors."""
+    if not any(m.get('selected_by') for m in marks):return ()
+    ordered=sorted(marks,key=lambda m:(tile_key(m),m['x'],m['y']))
+    if tuple(map(tile_key,ordered))!=tiles:return ()
+    facts=[]
+    for index,mark in enumerate(ordered):
+        selectors=mark.get('selected_by',())
+        if not selectors:continue
+        candidates=tile_indices(tiles[index])
+        if not candidates:continue
+        for selector in sorted(set(selectors)):
+            facts.append(('选中/'+selector,index,index))
+            cap={'最高价值':'单件最高价','占格最多':'单件最高占格'}.get(selector)
+            if cap:
+                field=CAP_FIELD[cap][list(candidates)]
+                facts.append(('全部/'+cap,int(field.min()),int(field.max())))
+    return tuple(facts)
+
+
+def selection_hypothesis(state,marks):
+    """Apply only attributable selection clues whose joint support is feasible."""
+    annotated=[resolve_outline_grade(mark) for mark in marks]
+    facts=selection_facts(annotated,state.tiles)
+    if state.space:
+        anchors=tuple((m['x'],m['y'],*tile_key(m)[:2])
+                      for m in sorted(annotated,key=lambda m:(tile_key(m),m['x'],m['y'])))
+        if anchors!=state.space.anchors:facts=()
+    elif facts:
+        facts=()
+    witness=any(key.startswith('全部/') and key.split('/')[1] in WITNESS for key,_,_ in state.facts)
+    marker=(WITNESS_MODEL,) if witness else ()
+    candidate=state._replace(facts=(*state.facts,*facts,*marker))
+    if not facts:return candidate,None
+    space=state.space
+    physical=with_outlines(candidate.facts,space)
+    if space.covered_count is not None:
+        count=space.covered_count
+        physical=(*physical,('全部/件数',count,count))
+    if bounds(state.tiles,physical,state.rows,space.free_caps,check_only=True):
+        return candidate,None
+    return state._replace(facts=(*state.facts,*marker)),'infeasible_reveal'
+
+
 class WarehouseState(NamedTuple):
     tiles: tuple
     facts: tuple
@@ -486,6 +565,7 @@ def state_for(stats,marks,rows,reference=None,entry=0,dark_tail=0,turn=0,role=''
     facts,floors=known_state(with_peak_counts(stats),marks)
     facts=counted_averages(facts)
     tiles=tuple(sorted(tile_key(m) for m in marks))
+    facts=(*facts,*selection_facts(marks,tiles))
     space=layout(marks,rows)
     if space:
         positions=sorted((tile_key(m),m['x'],m['y']) for m in marks)
@@ -547,7 +627,8 @@ def weighted_quantiles(v,w,quantiles):
 def peak_evidence(state):
     tiles,facts,_,rows,_,space,_,entry=state
     clues=[(k,a,b) for k,a,b in facts if k in PEAK_MEASURES]
-    if not clues:return (),None
+    chosen=sum(k=='选中/最高品质' for k,_,_ in facts)
+    if not clues and not chosen:return (),None
     physical=with_outlines(facts,space)
     feasible=tuple(g for g in possible_peak_ranks(tiles,facts) if bounds(tiles,(*physical,('全部/最高品质',g,g)),
                    rows,space.free_caps if space else (),check_only=True))
@@ -558,6 +639,8 @@ def peak_evidence(state):
     for k,a,b in clues:
         field=np.array([0]+[i['w']*i['h'] if k.endswith('占格') else i['price'] for i in ITEMS])[slots]
         likelihood*=((field>=a)&(field<=b)&present).sum(1)/present.sum(1)
+    # An identified random highest-grade reveal names one of the k top items.
+    if chosen:likelihood*=np.where(present.any(1),1/np.maximum(present.sum(1),1),0)**chosen
     return feasible,likelihood
 
 
@@ -631,6 +714,7 @@ def category_draws(tiles,facts,entry):
     if not any(s+'/'+k in known for s in CATEGORIES for k in ('件数','隐藏件数','总价','每格均价')):return (),None
     ceiling=known.get('全部/最高品质',(0,len(GRADES)-1))[1]
     eligible=np.array([GRADES.index(a['q'])<=ceiling for a in ITEMS])
+    if has_selection_evidence(facts):eligible &= selection_caps(facts)
     pools=[tuple(i for i in tile_indices(t) if eligible[i]) for t in tiles]
     possible=[{ITEMS[i]['cat'] for i in pool} for pool in pools]
     closed=[]
@@ -778,7 +862,7 @@ def situation(state, independent_tail=False):
         delta=err/max(col.std(),1)
         distance+=delta**2
         integral=key.endswith(('/件数','/占格','/最高品质'))
-        if integral:allowed &= err==0
+        if integral or key=='全部/单件最高价':allowed &= err==0
         if hi==0 or key.endswith('/最高品质'):structural &= err==0
         if delta.min()>.3 or (integral and err.min()>0):unsupported=True
         if lo==hi:
@@ -992,6 +1076,8 @@ def located_price_samples(state):
     tiles,facts,_,rows,reference,space,_,entry=state
     if not tiles or not space or not (space.covered_count==len(tiles) or ('全部/件数',len(tiles),len(tiles)) in facts):return None
     price_measures={'隐藏件数','件数','占格','总价','单件均价','每格均价','最高品质'}
+    experimental=has_selection_evidence(facts)
+    if experimental:price_measures.update((*CAP_FIELD,*WITNESS,'最高价值','占格最多','见证模型'))
     if any(k.split('/')[1] not in price_measures for k,_,_ in facts):return None
     pools=[tile_indices(t) for t in tiles]
     if any(not p for p in pools):return None
@@ -1046,8 +1132,13 @@ def located_price_samples(state):
             valid &= (n>=low)&(n<=high)
     if reference and total.max()>=reference[0]:valid &= total>=reference[0]
     if valid.sum()<16:return None
+    if experimental:
+        likelihood=trial_selection_weights(picks,facts)
+        valid&=likelihood>0
+        if valid.sum()<16:return None
     total=total[valid]
     weights=red_count_weight((np.asarray([i['q']=='Z' for i in ITEMS])[picks[:,valid]]).sum(axis=0))
+    if experimental:weights*=likelihood[valid]
     weights/=weights.sum()
     if entry==RICH_ROOM_ENTRY:
         feasible=bounds(tiles,with_outlines(facts,space),state[3],space.free_caps)
@@ -1059,6 +1150,10 @@ def located_price_samples(state):
 def comparable_price_samples(state):
     located=located_price_samples(state)
     if located is not None:return located[0],located[1],None
+    if any(k in ('全部/单件最高占格','全部/占格最多单价','全部/占格最多单件占格')
+           for k,_,_ in state.facts) and has_selection_evidence(state.facts):
+        # The bank lacks the per-board largest-item witness distribution.
+        return None
     ix,w,y,x,obs,unsupported=situation(state)
     key_for_bank=sample_key(state)
     model=bank(key_for_bank)
@@ -1109,9 +1204,9 @@ def comparable_price_samples(state):
         if key.startswith('金红/') or key=='Z/件数' or key.endswith('格/件数') and lo==hi and key in model:
             counts=model[key][ix]
             valid &= (counts>=lo)&(counts<=hi)
-        elif key=='全部/最高品质':
-            ranks=model[key][ix]
-            valid &= (ranks>=lo)&(ranks<=hi)
+        elif key in ('全部/最高品质','全部/单件最高价'):
+            observed=model[key][ix]
+            valid &= (observed>=lo)&(observed<=hi)
     feasible,likelihood=peak_evidence(state)
     if likelihood is not None:
         valid &= likelihood[ix]>0

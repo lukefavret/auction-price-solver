@@ -13,7 +13,8 @@ import numpy as np
 PLAY_STAGES = frozenset(('线索购买', '线索拍卖', '公共线索', '最终拍卖', '线索记录', '抢拍公示'))
 OBSERVED_FIELDS = ('stage', 'turn', 'rows', 'marks', 'board_complete', 'unmarked_cells',
                    'stats', 'verified_stats', 'text', 'ocr_clues', 'confirmed_text',
-                   'confirmed_reveals', 'skill_text', 'clue_sources', 'red_clue_visible',
+                   'confirmed_reveals', 'prior_reveals', 'skill_text', 'clue_sources', 'red_clue_visible',
+                   'roles', 'excluded_red_art', 'record_outlines',
                    'offers', 'clue_visible', 'fee', 'reference', 'spent', 'wallet', 'final')
 RECEIPT_FIELDS = ('final_ready', 'warehouse_visible', 'total', 'own_won', 'own_expense',
                   'net', 'settlement_readings', 'warehouse_mask')
@@ -132,4 +133,4 @@ class GameplayLog:
         self.settled=status=='settled'
         self.path.parent.mkdir(parents=True, exist_ok=True)
         with self.path.open('a', encoding='utf-8') as stream:
-            stream.write(json.dumps(row, ensure_ascii=False, allow_nan=False) + '\n')
+            stream.write(json.dumps(freeze(row), ensure_ascii=False, allow_nan=False) + '\n')

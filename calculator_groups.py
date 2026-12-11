@@ -5,7 +5,7 @@ from time import monotonic
 import highspy
 import numpy as np
 
-from calculator_trials import AREA, GRADE, PRICE, catalog_mask, compatible_trials, rectangle, outside_cells
+from calculator_trials import AREA, GRADE, PRICE, SELECTOR_FIELD, catalog_mask, compatible_trials, rectangle, outside_cells, CAP_FIELD, WITNESS_MODEL, has_selection_evidence, selection_caps, trial_selection_weights
 from calculator_space import ITEMS
 from calculator_rooms import red_count_weight
 from calculator_space import bottom_empty_weight,row_mask
@@ -38,10 +38,27 @@ def grouped_price_draws(anchors, pools, hidden, rows, facts, weights, target_are
 
     # Two IDs can share one variable only when every clue observes the same
     # contribution. Price clues split just the affected scope by price.
+    # A revealed maximum removes every larger item from every slot.
+    experimental = has_selection_evidence(facts)
+    if experimental:
+        capped = selection_caps(facts)
+        pools = [tuple(i for i in pool if capped[i]) for pool in pools]
+        hidden = tuple(i for i in hidden if capped[i])
+        if any(not pool for pool in pools):raise BoardInfeasible
     measures = []
     features = []
+    selected = []
     for key, low, high in facts:
         scope, kind = key.split('/')
+        if scope == '选中':
+            if kind in SELECTOR_FIELD:
+                if not 0 <= int(low) < len(pools):return None
+                selected.append((kind,int(low)))
+                features.append(SELECTOR_FIELD[kind])
+            continue
+        if scope=='全部' and kind in CAP_FIELD:
+            features.append(CAP_FIELD[kind]>=low)
+            continue
         mask = catalog_mask(scope)
         if mask is None:
             return None
@@ -68,7 +85,7 @@ def grouped_price_draws(anchors, pools, hidden, rows, facts, weights, target_are
         fixed |= block
 
     cells = [[] for _ in range(12 * rows)]
-    counts, examples, members, visible = [], [], [], []
+    counts, examples, members, visible, owners = [], [], [], [], []
     for slot, pool in enumerate((*pools, hidden)):
         seen = slot < len(pools)
         by_shape = defaultdict(lambda: defaultdict(list))
@@ -105,6 +122,7 @@ def grouped_price_draws(anchors, pools, hidden, rows, facts, weights, target_are
                 examples.append(ids[0])
                 members.append(ids)
                 visible.append(seen)
+                owners.append(slot if seen else -1)
                 prior_mass.append(float(mass.sum()))
             if not shape_cols:continue
             locations = []
@@ -144,6 +162,24 @@ def grouped_price_draws(anchors, pools, hidden, rows, facts, weights, target_are
 
     ids = np.asarray(examples)
     cols = np.asarray(counts, dtype=np.int32)
+    for kind, r in selected:
+        field = SELECTOR_FIELD[kind][ids]
+        own = np.asarray(owners)==r
+        levels = np.unique(field[own])
+        if not len(levels):return None
+        row(0,0,cols[field>levels[-1]])
+        previous=-np.inf
+        for level in levels:
+            band=~own & (field>previous) & (field<=level)
+            eligible=own & (field>=level)
+            if band.any():
+                row(-inf,0,[*cols[band],*cols[eligible]],
+                    [*np.ones(band.sum()),*np.full(eligible.sum(),-12*rows)])
+            previous=level
+    for key,low,_ in facts:
+        scope,kind=key.split('/')
+        if scope=='全部' and kind in CAP_FIELD:
+            row(1,inf,cols[CAP_FIELD[kind][ids]>=low])
     for mask, kind, low, high in measures:
         active = mask[ids]
         if kind=='隐藏件数':active = active & ~np.asarray(visible)
@@ -175,6 +211,9 @@ def grouped_price_draws(anchors, pools, hidden, rows, facts, weights, target_are
                 row(0,inf,[*match,selector],[*np.ones(len(match)),-1])
                 row(0,12*rows,[*higher,selector],[*np.ones(len(higher)),12*rows])
             row(1,1,selectors)
+        elif kind=='占格最多单件占格' and WITNESS_MODEL in facts:
+            row(0,0,c[a>high])
+            row(1,inf,c[(a>=low)&(a<=high)])
         else:return None
 
     remaining = deadline-monotonic()
@@ -188,6 +227,27 @@ def grouped_price_draws(anchors, pools, hidden, rows, facts, weights, target_are
         return None
     values = np.asarray(solution.col_value)
     n = np.rint(values[cols]).astype(int)
+    if experimental:
+        tile_rows = [None]*len(pools)
+        hidden_rows = []
+        for j in np.flatnonzero(n):
+            pool = members[j]
+            mass = weights[pool]
+            draw = (np.full((n[j],256),pool[0],dtype=int) if len(pool)==1 else
+                    rng.choice(pool,(n[j],256),p=mass/mass.sum()))
+            if owners[j]>=0:tile_rows[owners[j]]=draw[0]
+            else:hidden_rows.extend(draw)
+        if any(tile is None for tile in tile_rows) or not (tile_rows or hidden_rows):return None
+        board=np.stack([*tile_rows,*hidden_rows])
+        mass=trial_selection_weights(board,facts)*compatible_trials(board,facts,len(anchors))
+        valid=mass>0
+        if not valid.any():return None
+        widths=np.rint(values[occupied]).astype(int).reshape(rows,12).sum(axis=1)
+        reds=(GRADE[board[:,valid]]==4).sum(axis=0)
+        mass=mass[valid]*red_count_weight(reds)*bottom_empty_weight(row_mask(widths),history)
+        if not np.any(mass>0):return None
+        return tuple(n),PRICE[board[:,valid]].sum(axis=0),mass,reds
+
     picks = np.repeat(ids,n)[:,None]
     if not len(picks) or not compatible_trials(picks,facts,len(anchors))[0]:return None
     totals = np.zeros(256, dtype=np.int64)

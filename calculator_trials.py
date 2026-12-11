@@ -55,12 +55,92 @@ def receipt_candidates(facts):
     return tuple(allowed)
 
 
+# Random-selection observations. A selector picks the class S(board) of
+# maximal items; the game then reveals one member of S uniformly at random.
+SELECTOR_FIELD={'最高品质':GRADE,'最高价值':PRICE,'占格最多':AREA}
+WITNESS={'最高品质单价':('最高品质',PRICE),'最高品质单件占格':('最高品质',AREA),
+         '占格最多单价':('占格最多',PRICE),'占格最多单件占格':('占格最多',AREA)}
+CAP_FIELD={'单件最高价':PRICE,'单件最高占格':AREA}
+WITNESS_MODEL=('选中/见证模型',0,0)
+
+
+def has_selection_evidence(facts):
+    return any(key.startswith('选中/') or
+               (key.startswith('全部/') and key.split('/')[1] in CAP_FIELD)
+               for key,_,_ in facts)
+
+
+def trial_selection_weights(picks,facts):
+    if not has_selection_evidence(facts):
+        return 1.
+    return selection_weights(picks,facts,witness=WITNESS_MODEL in facts)
+
+
+def selection_caps(facts):
+    """Items above a revealed maximum cannot occur anywhere on the board."""
+    allowed=np.ones(len(ITEMS),bool)
+    for key,lo,hi in facts:
+        scope,kind=key.split('/')
+        if scope=='全部' and kind in CAP_FIELD:allowed&=CAP_FIELD[kind]<=hi
+    return allowed
+
+
+def selection_weights(picks,facts,*,witness=True):
+    """P(observed random selections | board) for each column of picks.
+
+    Witness clue (8401/8106/8402): |{i in S: field_i in [lo,hi]}| / |S|.
+    Identified reveal of tile r ('选中/<selector>', r, r): 1[r in S] / |S|.
+    Distinct facts are independent draws, so their probabilities multiply.
+    """
+    weight=np.ones(picks.shape[1])
+    if not picks.shape[0]:return np.zeros_like(weight)
+    for key,lo,hi in facts:
+        scope,kind=key.split('/')
+        if scope=='选中' and kind in SELECTOR_FIELD:
+            if not 0<=lo<picks.shape[0] or lo!=int(lo):return np.zeros_like(weight)
+            rank=SELECTOR_FIELD[kind][picks]
+            top=rank==rank.max(axis=0)
+            weight*=top[int(lo)]/top.sum(axis=0)
+        elif witness and scope=='全部' and kind in WITNESS:
+            selector,field=WITNESS[kind]
+            rank=SELECTOR_FIELD[selector][picks];values=field[picks]
+            top=rank==rank.max(axis=0)
+            weight*=(top&(values>=lo)&(values<=hi)).sum(axis=0)/top.sum(axis=0)
+    return weight
+
+
+def truncate_slots(slots,allowed,item_weights):
+    """Condition each slot's identity on the board-wide cap.
+
+    Returns the restricted groups and P(all identities allowed | layout), the
+    exact importance factor; the layout prior itself is left unchanged.
+    """
+    if allowed.all():return list(slots),1.
+    restricted=[];factor=1.
+    for group in slots:
+        kept=tuple(i for i in group if allowed[i])
+        if not kept:return None,0.
+        if len(kept)!=len(group):
+            factor*=item_weights[list(kept)].sum()/item_weights[list(group)].sum()
+        restricted.append(kept)
+    return restricted,factor
+
+
 def compatible_trials(picks,facts,visible):
     """Check every simulated warehouse, including the items beyond the visible slots."""
     grades=GRADE[picks];prices=PRICE[picks];areas=AREA[picks]
     valid=np.ones(picks.shape[1],bool)
     for key,lo,hi in facts:
         scope,kind=key.split('/')
+        if scope=='选中':continue
+        if scope=='全部' and kind in CAP_FIELD:
+            field=CAP_FIELD[kind][picks].max(axis=0)
+            valid&=(field>=lo)&(field<=hi)
+            continue
+        if scope=='全部' and kind=='占格最多单件占格' and WITNESS_MODEL in facts:
+            largest=areas.max(axis=0)
+            valid&=(largest>=lo)&(largest<=hi)
+            continue
         eligible=catalog_mask(scope)
         if eligible is None:return np.zeros_like(valid)
         mask=eligible[picks]
@@ -546,6 +626,8 @@ def counted_price_trials(anchors,pools,hidden,facts,rows,missing,area_limits,wei
     rng=np.random.default_rng(43997)
     prices=[(*key.split('/'),lo) for key,lo,hi in facts if lo==hi and key.split('/')[1] in ('总价','单件均价','每格均价')]
     solver=SubtotalSampler(prices,facts,weights,direct=True,enumerated=True,control=control)
+    experimental=has_selection_evidence(facts)
+    capped=selection_caps(facts) if experimental else None
     # A draw is independent even if it lands on the same arrangement as
     # another draw. Enumerating shapes removes layout search uncertainty.
     v=[];m=[]
@@ -555,12 +637,17 @@ def counted_price_trials(anchors,pools,hidden,facts,rows,missing,area_limits,wei
         for j,count in enumerate(rng.multinomial(batch,prior)):
             if not count:continue
             slots=choices[j]
+            factor=1.
+            if experimental:
+                slots,factor=truncate_slots(slots,capped,weights)
+                if not factor:continue
             for g in slots:solver.register(g)
             picks=np.empty((len(slots),count),int)
             for i,g in enumerate(slots):
                 # All IDs have the same initial signature in direct mode.
                 picks[i]=g[0]
             mass=solver.draw(picks,slots,rng)
+            if experimental:mass*=factor*trial_selection_weights(picks,facts)
             valid=(mass>0)&compatible_trials(picks,facts,len(anchors))
             for grade,(lo,hi) in zip((3,4),room_counts):
                 n=(GRADE[picks]==grade).sum(axis=0)
@@ -605,6 +692,8 @@ def partial_trials(anchors,pools,hidden_pool,facts,profiles,item_weights,room_co
     area_min,area_max=ranges.get('全部/占格',(0,12*rows))
     n_min,n_max=ranges.get('全部/件数',(1,12*rows))
     totals=[];batches=[];masses=[];red_counts=[];draw_cache={}
+    experimental=has_selection_evidence(facts)
+    capped=selection_caps(facts) if experimental else None
     clues=[(*key.split('/'),lo) for key,lo,hi in facts if lo==hi and
            key.split('/')[1] in ('总价','单件均价','每格均价')]
     options={}
@@ -774,6 +863,22 @@ def partial_trials(anchors,pools,hidden_pool,facts,profiles,item_weights,room_co
                 if need_peak and can_witness(group):need_peak=False
                 slots.append(group);free^=mask
             if free or not batch_lo<=len(slots)<=batch_hi:continue
+            # Exact conditioning on revealed maxima: restrict identities, keep
+            # the layout prior and carry P(all allowed | layout) as mass.
+            cap_mass=1.
+            if experimental:
+                slots,cap_mass=truncate_slots(slots,capped,item_weights)
+                if not cap_mass:continue
+                layout_mass*=cap_mass
+                for group in slots:
+                    if conditional and group not in cdfs:
+                        ids=np.asarray(group);cdf=np.cumsum(item_weights[ids])
+                        cdfs[group]=(ids,cdf/cdf[-1])
+                        if solver:solver.register(group)
+                    if clues and group not in options:
+                        prices={}
+                        for i in group:prices.setdefault(PRICE[i],[]).append(i)
+                        options[group]=prices
             if peak and conditional:
                 # Split on the top grade, then condition on the first witness.
                 # These disjoint events account for ties exactly once.
@@ -808,6 +913,8 @@ def partial_trials(anchors,pools,hidden_pool,facts,profiles,item_weights,room_co
                 picks=np.empty((len(slots),per_layout),int)
                 for i,group in enumerate(slots):picks[i]=draw(group)
                 mass=condition_prices(picks,slots,clues,options,item_weights,rng)
+                if experimental:mass*=cap_mass
+            if experimental:mass*=trial_selection_weights(picks,facts)
             valid=(mass>0)&compatible_trials(picks,facts,len(pools))
             for g,(lo,hi) in zip((3,4),room_counts):
                 n=(GRADE[picks]==g).sum(axis=0)

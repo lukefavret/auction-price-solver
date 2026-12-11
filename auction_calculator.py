@@ -19,7 +19,7 @@ from english_ui import english,item_label
 from calculator_model import (ROOT, ROLES, TEXT, GRADES, CATEGORIES, FORECAST_TOLERANCE_PCT, state_for, valuation,apply_position_facts,tail_distribution,bounds,with_outlines,with_peak_counts,resolve_outline_grade,category_inventory,
                               offers_for, usable_marks, space_estimate, covered_area, final_quote, forecast_center, bank, sample_key, situation, weighted_quantiles, PriceDistribution,price_distribution,price_samples,peak_evidence,room_red_counts,board_count_limits)
 from calculator_rooms import ROOMS
-from calculator_model import BoardHit, board_hit_estimate, grid_totals, grid_candidate_weights, packing_footprint, quick_board_value, current_distribution, red_count_bounds, with_red_count, occupied_cell_options, with_occupied_cells
+from calculator_model import selection_hypothesis, BoardHit, board_hit_estimate, grid_totals, grid_candidate_weights, packing_footprint, quick_board_value, current_distribution, red_count_bounds, with_red_count, occupied_cell_options, with_occupied_cells
 from calculator_live import LiveForecast, BoardSearch, SearchResult, SearchStopped, solve_board
 from calculator_groups import BoardInfeasible
 from calculator_model import comparable_price_samples, category_value_spans
@@ -29,6 +29,7 @@ from calculator_backdrop import CalculatorBackdrop
 from calculator_dock import EdgeDock
 from category_evidence import CategoryReveals
 from peak_reveal import FULL_PEAK,PeakReveal,RepeatReveal
+from selection_reveal import SelectionReveal
 from live_tables import LiveTables, RedCaseTable, amount, span as table_span
 from calculator_space import SHAPES, ITEMS, layout, candidate_indices, partial_candidates, miyabi_gaps, miyabi_outlines
 from grade_forecast import short_clue
@@ -651,6 +652,9 @@ class Calculator:
         self.diagnostic_requests=SimpleQueue()
         self.capture_archive=CaptureArchive(Path(os.environ['LOCALAPPDATA'])/'Auction Price Calculator'/'diagnostics')
         self.gameplay=None
+        mode=os.environ.get('AUCTION_SELECTION_EXPERIMENT')
+        self.selection_mode=mode if mode in ('1','shadow') else 'off'
+        self.selection_shadow=None
         if os.environ.get('AUCTION_GAMEPLAY_LOG')!='0':
             self.gameplay=GameplayLog(self.capture_archive,build_identity(ROOT))
         self.output=Display('等待拍卖画面')
@@ -678,6 +682,10 @@ class Calculator:
         self.reset()
 
     def reset(self):
+        self.selection_reveal=SelectionReveal(TEXT)
+        self.selection_pair=None
+        self.selection_failed_states=set()
+        if self.selection_shadow:self.selection_shadow.clear()
         self.manual_red=None
         self.manual_cells=None
         self.settings_edit.clear()
@@ -740,8 +748,13 @@ class Calculator:
         self.notice_categories=()
 
     def close_gameplay_log(self,status):
+        self.record_selection_pair()
         if self.gameplay:
-            try:self.gameplay.finish(status)
+            try:
+                if self.gameplay.auction is not None and status!='settled':
+                    self.selection_reveal.finish()
+                    self.gameplay.auction['selection_reveals']=freeze(self.selection_reveal.events)
+                self.gameplay.finish(status)
             except OSError as error:print(f'Gameplay log write failed: {error}',flush=True)
 
     def next_game(self):
@@ -929,6 +942,26 @@ class Calculator:
             self.save_pages(self.final_path,self.last_final)
         return view
 
+    def record_selection_pair(self):
+        if self.selection_pair is None or not self.gameplay or self.gameplay.auction is None:
+            return
+        original,corrected,baseline,hypothesis,observed,alternative=self.selection_pair
+        def summarize(job):
+            result=job.current()
+            dist=result.distribution
+            return dict(mean=dist.mean if dist else None,band=result.band,
+                        hit_probability_pct=dist.reliability_pct if dist else None,
+                        source=dist.reliability_source if dist else None,draws=result.draws,
+                        layouts=result.layouts,finished=result.finished,infeasible=result.infeasible,
+                        failed=result.failed,default_overruled=result.default_overruled,
+                        deadline=job.deadline)
+        previous=self.gameplay.auction.get('selection_pair')
+        self.gameplay.auction['selection_pair']=dict(
+            observation_count=previous['observation_count'] if previous else len(self.gameplay.auction['observations']),
+            original_state=baseline,corrected_state=hypothesis,
+            original_unconditioned_state=observed,corrected_unconditioned_state=alternative,
+            original=summarize(original),corrected=summarize(corrected))
+
     def record_gameplay_forecast(self,view):
         if not self.gameplay or self.gameplay.auction is None or not self.gameplay_context or self.board_hidden:
             return
@@ -981,6 +1014,10 @@ class Calculator:
         if not self.gameplay or not frame:
             return self.feed(frame)
         raw=freeze(frame)
+        if raw['stage']=='结算' and self.gameplay.auction is not None and self.previous_stage!='结算':
+            self.record_selection_pair()
+            self.selection_reveal.finish()
+            self.gameplay.auction['selection_reveals']=freeze(self.selection_reveal.events)
         view=self.feed(frame)
         stage=raw['stage']
         if stage!='结算' and (stage not in PLAY_STAGES or self.previous_stage=='结算'):
@@ -998,6 +1035,9 @@ class Calculator:
             self.save_gameplay_image('final-bid',self.gameplay.final_bid_pixels)
             if verified:self.close_gameplay_log('settled')
         elif stage in PLAY_STAGES:
+            self.gameplay.auction['selection_mode']=self.selection_mode
+            self.gameplay.auction['selection_reveals']=freeze(self.selection_reveal.events)
+            self.record_selection_pair()
             if stage=='最终拍卖' and image is not None:
                 # A late frame may be obscured. Keep the latest readable bid controls.
                 if raw.get('final',{}).get('highest') is not None or self.gameplay.final_bid_pixels is None:
@@ -1244,6 +1284,8 @@ class Calculator:
         coverage.observe(r,s.turn,marks,complete)
         self.peak_reveal.observe(r,s.turn,marks,complete,TEXT,self.own_role)
         self.repeat_reveal.observe(r,s.turn,marks,complete,TEXT)
+        if self.gameplay or self.selection_mode=='1':
+            self.selection_reveal.observe(r,s.turn,marks,complete,self.own_role)
         direct_stats=list(s.stats.values())
         clued_categories=set(tracker.promised)|tracker.clued_categories|{f['scope'] for f in direct_stats}
         if not self.red_clue_seen:
@@ -1436,12 +1478,42 @@ class Calculator:
         prior=None
         job=None
         search=entry in ROOMS and state.space and limits and caption not in ('线索已确定','已读线索冲突')
-        if search and state.turn<2 and entry in ROOMS and not cells_applied and not pairs and selected is None and not cases:prior=price_distribution(state,prior_only=True)
-        if self.live:job=self.live.request(forecast_state if search and not prior else None,limits,started,observed,cases)
+        solver_state,solver_observed=forecast_state,observed
+        hypothesis=forecast_state
+        alternative=observed
+        selection_rejected=None
+        if search and (not pairs or len(pairs)>1) and self.selection_mode in ('1','shadow'):
+            annotated=self.selection_reveal.annotate(active_marks)
+            hypothesis,selection_rejected=selection_hypothesis(forecast_state,annotated)
+            if observed is not None:
+                alternative,_=selection_hypothesis(observed,annotated)
+            if hypothesis in self.selection_failed_states:
+                hypothesis,alternative=forecast_state,observed
+                selection_rejected='infeasible_search'
+            if self.selection_mode=='1':
+                solver_state,solver_observed=hypothesis,alternative
+        experimental=solver_state!=forecast_state
+        solver_cases=cases
+        if experimental:
+            solver_cases=tuple((n,selection_hypothesis(case,annotated)[0]) for n,case in cases)
+        prior_state=solver_state if experimental else state
+        if search and state.turn<2 and not cells_applied and not pairs and selected is None and not cases:
+            prior=price_distribution(prior_state,prior_only=True)
+        if self.live:
+            job=self.live.request(solver_state if search and not prior else None,limits,started,solver_observed,solver_cases)
+        if (job and stage=='最终拍卖' and hypothesis!=forecast_state and self.gameplay
+                and self.selection_pair is None):
+            # One paired final snapshot per auction. Neither search waits for its counterpart.
+            if self.selection_shadow is None:self.selection_shadow=LiveForecast(seconds=self.live.seconds)
+            other,other_observed,other_cases=((forecast_state,observed,cases) if experimental else
+                    (hypothesis,alternative,tuple((n,selection_hypothesis(case,annotated)[0]) for n,case in cases)))
+            sibling=self.selection_shadow.request(other,limits,started,other_observed,other_cases)
+            original,corrected=(sibling,job) if experimental else (job,sibling)
+            self.selection_pair=original,corrected,forecast_state,hypothesis,observed,alternative
         immediate=None
         if search and not prior and not self.live:
-            offline=BoardSearch(limits,started+14.,observed,cases)
-            try:solve_board(forecast_state,offline)
+            offline=BoardSearch(limits,started+14.,solver_observed,solver_cases)
+            try:solve_board(solver_state,offline)
             except SearchStopped:pass
             except BoardInfeasible:offline.result=SearchResult(infeasible=True)
             immediate=replace(offline.result,finished=True)
@@ -1467,6 +1539,10 @@ class Calculator:
         quick_estimate=quick_board_value(forecast_state) if search and not prior and not pairs and not (immediate and (immediate.distribution or immediate.infeasible)) else None
         if stage=='最终拍卖' and not settings_only:self.operator.observe(r.get('final',{}),entry,s.final_expenses())
         def render(result,caption=caption,interval=interval,evidence=evidence,pairs=pairs):
+            experimental_failure=bool(experimental and result and result.infeasible)
+            if experimental_failure:
+                self.selection_failed_states.add(hypothesis)
+                result=None
             applied=conditional and not (result and result.default_overruled)
             packing_state=forecast_state if applied else state
             floors,widths=packing_footprint(packing_state)
@@ -1502,6 +1578,8 @@ class Calculator:
             if caption=='盘面与线索边界':display_caption='盘面与线索可证范围'
             if caption.startswith('已读格均价'):display_caption=caption
             distribution=sampled or prior
+            selection_active=bool(experimental and not experimental_failure and distribution)
+            if selection_active:evidence+='\n实验性线索选择模型'
             grid_values=None
             if pairs and len(pairs)>1 and not sampled and caption!='已读线索冲突':
                 grid_values,grid_mass=grid_candidate_weights(packing_state,pairs)
@@ -1576,7 +1654,8 @@ class Calculator:
             if forecast_available:
                 center=shown_mean if shown_mean is not None else forecast_center(interval,caption)
                 self.forecast=(interval,center)
-                self.operator.state=state if distribution and self.operator.live_samples is None else None
+                self.operator.state=(prior_state if distribution is prior else state) if (
+                    distribution and self.operator.live_samples is None) else None
                 self.operator.distribution=distribution
             elif quick is not None and caption!='已读线索冲突':
                 self.forecast=(limits,quick)
@@ -1790,7 +1869,7 @@ class Calculator:
                 logged_distribution=self.operator.distribution
                 logged_samples=self.operator.live_samples
                 if logged_distribution is prior and prior is not None:
-                    logged_samples=comparable_price_samples(state)
+                    logged_samples=comparable_price_samples(prior_state)
                 self.gameplay_context=(dict(stage=stage,turn=s.turn,entry=entry or None,
                     entry_source='manual' if self.room_choice else 'detected' if self.detected_entry else None,
                     role=self.own_role or None,solver_state=logged_state,unconditioned_state=state if conditional else None,
@@ -1804,6 +1883,11 @@ class Calculator:
                                 failed=result.failed,infeasible=result.infeasible,
                                 default_overruled=result.default_overruled) if result else None,
                     displayed_preview=used_preview,
+                    selection_active=selection_active,selection_requested=experimental,
+                    selection_facts=[fact for fact in solver_state.facts if fact not in forecast_state.facts],
+                    selection_rejected='infeasible_search' if experimental_failure else selection_rejected,
+                    sampling_state=(solver_observed if result and result.default_overruled else solver_state)
+                                   if result else prior_state if prior else None,
                     method='reference' if reference_only else 'preview' if used_preview else
                            'weighted' if logged_distribution and logged_distribution.reliability_pct is not None else
                            'exact' if caption=='线索已确定' else 'conflict' if caption=='已读线索冲突' else 'bounds'),
@@ -1816,7 +1900,7 @@ class Calculator:
             if eligible_stage or stage in ('公共线索','最终拍卖'):
                 self.round_views[(s.turn,stage)]=replace(view,stage=status,shop_until=None)
             if stage=='最终拍卖':
-                self.final_settings=(entry,selected,manual_cells)
+                self.final_settings=None if experimental_failure else (entry,selected,manual_cells)
                 self.final_view=replace(view,stage=stage)
                 return self.show_final()
             return view
@@ -1827,6 +1911,7 @@ class Calculator:
         return render(immediate)
 
     def refresh_forecast(self):
+        self.record_selection_pair()
         if self.refresh:
             job,previous,render=self.refresh
             result=job.current()
@@ -1954,6 +2039,7 @@ class Calculator:
         finally:
             self.close_gameplay_log('incomplete')
             self.live.close()
+            if self.selection_shadow:self.selection_shadow.close()
             source.close()
 
 
