@@ -11,6 +11,7 @@ CATEGORIES = {
 }
 CATEGORY_ALIASES = {
     **CATEGORIES,
+    'jawelry & accessories': '珠宝饰品', 'jewalry & accessories': '珠宝饰品',
     'clothing & everyday': '日用服饰', 'clothing & dally goods': '日用服饰',
     'clothing & daily use': '日用服饰', 'tactics equipment': '战术装备',
     'collectibles & commemoratives': '收藏纪念',
@@ -95,13 +96,18 @@ def canonical_text(text):
         return text
     text = ' '.join(text.strip().split())
     english = text.lower().replace('’', "'").rstrip('.!')
+    english=re.sub(r'(?<![a-z0-9])\$-rank\b','s-rank',english)
+    english=re.sub(r'(?<![\d,])7\?(?= (?:tiles?|items?)(?:$|[.!]))','?',english)
+    english=re.sub(r'\b(?:sithouette|siihovetta|silhouetta)\b','silhouette',english)
+    english=re.sub(r'\bfull (?:detalls|detalis|detalles)\b','full details',english)
+
     # Small text can lose spaces between words in OCR. These patterns still
     # require the full clue, including its count and any grade qualifier.
     compact = re.sub(r'[\s‐‑–—-]', '', english)
     rank_outline = re.fullmatch(r'revealthes(?:i|l)lhouettes?ofall([cbasz])rankitems',compact)
     if rank_outline:
         return f'显示所有{rank_outline[1].upper()}级藏品的轮廓'
-    category_outline=re.fullmatch(r'revealthes(?:i|l)lhouettes?of(?:all)?(.+?)items',compact)
+    category_outline=re.fullmatch(r'revealthes(?:i|l)lhouettes?of(?:all)?(.+?)(?:items)?',compact)
     if category_outline:
         for label,category in CATEGORY_ALIASES.items():
             if words(label)==words(category_outline[1]):
@@ -140,6 +146,7 @@ def canonical_text(text):
     round_number = re.fullmatch(r'(?:round|turn)\s*([1-4])', english)
     if round_number:
         return '第' + round_number[1] + '回合'
+    english=re.sub(r'(highest quality of all items this collection is )s?\$$',r'\1s',english)
     english=english.replace('of all items this collection', 'of the items')
     english=english.replace('top-quality item', 'highest-grade item') if 'randomly reveal' in english else english
     auction_quality=re.fullmatch(r'the highest item quality in this auction is ([cbasz?7])',english)
@@ -147,9 +154,15 @@ def canonical_text(text):
         grade=auction_quality[1]
         return '本场藏品的最高品质为'+('?' if grade=='7' else grade.upper())
     english=english.replace('fulldetalis','fulldetails').replace('full detalis','full details')
-    selection_reveal=re.fullmatch(r'randomly select ([12]) categor(?:y|ies),? then reveal the (?:quality|quotity) of all items in the selected(?: categor(?:y|ies))?',english)
+    selection_reveal=re.fullmatch(r'randomly select ([12]) categor(?:y|ies),? then reveal the (?:quality|quotity) of all items in the(?: selected(?: categor(?:y|ies))?)?',english.strip())
     if selection_reveal:
         return f'随机选择{selection_reveal[1]}种品类，显示所选品类全部藏品的品质'
+    if re.fullmatch(r'randomly selects? 1 category and reveals? the full details of all items in that category',english):
+        return '随机选择1种品类，显示该品类的所有藏品的完整信息'
+    size_average=re.fullmatch(rf'the average value of all items that take up exactly (\d+) tiles? (?:is|ia) ({NUMBER})',english)
+    if size_average:
+        return f'占格数恰好为{size_average[1]}格的藏品的平均单件价值为{size_average[2]}'
+    english=re.sub(r'^revealed tha full details\b','revealed the full details',english)
     english=re.sub(r'^randomly reveals\b','randomly reveal',english)
     english=re.sub(r'of (\d+) items? that tak(?:e|es|as) up the most tiles$',r'of \1 largest item',english)
     highest = re.fullmatch(r'(?:the )?highest (?:quality|rarity|grade)(?: (?:of|among) (?:the )?(?:items|collectibles))?\s*(?:is|:)\s*(?:grade |rank )?([cbasz?])(?:-rank|-grade)?', english)

@@ -81,14 +81,16 @@ def clue_card_image(im,top):
     roi=im[top+6:top+67,903:1202]
     # Some English clues run to a fourth line. Extend only when the bottom
     # of the usual crop still contains lettering, keeping clear of bid prices.
-    if np.count_nonzero(roi[-6:,:200].max(axis=2)>215)>48:
+    purchased=acquired_badge(im,top)
+    if np.count_nonzero(roi[-6:,:200].max(axis=2)>215)>48 or (purchased and np.count_nonzero(roi[-14:,:200].max(axis=2)>215)>48):
         roi=im[top+6:top+89,903:1202]
-    if not acquired_badge(im,top):return roi
+    if not purchased:return roi
     roi=roi.copy()
     corner=roi[35:,220:]
     blue,green,red=cv2.split(corner.astype(np.int16))
     check=(green>145)&(green-blue>65)&(green-red>75)
     corner[check]=0
+    roi[53:,220:]=0
     return roi
 
 
@@ -262,8 +264,15 @@ class Evidence:
     def offers(self,im,stage,own_only=False,counter=None):
         rows=[]
         for i,top in enumerate((201,346,493)):
-            text,conf=self.read_clue_card(clue_card_image(im,top),self.clue)
+            roi=clue_card_image(im,top)
+            text,conf=self.read_clue_card(roi,self.clue)
             clue=self.clue(text) if conf>.70 else None
+            if clue is None and stage=='线索拍卖' and self.english_reader is not None:
+                # The bidder strip can intrude below a two-line category heading.
+                heading,quality=self.english_reader.read(roi[:41])
+                if quality>.85 and re.fullmatch(r'显示.+类藏品的轮廓',heading):
+                    text,conf=heading,quality
+                    clue=self.clue(text)
             price=after_coin(self.reader,im,929,top+102,1052,top+136)
             # If no next-price coin is visible, keep the offer unknown.
             badge=im[top+71:top+93,904:927].astype(float);b,g,r=cv2.split(badge)
