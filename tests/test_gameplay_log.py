@@ -90,3 +90,32 @@ class GameplayLogTests(unittest.TestCase):
         self.assertEqual(result['net'],20_000)
         self.assertIsNone(result['own_expense'])
         self.assertEqual(result['settlement_readings']['loser_displayed_amounts'],{1:20_000,2:30_000,4:40_000})
+
+    def test_english_receipt_reaches_existing_verification_with_unread_upper_labels(self):
+        vision = object.__new__(Calculator.feed.__globals__['CalculatorVision'])
+        vision.assets = {}
+        vision.reader = None
+        vision.evidence = type('Evidence', (), {'extra': dict.fromkeys(
+            ('settlement', 'settlementExpense', 'settlementGain'))})()
+        vision.valuation_only = False
+        vision.own_only = True
+        vision.receipt_board = vision.receipt_candidate = None
+        image = np.zeros((760, 1280, 3), dtype=np.uint8)
+        image[233:578, 591:1004] = (255, 0, 0)
+        readable = {(305, 402, 536, 423): '获拍者收益', (605, 615, 675, 644): '下一步'}
+
+        def reads_label(im, box, *labels, **options):
+            return readable.get(box) in labels
+
+        receipt = dict(final_ready=True, net=2_361_800, own_won=True, own_expense=3_056_000)
+        detector = type(vision).__mro__[1].inspect
+        with (
+            patch.object(vision, 'reads_label', side_effect=reads_label),
+            patch.dict(detector.__globals__, score=lambda *args: 0,
+                       receipt_amount=lambda *args: 5_417_800),
+            patch.object(vision.evidence, 'settlement', return_value=receipt, create=True) as verify,
+        ):
+            for _ in range(2):
+                self.assertFalse(vision.inspect(image, saved_board=True)['final_ready'])
+            self.assertEqual(vision.inspect(image, saved_board=True)['total'], 5_417_800)
+            self.assertEqual(verify.call_count, 2)

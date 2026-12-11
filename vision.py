@@ -454,7 +454,11 @@ class Vision:
                         or score(im,labels['settlementExpense'],451,340)>.89
                         and score(im,labels['settlementGain'],375,407)>.89
                         or self.reads_label(im,(275,327,418,365),'盲盒价值')
-                        and self.reads_label(im,(425,327,560,365),'获拍者花费'))
+                        and self.reads_label(im,(425,327,560,365),'获拍者花费')
+                        # The English upper labels wrap into narrow two-line
+                        # boxes. The earnings label and Next button are clear.
+                        or self.reads_label(im,(305,402,536,423),'获拍者收益')
+                        and self.reads_label(im,(605,615,675,644),'下一步',minimum=.76))
         if receipt_screen:
             if self.valuation_only:return dict(stage='结算')
             pending=dict(stage='结算',total=None,final_ready=False)
