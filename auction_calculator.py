@@ -512,8 +512,11 @@ def group_tables(state,revealed=(),read_counts=()):
     return data
 
 
-def shop_rows(offers,quotes,last_rows=()):
-    if not offers:return last_rows
+def shop_rows(offers,quotes,last_rows=(),*,suppress_paid=False):
+    def without_recommendation(row):
+        return dict(row,eligible=False,rank='总值已知') if (suppress_paid and (row.get('cost') or 0)>0
+                    and (row['eligible'] or hud.clue_priority(row['rank']))) else row
+    if not offers:return [without_recommendation(q) for q in last_rows] if suppress_paid else last_rows
     prior={q['slot']:q for q in last_rows}
     missing=prior.keys()-{o['slot'] for o in offers}
     ranked=[dict(q) for q in quotes]
@@ -526,12 +529,14 @@ def shop_rows(offers,quotes,last_rows=()):
                 '已成交' if o.get('won') else '领先' if o.get('who')==1 else '')
         ranked.append(dict(slot=slot,cid=o.get('id'),cost=o.get('cost'),gain=None,reason=reason,eligible=False))
     previous=None
-    for i,q in enumerate(ranked):
+    rank_index=0
+    for q in ranked:
         sig=(q.get('gross'),not q.get('redundant'),q.get('dominates',0),q['gain'],q.get('novelty',0))
         if q['eligible']:
-            rank=('并列'+previous[1] if previous and sig==previous[0] else labels[i])
+            rank=('并列'+previous[1] if previous and sig==previous[0] else labels[rank_index])
+            rank_index+=1
             if not rank.startswith('并列'):previous=sig,rank
-        else:rank=q['reason'] if q['reason'] in ('已购','已成交','领先','余额不足','待识别','价格待识别') else ''
+        else:rank=q['reason'] if q['reason'] in ('已购','已成交','领先','余额不足','待识别','价格待识别','总值已知') else ''
         old=prior.get(q['slot'])
         if old and old['cid']==q['cid'] and q['cid'] in TEXT:
             if not q['eligible'] and old.get('detail'):q.setdefault('detail',old['detail'])
@@ -540,7 +545,7 @@ def shop_rows(offers,quotes,last_rows=()):
                 rank=(rank+' · ' if rank else '')+'原'+former
             elif former and missing:
                 rank=former
-        q['rank']=rank
+        q['rank']='总值已知' if q.get('reason')=='总值已知' and not q['eligible'] else rank
         q['name']=short_clue(TEXT[q['cid']]) if q['cid'] in TEXT else '线索待识别'
         if q.get('detail'):q['name']+=' · '+q['detail']
     if missing:
@@ -551,7 +556,7 @@ def shop_rows(offers,quotes,last_rows=()):
     if missing or last_rows and not any(q['eligible'] for q in ranked):
         order={q['slot']:i for i,q in enumerate(last_rows)}
         ranked.sort(key=lambda q:order.get(q['slot'],len(order)))
-    return ranked
+    return [without_recommendation(q) for q in ranked]
 
 
 def shop_cards(rows):
@@ -1353,7 +1358,8 @@ class Calculator:
                                purchase_history=tuple(self.purchase_history.values())),
                           s,ranking_state,limits,marks=active_marks) if eligible_stage else []
         offers=r.get('offers',[])
-        ranked=shop_rows(offers,quotes,last_menu) if eligible_stage else []
+        suppress_paid=bool(limits and limits[0]==limits[1] and (not public or ROLES.get(s.roles[0])!=6))
+        ranked=shop_rows(offers,quotes,last_menu,suppress_paid=suppress_paid) if eligible_stage else []
         if eligible_stage and ranked:self.shop_menus[market_key]=ranked
         cards=shop_cards(ranked)
         evidence=f'已见 {len(active_marks)} 件　·　数值线索 {len(s.stats)} 条'
@@ -1467,8 +1473,9 @@ class Calculator:
             if stage=='线索购买':
                 if self.personal_limit is not None:
                     status+=f'　{self.personal_used}/{self.personal_limit}'
-                if quotes and quotes[0].get('eligible') and self.personal_limit and self.personal_limit-self.personal_used>1:
-                    action=f"先选 {quotes[0]['slot']} 号 · 读取结果后重排"
+                first_pick=next((q for q in ranked if q['eligible'] and hud.clue_priority(q['rank'])),None)
+                if first_pick and self.personal_limit and self.personal_limit-self.personal_used>1:
+                    action=f"先选 {first_pick['slot']} 号 · 读取结果后重排"
             center=None
             self.operator.grid_candidates=pairs or ()
             forecast_available=interval and (distribution is not None or state.turn<2 and not pairs)

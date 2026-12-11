@@ -111,7 +111,6 @@ class HitProbabilityTests(unittest.TestCase):
 
 
 class ClueRankingTests(unittest.TestCase):
-    @unittest.expectedFailure
     def test_f8_paid_clues_for_a_known_total_are_not_recommended(self):
         offers = [dict(id=cid, slot=slot, cost=cost)
                   for slot, (cid, cost) in enumerate(((16001, 300_000), (3005, 250_000),
@@ -123,3 +122,11 @@ class ClueRankingTests(unittest.TestCase):
         rows = shop_rows(offers, quotes)
         promoted = [row['slot'] for row in rows if clue_priority(row['rank'])]
         self.assertEqual(promoted, [])
+
+    def test_f8_stale_paid_rank_is_suppressed_and_free_offer_remains(self):
+        paid = dict(cid=16001, slot=1, cost=300_000, eligible=True, rank='首选')
+        free = dict(id=3005, slot=2, cost=0)
+        quote = dict(cid=3005, slot=2, cost=0, eligible=True, gross=0, gain=0)
+        rows = shop_rows([free], [quote], [paid], suppress_paid=True)
+        self.assertEqual([row['slot'] for row in rows if clue_priority(row['rank'])], [2])
+        self.assertFalse(clue_priority(shop_rows([], [], [paid], suppress_paid=True)[0]['rank']))

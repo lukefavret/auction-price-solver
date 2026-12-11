@@ -2027,6 +2027,8 @@ def offers_for(frame,session,state,limits,*,marks=None):
                 row['detail']='整类'+('完整信息' if 'id' in e.fields else attrs)+'已知'
             if reveal_turn and not exact:
                 row['detail']=f'第{reveal_turn}回合技能可得' if scheduled else '技能已揭示'
+            if exact and not bonus and cost is not None and cost>0:
+                row.update(eligible=False,available=False)
             row.update(gain=0,gross=0,redundant=True,reason='总值已知' if exact else '已覆盖' if observed else row.get('detail','本回合技能已提供'));continue
         other={'单件均价':'件数','件数':'单件均价','每格均价':'占格','占格':'每格均价'}.get(e.measure)
         paired=other in group
