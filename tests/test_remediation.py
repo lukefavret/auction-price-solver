@@ -25,7 +25,7 @@ from hud_theme import clue_priority
 from match import Match
 
 if sys.platform == 'win32':
-    from auction_calculator import Calculator, shop_rows
+    from auction_calculator import Calculator, settled_band, shop_rows
 else:
     # Only the desktop adapters need Windows. Exercise the real preview and
     # shop row builders without starting the capture thread or opening Tk.
@@ -35,7 +35,7 @@ else:
         'source': SimpleNamespace(GameSource=None, find_game=None, u=None),
     }
     with patch.dict(sys.modules, windows_adapters):
-        from auction_calculator import Calculator, shop_rows
+        from auction_calculator import Calculator, settled_band, shop_rows
 
 
 ROOM = 100_000
@@ -97,6 +97,11 @@ class HitProbabilityTests(unittest.TestCase):
             self.assertEqual(grid.reliability_pct, 20.0)
             self.assertIsNone(legacy.reliability_pct)
             self.assertNotIn('20.0%', legacy.action)
+
+    def test_f7_exact_settlement_reports_match_without_probability(self):
+        state = state_for([dict(scope='全部', kind='总价', value=3_000_000)], [], 8, entry=ROOM)
+        exact = price_distribution(state, prior_only=True)
+        self.assertEqual(settled_band(exact, 3_000_000), '实价与拍前确定值一致')
 
     def test_f7_round_one_and_live_sampling_use_weighted_hits(self):
         prior_state = state_for([], [], 8, entry=ROOM, turn=1)

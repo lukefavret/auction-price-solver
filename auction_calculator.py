@@ -195,6 +195,8 @@ def ranked_bands(distribution):
 
 def settled_band(distribution,total):
     if distribution is None:return '未记录拍前概率分布'
+    if distribution.reliability_source=='线索已确定':
+        return '实价与拍前确定值一致' if distribution.mean==total else '实际总值超出拍前确定值'
     ordered=sorted(distribution.bins,key=lambda b:(-b[2],b[0]))
     for (lo,hi,p),(label,pct) in zip(ordered,ranked_bands(distribution)):
         if lo<=total<hi or total==lo==hi:

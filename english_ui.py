@@ -139,6 +139,7 @@ PHRASES = {
     '回溯仅保存在本次运行，写入磁盘失败': 'Could not save history to disk. It is available for this session.',
     '未记录拍前概率分布': 'No pre-auction probability distribution recorded',
     '实际总值超出拍前确定值': 'Actual value differs from the calculated total',
+    '实价与拍前确定值一致': 'Actual value matches the known pre-auction total',
     '实价落点': 'Actual value', '超出拍前分布范围': 'Outside the pre-auction distribution',
     '拍前该档样本不足': 'Too few pre-auction samples in this band',
     '拍前该档为 0%': 'Pre-auction probability for this band: 0%',
