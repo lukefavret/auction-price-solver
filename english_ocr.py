@@ -14,11 +14,11 @@ class EnglishReader:
         self.api = PyTessBaseAPI(path=str(tessdata), lang='eng', psm=PSM.SINGLE_BLOCK, oem=OEM.LSTM_ONLY)
         self.cache = OrderedDict()
 
-    def read(self, image):
+    def read(self, image, threshold=215):
         if not image.size:
             return '', 0.
         pixels = image.tobytes()
-        key = image.shape, blake2s(pixels, digest_size=16).digest()
+        key = threshold, image.shape, blake2s(pixels, digest_size=16).digest()
         if key in self.cache:
             self.cache.move_to_end(key)
             return self.cache[key]
@@ -26,7 +26,7 @@ class EnglishReader:
         # All text is printed in light ink, including the colored emphasis.
         # Invert it for the English document recognizer and suppress the card texture.
         light = image.max(axis=2)
-        ink = np.uint8(light >= 150) * 255
+        ink = np.uint8(light >= threshold) * 255
         cleaned = cv2.resize(255 - ink, None, fx=3, fy=3, interpolation=cv2.INTER_CUBIC)
         cleaned = cv2.copyMakeBorder(cleaned, 12, 12, 12, 12, cv2.BORDER_CONSTANT, value=255)
         height, width = cleaned.shape

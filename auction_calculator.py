@@ -1729,7 +1729,8 @@ class Calculator:
                 clue=vision.evidence.clue(text)
                 shop=frame is not None and frame['stage']=='线索购买'
                 source='' if not shop else 'purchased, ' if acquired_badge(image,top) else 'shop preview, '
-                lines.append(f'Clue card {i}: {source}{english(text)!r} ({confidence:.2f}), catalog match={clue}')
+                shown=short_clue(TEXT[clue]) if source=='shop preview, ' and clue in TEXT else text
+                lines.append(f'Clue card {i}: {source}{english(shown)!r} ({confidence:.2f}), catalog match={clue}')
             try:
                 encoded,buffer=cv2.imencode('.png',image)
                 if encoded:png=buffer.tobytes()

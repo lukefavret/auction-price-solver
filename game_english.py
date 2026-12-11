@@ -23,12 +23,13 @@ LABELS = {
     'Auction Tycoon': '拍卖大亨', 'New Money Room': '新贵场', 'Tycoon Room': '富豪场',
     'Select Agent': '角色选择', 'Agent Selection': '角色选择', 'Confirm': '确定',
     'Next': '下一步', 'Log': '记录', 'History': '记录', 'Records': '记录',
-    'Free': '免费', 'Buy': '购买', 'Purchase': '购买', 'Bid': '竞价',
+    'Free': '免费', 'Buy': '购买', 'Purchase': '购买', 'Bid': '竞价', 'Bld': '竞价',
     'Limit reached': '上限', 'Sold': '已成交', 'Won': '已拍得', 'Bid Limit': '上限',
     'Minimum Bid': '最低出价', 'Confirm Bid': '确认出价',
     'Final Auction': '最终拍卖', 'Settlement': '结算', 'Results': '结算',
     'Purchase Clue': '线索购买', 'Buy Clues': '线索购买', 'Clue Shop': '线索购买', 'Clue Purchase': '线索购买',
-    'Public Clue': '公共线索', 'Public Clues': '公共线索', 'Clue Board': '公共线索', 'Clue Auction': '线索拍卖',
+    'Public Clue': '公共线索', 'Public Clues': '公共线索', 'Clue Board': '公共线索', 'Publlc Clues': '公共线索',
+    'Clue Auction': '线索拍卖', 'Clue Auctlon': '线索拍卖',
     'Surprise Box Value': '盲盒价值', 'Blind Box Value': '盲盒价值', 'Total Item Value': '盲盒价值',
     'Winning Bidder Spend': '获拍者花费', 'Winner’s Expense': '获拍者花费', 'Winner’s Spending': '获拍者花费', 'Winning Bid': '获拍者花费',
     'Winning Bidder Earnings': '获拍者收益', 'Winner’s Profit': '获拍者收益', 'Winner’s Earnings': '获拍者收益',
@@ -121,15 +122,21 @@ def canonical_text(text):
     label = LABEL_KEYS.get(words(english))
     if label:
         return label
-    prefix = re.match(r'(public|personal|auction|bid) clues?(?:\(s\))?\s*:\s*', english)
+    prefix = re.match(r'(public|personal|auction|bid) clues?(?:[({]+s[)}])?\s*:\s*', english)
     if prefix:
         kind = {'public': '公共', 'personal': '个人', 'auction': '竞拍', 'bid': '竞拍'}[prefix[1]]
-        return kind + '线索:' + canonical_text(text[prefix.end():])
+        return kind + '线索:' + canonical_text(text[prefix.end():].strip(' |'))
     round_number = re.fullmatch(r'(?:round|turn)\s*([1-4])', english)
     if round_number:
         return '第' + round_number[1] + '回合'
     english=english.replace('of all items this collection', 'of the items')
     english=english.replace('top-quality item', 'highest-grade item') if 'randomly reveal' in english else english
+    auction_quality=re.fullmatch(r'the highest item quality in this auction is ([cbasz?7])',english)
+    if auction_quality:
+        grade=auction_quality[1]
+        return '本场藏品的最高品质为'+('?' if grade=='7' else grade.upper())
+    english=re.sub(r'^randomly reveals\b','randomly reveal',english)
+    english=re.sub(r'of (\d+) items? that tak(?:e|es|as) up the most tiles$',r'of \1 largest item',english)
     highest = re.fullmatch(r'(?:the )?highest (?:quality|rarity|grade)(?: (?:of|among) (?:the )?(?:items|collectibles))?\s*(?:is|:)\s*(?:grade |rank )?([cbasz?])(?:-rank|-grade)?', english)
     if highest:
         return '本场藏品的最高品质为' + highest[1].upper()

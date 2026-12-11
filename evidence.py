@@ -230,8 +230,9 @@ class Evidence:
 
     def read_clue_card(self,roi,recognize):
         if self.english_reader is not None:
-            text,confidence=self.english_reader.read(roi)
-            if confidence>.78 and recognize(text):return text,confidence
+            for threshold in (215,200,185,170,150):
+                text,confidence=self.english_reader.read(roi,threshold)
+                if confidence>.78 and recognize(text):return text,confidence
         text,confidence=self.reader.read(roi,card=True)
         if confidence>.78 and recognize(text):return text,confidence
         retry,quality=self.reader.read(roi,card=True,tight_lines=True)

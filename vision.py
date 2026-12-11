@@ -663,6 +663,8 @@ class Vision:
                 if tab!='记录' or conf<.85:
                     ink=wider.max(axis=2)<.55*np.percentile(wider.max(axis=2),85)
                     tab,conf=self.reader.read(cv2.cvtColor(np.uint8(ink)*255,cv2.COLOR_GRAY2BGR))
+            if (tab!='记录' or conf<.85) and self.evidence.english_reader is not None:
+                tab,conf=self.evidence.english_reader.read(cv2.cvtColor(np.uint8(ink)*255,cv2.COLOR_GRAY2BGR))
             if tab!='记录' or conf<.85:continue
             break
         else:return False
