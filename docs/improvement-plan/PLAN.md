@@ -91,6 +91,7 @@ Each item gives its evidence, a lesson from zzz-gavel or another repo where one 
    - Fallback count.
    - Per-board CSV.
 3. Until English logs exist, run the same metrics on Wuwang777's 69 boards through the comparison harness. Keep that data outside the repo.
+4. Report every fitted change out of sample. P1.2 rebuilds priors and P2.1 fits a spread correction on the same boards the backtest scores, so in-sample numbers will flatter them. Split by day (the logs cover Dec 7 and Dec 8) or use k-fold cross-validation, and keep a held-out set that no fit touches.
 
 **Done when.** One command produces the table in 1.2 for the current code from stored streams.
 
@@ -213,8 +214,9 @@ Luke reports that Z is uncommon in Rising Star. That conflicts with these logs: 
 
 1. After P1.1 and P1.2, measure coverage again. Collapses alone explain part of the gap.
 2. If coverage is still below 75%, fit a spread correction on backtest residuals, stratified by round and visible fraction. Apply it to reported quantiles, never to hard facts.
+3. Calibrate each prediction path separately. Displayed quantiles come from the live sampler (`calculator_live.sample_board`). Clue recommendations and the round-1 prior come from the bank regression (`situation()`, `decision_paths`). Correcting one leaves the other uncalibrated, so the backtest must log and score both.
 
-**Done when.** Coverage is between 75% and 85% on real and synthetic boards.
+**Done when.** Coverage is between 75% and 85% on real and synthetic boards, for both paths, measured out of sample (see P0).
 
 ### P2.2. Fast cross-check estimator
 
@@ -281,4 +283,5 @@ Luke reports that Z is uncommon in Rising Star. That conflicts with these logs: 
 - Inputs came from Wuwang777's vision and adapter, not this fork's evidence builder.
 - Four real boards with a whole-box per-cell average clue failed in the adapter for this fork, because of a signature mismatch, and were excluded from paired comparisons.
 - zzz-gavel ran without its box-total prior and without role-skill facts.
+- All numbers in section 1 are from fixed engines, not fits, so they are not in-sample. Fitted changes must be scored out of sample (P0 step 4).
 - Treat the numbers as directional until P0 reproduces them on English logs.
