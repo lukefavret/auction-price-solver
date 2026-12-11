@@ -12,8 +12,9 @@ strictly positive. Coins already spent on entry or earlier clues are paid in
 both branches and never enter the comparison. Paying for the clue reduces the
 wallet available for the final bid, which is why EVOI depends on ``p``.
 
-Verified mechanics used here: the wallet limits the final bid, entry and
-earlier purchases are sunk, and the final bid moves on a fixed grid.
+Mechanics used here that the final-bid code already relies on: the wallet
+limits the final bid, entry and earlier purchases are sunk, and the final
+bid moves on a fixed grid.
 
 Model assumptions, kept explicit and unverified against settled play:
 

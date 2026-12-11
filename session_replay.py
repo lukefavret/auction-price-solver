@@ -19,7 +19,9 @@ import json
 import os
 from pathlib import Path
 import sys
+from copy import deepcopy
 from tempfile import TemporaryDirectory
+from time import monotonic
 from types import SimpleNamespace
 
 from gameplay_log import freeze
@@ -29,20 +31,32 @@ SETTINGS = ('room_choice', 'manual_red', 'manual_cells', 'selection_mode')
 
 
 class ReplayRecorder:
+    """Ordered calculator inputs for one auction.
+
+    Frame clocks matter to inference (reveal animations are timed from
+    ``captured``), so each event keeps the capture clock of every repeat,
+    relative to the start of the stream."""
+
     def __init__(self):
         self.events = []
         self.start = None
         self.settings = None
         self.frames = 0
+        self.origin = None
+        self.last_clock = None
 
     def begin(self, settings):
         # A new auction starts while the calculator is handling the frame
         # that revealed it. That frame opens the new stream.
         last = self.events[-1] if self.events and 'frame' in self.events[-1] else None
-        self.events = [dict(frame=last['frame'], repeats=1)] if last else []
+        self.events = []
         self.start = dict(settings)
         self.settings = dict(settings)
-        self.frames = len(self.events)
+        self.frames = 0
+        self.origin = self.last_clock
+        if last:
+            self.events.append(dict(last, repeats=1, clock=[0.]))
+            self.frames = 1
 
     def observe_settings(self, settings):
         settings = dict(settings)
@@ -55,14 +69,21 @@ class ReplayRecorder:
 
     def frame(self, frame, settings):
         self.observe_settings(settings)
+        captured = frame is not None and frame.get('captured') is not None
+        clock = frame['captured'] if captured else monotonic()
+        if self.origin is None:
+            self.origin = clock
+        self.last_clock = clock
+        relative = round(clock-self.origin, 3)
         data = None if frame is None else freeze({key: value for key, value in frame.items()
-                                                  if key != '_read_started'})
+                                                  if key not in ('_read_started', 'captured')})
         self.frames += 1
         last = self.events[-1] if self.events else None
-        if last is not None and 'frame' in last and last['frame'] == data:
+        if last is not None and 'frame' in last and last['frame'] == data and last['captured'] == captured:
             last['repeats'] += 1
+            last['clock'].append(relative)
         else:
-            self.events.append(dict(frame=data, repeats=1))
+            self.events.append(dict(frame=data, repeats=1, clock=[relative], captured=captured))
 
     def evidence(self, request, error):
         auction, action, row_id, fields = request
@@ -182,8 +203,14 @@ def replay(stream):
             app.apply_evidence_requests()
             capture_state(index, 'manual')
             continue
-        for _ in range(event['repeats']):
-            view = app.feed(event['frame'])
+        for clock in event['clock']:
+            frame = deepcopy(event['frame'])
+            if frame is not None and event['captured']:
+                frame['captured'] = clock
+            # Frames without a capture clock (overlay setting refreshes) read
+            # the wall clock in the reveal trackers; give them the recorded one.
+            with patch('peak_reveal.monotonic', lambda clock=clock: clock):
+                view = app.feed(frame)
             app.output = view
             displays.append(dict(index=index, stage=view.stage, caption=view.caption, amount=view.amount))
             capture_state(index, 'frame')

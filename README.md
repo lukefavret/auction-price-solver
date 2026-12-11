@@ -64,7 +64,7 @@ The log stores OCR observations, forecasts and bid inputs separately. Unread fie
 
 ## Replay an auction offline
 
-Each logged auction also saves its complete calculator input stream as `replays\<auction id>.json.gz` beside `auctions.jsonl`, linked from the record's `replay_file`. The stream holds every recognized frame in order, with consecutive identical frames stored as a repeat count. It also holds manual clue corrections and overlay settings (room, red count, cell count, selection mode) at the point they were applied. Set `$env:AUCTION_REPLAY_LOG = '0'` to keep the gameplay log without streams.
+Each logged auction also saves its complete calculator input stream as `replays\<auction id>.json.gz` beside `auctions.jsonl`, linked from the record's `replay_file`. The stream holds every recognized frame in order, with consecutive identical frames stored as a repeat count and the capture clock of each repeat. Reveal trackers time animations from that clock. It also holds manual clue corrections and overlay settings (room, red count, cell count, selection mode) at the point they were applied. Set `$env:AUCTION_REPLAY_LOG = '0'` to keep the gameplay log without streams.
 
 ```powershell
 .\.venv\Scripts\python.exe session_replay.py "$env:LOCALAPPDATA\Auction Price Calculator\diagnostics\gameplay\auctions.jsonl" --out replay-report.json
@@ -92,7 +92,7 @@ During the public clue auction, **Next bid** is the price read from the game. **
 
 A dash means no supported ceiling is available, for example sparse training support, a clue conflict or an unmodeled room. A zero means no positive price is justified. Redundant clues and clues for an already known total get zero. Learned ranking adjustments and prediction-error scores stay out of the ceiling.
 
-**Verified mechanics.** The wallet limits the final bid, entry and earlier clue costs are sunk, and the final bid moves on a fixed grid. **Unverified model assumptions.** Rival final bids are represented by fixed thresholds from comparable warehouse values. A loser receives one quarter of the positive premium above one step (audit F9). The before and after estimates are cross-fitted regressions on the room's synthetic bank. The model does not roll out later rounds, so it ignores the value of waiting for a later clue. See `clue_value.py`.
+**Mechanics the rest of the overlay already relies on.** The wallet limits the final bid, entry and earlier clue costs are sunk, and the final bid moves on a fixed grid. **Unverified model assumptions.** Rival final bids are represented by fixed thresholds from comparable warehouse values. A loser receives one quarter of the positive premium above one step (audit F9). The before and after estimates are cross-fitted regressions on the room's synthetic bank. The model does not roll out later rounds, so it ignores the value of waiting for a later clue. See `clue_value.py`.
 
 The **final warehouse bid** comes from the final bidding model, which uses the warehouse valuation, costs already incurred, the available bid steps, and the payoff from passing.
 

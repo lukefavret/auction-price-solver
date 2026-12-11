@@ -31,8 +31,8 @@ class SessionReplayTests(unittest.TestCase):
         frames = [live(turn=1), live(turn=1), board(2), board(2), board(2, stats=COUNTS), board(2, stats=COUNTS),
                   live('角色选择', 0), board(2, stats=COUNTS), board(2, '线索拍卖'), board(2, '线索拍卖'),
                   board(3), board(3)]
-        for frame in frames:
-            app.feed_capture(frame, None)
+        for index, frame in enumerate(frames):
+            app.feed_capture(dict(frame, captured=1_000+index*.6), None)
         row = next(row for row in app.evidence.rows.values() if row.fact and row.fact['kind'] == '件数')
         app.evidence_requests.put((app.evidence.auction, 'lock', row.id, {}))
         app.apply_evidence_requests()
@@ -58,7 +58,11 @@ class SessionReplayTests(unittest.TestCase):
                              *(event['settings'].get('room_choice') for event in stream['events'] if 'settings' in event)])
         self.assertTrue(any('evidence' in event for event in stream['events']))
         self.assertTrue(any(event.get('settings') == {'manual_red': 0} for event in stream['events']))
-        self.assertTrue(any(event.get('repeats', 1) > 1 for event in stream['events']))
+        repeated = [event for event in stream['events'] if event.get('repeats', 1) > 1]
+        self.assertTrue(repeated)
+        self.assertTrue(all(len(event['clock']) == event['repeats'] for event in repeated))
+        clocks = [clock for event in stream['events'] if 'clock' in event for clock in event['clock']]
+        self.assertEqual(clocks[:3], [0., .6, 1.2])
         first = replay(stream)
         second = replay(stream)
         self.assertEqual(first['final_rows'], rows)
