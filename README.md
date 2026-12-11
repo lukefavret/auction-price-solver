@@ -62,6 +62,16 @@ Start the overlay as above, leave the game window visible, and play normally. Le
 
 The log stores OCR observations, forecasts and bid inputs separately. Unread fields remain unknown. Grade counts still need review from the automatically saved warehouse image. If the winning bid or a transfer is missing from both the log and its images, use the diagnostic hotkey below on the relevant game screen when available. The images can contain in-game identifiers. To disable automatic collection for a source run, set `$env:AUCTION_GAMEPLAY_LOG = '0'` before launching.
 
+## Replay an auction offline
+
+Each logged auction also saves its complete calculator input stream as `replays\<auction id>.json.gz` beside `auctions.jsonl`, linked from the record's `replay_file`. The stream holds every recognized frame in order, with consecutive identical frames stored as a repeat count. It also holds manual clue corrections and overlay settings (room, red count, cell count, selection mode) at the point they were applied. Set `$env:AUCTION_REPLAY_LOG = '0'` to keep the gameplay log without streams.
+
+```powershell
+.\.venv\Scripts\python.exe session_replay.py "$env:LOCALAPPDATA\Auction Price Calculator\diagnostics\gameplay\auctions.jsonl" --out replay-report.json
+```
+
+The replay feeds the stream to a headless calculator. It solves each board forecast to completion with the seeded sampler and no time limit, so the same stream and code always give the same evidence transitions and EV trace. The report lists every evidence state transition, the displayed estimate for each frame and every EV move with its cause. It also flags the first evidence, input or estimator move that differs from the live record. The live overlay shows time-limited intermediate samples, so sampling moves and exact values can differ from the live record. Replaying a stream with two code revisions separates model changes from evidence changes. Each live forecast logs its sampler `attempts`, and `BoardSearch(..., max_attempts=attempts)` reproduces that intermediate result exactly. The grouped fallback is time-bounded and is marked `reproducible: false`.
+
 ## Capture diagnostics
 
 Focus the overlay and press **Ctrl+Shift+F9** whenever you want to capture an issue. Each press saves a separate PNG of the last analyzed game frame and a text file with its OCR results and overlay state. Press **Ctrl+Shift+F10** to export the current overlay session as a ZIP. PowerShell prints the ZIP path under `%LOCALAPPDATA%\Auction Price Calculator\diagnostics`. Large sessions split into multiple ZIPs so they can be uploaded separately. Captures are saved locally and can contain in-game names or identifiers.

@@ -15,6 +15,7 @@ import cv2
 import numpy as np
 import hud_theme as hud
 from capture_archive import CaptureArchive
+from session_replay import ReplayRecorder
 from gameplay_log import GameplayLog, PLAY_STAGES, build_identity, freeze
 from english_ui import english,item_label
 from calculator_model import (ROOT, ROLES, TEXT, GRADES, CATEGORIES, FORECAST_TOLERANCE_PCT, state_for, valuation,apply_position_facts,tail_distribution,bounds,with_outlines,with_peak_counts,resolve_outline_grade,category_inventory,
@@ -712,6 +713,7 @@ class Calculator:
         self.selection_shadow=None
         if os.environ.get('AUCTION_GAMEPLAY_LOG')!='0':
             self.gameplay=GameplayLog(self.capture_archive,build_identity(ROOT))
+        self.replay_recorder=ReplayRecorder() if self.gameplay and os.environ.get('AUCTION_REPLAY_LOG')!='0' else None
         self.output=Display('等待拍卖画面')
         self.room_choice=0
         self.live=None
@@ -763,7 +765,9 @@ class Calculator:
         self.gameplay_quote=None
         self.board_hidden=False
         if self.live:self.live.clear()
-        if not preserve_evidence:self.evidence=AuctionEvidence(CLUE_CATALOG)
+        if not preserve_evidence:
+            self.evidence=AuctionEvidence(CLUE_CATALOG)
+            if getattr(self,'replay_recorder',None):self.replay_recorder.begin(self.replay_settings())
         self.evidence_frames=[]
         self.evidence_context=None
         self.final_record_signature=None
@@ -807,6 +811,10 @@ class Calculator:
         self.round_views={}
         self.clue_notice=''
         self.notice_categories=()
+
+    def replay_settings(self):
+        return dict(room_choice=self.room_choice,manual_red=self.manual_red,
+                    manual_cells=self.manual_cells,selection_mode=self.selection_mode)
 
     def publish_evidence(self):
         evidence=self.evidence
@@ -871,6 +879,7 @@ class Calculator:
         while True:
             try:auction,action,row_id,fields=self.evidence_requests.get_nowait()
             except Empty:break
+            current=auction==self.evidence.auction
             try:
                 if auction!=self.evidence.auction or self.evidence_context is None or self.previous_stage=='结算':
                     raise ValueError('The auction has ended or changed.')
@@ -881,6 +890,8 @@ class Calculator:
                 self.evidence_error=None
             except ValueError as error:
                 self.evidence_error=str(error)
+            if self.replay_recorder and current:
+                self.replay_recorder.evidence((auction,action,row_id,fields),self.evidence_error)
         if not changed:
             return
         if rebuild:
@@ -918,8 +929,20 @@ class Calculator:
                                                  manual_clue_corrections=self.evidence.corrections,
                                                  evidence_ev_changes=self.evidence.ev_changes,
                                                  evidence_ev_trace=self.evidence.ev_trace)
+                self.save_replay_stream()
                 self.gameplay.finish(status)
             except OSError as error:print(f'Gameplay log write failed: {error}',flush=True)
+
+    def save_replay_stream(self):
+        recorder=self.replay_recorder
+        if not recorder or self.gameplay.auction is None or not recorder.events:
+            return
+        name=f"replays/{self.gameplay.auction['auction_id']}.json.gz"
+        try:
+            recorder.save(self.gameplay.path.parent/name)
+            self.gameplay.auction['replay_file']=name
+        except OSError as error:
+            print(f'Replay stream write failed: {error}',flush=True)
 
     def next_game(self):
         self.close_gameplay_log('incomplete')
@@ -1174,6 +1197,7 @@ class Calculator:
             print(f'Gameplay image write failed: {error}',flush=True)
 
     def feed_capture(self,frame,image):
+        if self.replay_recorder:self.replay_recorder.frame(frame,self.replay_settings())
         # Preserve OCR observations before feed normalizes offers, marks or prices.
         if not self.gameplay or not frame:
             return self.feed(frame)
@@ -2243,7 +2267,9 @@ class Calculator:
                 if (self.final_board and self.final_view and
                         self.final_settings!=(self.room_choice or self.detected_entry,self.manual_red,self.manual_cells)):
                     self.settings_edit.clear()
-                    self.output=self.feed(dict(stage='最终拍卖',turn=0,final=self.final_controls,_settings_only=True))
+                    settings_frame=dict(stage='最终拍卖',turn=0,final=self.final_controls,_settings_only=True)
+                    if self.replay_recorder:self.replay_recorder.frame(settings_frame,self.replay_settings())
+                    self.output=self.feed(settings_frame)
                     self.record_gameplay_forecast(self.output)
                 self.refresh_forecast()
                 image,stamp=source.read()

@@ -482,8 +482,8 @@ class AuctionEvidence:
                 cause = 'sampling'
             entry = dict(at=utc_now(), before=previous, after=mean, cause=cause,
                          method=diagnostics.get('method'), previous_method=before.get('method'),
-                         attempts=(before.get('attempts'), diagnostics.get('attempts')),
-                         standard_error=(before.get('standard_error'), diagnostics.get('standard_error')),
+                         attempts=[before.get('attempts'), diagnostics.get('attempts')],
+                         standard_error=[before.get('standard_error'), diagnostics.get('standard_error')],
                          changes=sorted(self.changed_inputs))
             errors = [e for e in entry['standard_error'] if e is not None]
             if cause == 'sampling' and len(errors) == 2 and sum(e*e for e in errors) > 0:

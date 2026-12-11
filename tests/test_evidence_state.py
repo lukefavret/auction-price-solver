@@ -139,7 +139,7 @@ class EvAttributionTests(unittest.TestCase):
         causes = [entry['cause'] for entry in self.evidence.ev_trace]
         self.assertEqual(causes, ['sampling', 'method', 'inputs', 'evidence'])
         sampling = self.evidence.ev_trace[0]
-        self.assertEqual(sampling['attempts'], (2, 18))
+        self.assertEqual(sampling['attempts'], [2, 18])
         self.assertAlmostEqual(sampling['z'], 100_000/(60_000**2+64_000**2)**.5, places=2)
         self.assertIn('Board observations', self.evidence.ev_trace[2]['changes'])
         self.assertTrue(any('全部/件数' in change for change in self.evidence.ev_trace[3]['changes']))
