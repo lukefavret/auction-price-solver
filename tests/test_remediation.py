@@ -149,3 +149,25 @@ class ClueRankingTests(unittest.TestCase):
         rows = shop_rows([free], [quote], [paid], suppress_paid=True)
         self.assertEqual([row['slot'] for row in rows if clue_priority(row['rank'])], [2])
         self.assertFalse(clue_priority(shop_rows([], [], [paid], suppress_paid=True)[0]['rank']))
+
+    def test_auction_ceiling_uses_supported_coin_payoff_before_the_ranking_blend(self):
+        offer = dict(id=16001, slot=1, cost=20_000)
+        frame = dict(stage='线索拍卖', offers=[offer])
+        session = Match()
+        session.turn = 2
+        state = state_for([], [], 8, entry=ROOM, turn=2)
+        with patch('calculator_model.sequence_returns', return_value={16001: (180_000, 1)}):
+            for sparse in (False, True):
+                with self.subTest(sparse=sparse), patch('calculator_model.marginal_outcome',
+                                                      return_value=(300_000, 40_000, sparse)):
+                    row, = offers_for(frame, session, state, (0, 4_000_000))
+                    self.assertGreater(row['gross'], 40_000)
+                    self.assertEqual(row.get('clue_bid_ceiling'), None if sparse else 40_000)
+                    conflict, = offers_for(dict(frame, clue_conflict=True), session, state, (0, 4_000_000))
+                    self.assertNotIn('clue_bid_ceiling', conflict)
+                    personal, = offers_for(dict(frame, stage='线索购买'), session, state, (0, 4_000_000))
+                    self.assertNotIn('clue_bid_ceiling', personal)
+            known, = offers_for(frame, session, state, (4_000_000, 4_000_000))
+            self.assertEqual(known['clue_bid_ceiling'], 0)
+            rows = shop_rows([offer], [known])
+            self.assertIsNone(shop_rows([], [], rows)[0]['clue_bid_ceiling'])

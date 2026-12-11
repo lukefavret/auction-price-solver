@@ -62,3 +62,11 @@ Focus the overlay and press **Ctrl+Shift+F9** whenever you want to capture an is
 ## English OCR model
 
 The bundled `eng.traineddata` is the [Tesseract tessdata_fast 4.1.0 English model](https://github.com/tesseract-ocr/tessdata_fast/blob/4.1.0/eng.traineddata), under Apache 2.0. Its SHA-256 is `7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2`. The app reads the model locally without downloading files at runtime.
+
+## Clue bids and warehouse bids
+
+During the public clue auction, **Next bid** is the price read from the game. **Est. max clue bid** is the modeled break-even price for acquiring that clue. The estimate compares the expected warehouse payoff with and without the clue on paired warehouse samples, before paying for the clue. The difference minus the price you would pay is the modeled net gain from acquiring it. At the ceiling, that modeled gain is zero. A dash means no supported ceiling is available. A zero means the model found no positive benefit. The overlay uses the current evidence, round, known roles, and redundant reveals. Learned ranking adjustments and prediction-error scores are kept out of the displayed ceiling.
+
+The clue ceiling is a coin value before wallet limits and legal bid increments. The **final warehouse bid** comes from the final bidding model, which uses the warehouse valuation, costs already incurred, the available bid steps, and the payoff from passing.
+
+The current clue estimate uses representative warehouse bid thresholds. It does not simulate how remaining rounds change the value of waiting or how winning a clue affects rivals' evidence, prices, and bidding. A fuller implementation would roll out the remaining rounds with the same sampled warehouses in both scenarios. Both paths would include future free and paid reveals, overlap with current evidence, and alternative clues. The acquisition path would also subtract the actual clue payment and reduce the wallet available to the final bid policy. The maximum justified bid would be the highest affordable legal clue bid whose incremental expected net profit remains positive. When game rules or samples do not support that comparison, leave the ceiling unavailable.

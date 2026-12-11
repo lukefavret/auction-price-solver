@@ -556,7 +556,9 @@ def shop_rows(offers,quotes,last_rows=(),*,suppress_paid=False):
     def without_recommendation(row):
         return dict(row,eligible=False,rank='总值已知') if (suppress_paid and (row.get('cost') or 0)>0
                     and (row['eligible'] or hud.clue_priority(row['rank']))) else row
-    if not offers:return [without_recommendation(q) for q in last_rows] if suppress_paid else last_rows
+    if not offers:
+        if not last_rows:return last_rows
+        return [without_recommendation(dict(q,clue_bid_ceiling=None)) for q in last_rows]
     prior={q['slot']:q for q in last_rows}
     missing=prior.keys()-{o['slot'] for o in offers}
     ranked=[dict(q) for q in quotes]
@@ -592,23 +594,36 @@ def shop_rows(offers,quotes,last_rows=(),*,suppress_paid=False):
         for q in last_rows:
             if q['slot'] in missing:
                 former=hud.clue_priority(q['rank'])
-                ranked.append(dict(q,eligible=False,rank='上次读取'+(' · 原'+former if former else '')))
+                ranked.append(dict(q,eligible=False,clue_bid_ceiling=None,rank='上次读取'+(' · 原'+former if former else '')))
     if missing or last_rows and not any(q['eligible'] for q in ranked):
         order={q['slot']:i for i,q in enumerate(last_rows)}
         ranked.sort(key=lambda q:order.get(q['slot'],len(order)))
     return [without_recommendation(q) for q in ranked]
 
 
-def shop_cards(rows):
-    return tuple((f"{q['slot']} 号　{q['name']}",'免费' if q['cost']==0 else amount(q['cost']),q['rank'])
-                 for q in rows)
+def clue_ceiling_text(row):
+    cap=row.get('clue_bid_ceiling')
+    return f'{cap:,}' if cap is not None else '—'
 
 
-def detail_tables(state,quotes,revealed=(),read_counts=()):
+def shop_cards(rows,*,clue_auction=False):
+    cards=[]
+    for q in rows:
+        price='免费' if q['cost']==0 else amount(q['cost'])
+        if clue_auction:
+            price=f"下一价 {price}\n线索估算上限 {clue_ceiling_text(q)}"
+        cards.append((f"{q['slot']} 号　{q['name']}",price,q['rank']))
+    return tuple(cards)
+
+
+def detail_tables(state,quotes,revealed=(),read_counts=(),*,clue_auction=False):
     data=group_tables(state,revealed,read_counts).copy()
-    data['在售']=(('号','线索','价格','预期收益增量','推荐'),[
-        (q['slot'],q['name'],amount(q['cost']),f"{q['gross']:+,}" if 'gross' in q else '—',q['rank'])
-        for q in quotes])
+    headings=('号','线索','下一价','线索估算上限','推荐') if clue_auction else ('号','线索','价格','推荐')
+    rows=[]
+    for q in quotes:
+        base=(q['slot'],q['name'],amount(q['cost']))
+        rows.append((*base,clue_ceiling_text(q),q['rank']) if clue_auction else (*base,q['rank']))
+    data['在售']=(headings,rows)
     return data
 
 
@@ -1555,7 +1570,7 @@ class Calculator:
         if not (preview or state.tiles or state.facts) and self.last_priced_view and not marks:
             view=self.obscured_view()
             if eligible_stage and r.get('offers'):
-                cards=shop_cards(shop_rows(r['offers'],[]))
+                cards=shop_cards(shop_rows(r['offers'],[]),clue_auction=public)
                 view=replace(view,cards=cards,shop_until=self.shop_until,action='等待盘面后推荐线索')
             return view
         self.refresh=None
@@ -1711,13 +1726,14 @@ class Calculator:
             immediate=replace(offline.result,finished=True)
         ranking_state=state if caption!='已读线索冲突' else state_for([],active_marks,s.rows,s.ref,entry,turn=forecast_turn)
         quotes=offers_for(dict(r,public_used=s.turn in self.public_wins,category_coverage=tracker.promised,
+                               clue_conflict=caption=='已读线索冲突',
                                purchase_history=tuple(self.purchase_history.values())),
                           s,ranking_state,limits,marks=active_marks) if eligible_stage else []
         offers=r.get('offers',[])
         suppress_paid=bool(limits and limits[0]==limits[1] and (not public or ROLES.get(s.roles[0])!=6))
         ranked=shop_rows(offers,quotes,context.last_menu,suppress_paid=suppress_paid) if eligible_stage else []
         if eligible_stage and ranked:self.shop_menus[context.market_key]=ranked
-        cards=shop_cards(ranked)
+        cards=shop_cards(ranked,clue_auction=public)
         evidence=f'已见 {len(active_marks)} 件　·　数值线索 {len(s.stats)} 条'
         if receipts:evidence+=f'　·　已按 {len(receipts)} 条线索记录核对估值'
         if reconciled:evidence+='（已排除不相容的旧识别）'
@@ -1918,7 +1934,7 @@ class Calculator:
             if manual_cells is not None and not cells_applied:
                 notice=f'手动确认的 {manual_cells} 格与当前盘面或线索不符'
                 space_text='\n'.join(filter(None,(notice+('，当前按自动估算' if cell_counts else ''),space_text)))
-            tables=detail_tables(state,ranked,tuple(sorted(set(tracker.promised)|set(tracker.grade_fields))),tuple(sorted(tracker.read_counts.items())))
+            tables=detail_tables(state,ranked,tuple(sorted(set(tracker.promised)|set(tracker.grade_fields))),tuple(sorted(tracker.read_counts.items())),clue_auction=public)
             if role=='雅' and caption!='已读线索冲突':
                 certified={k:int(a) for k,a,b in state[1] if a==b}
                 low=[f"{g} {certified[g+'/件数']} 件" for g in 'CBA' if g+'/件数' in certified]
@@ -2707,9 +2723,10 @@ class Panel:
             if v.tables:
                 tables=v.tables
                 if not self.show_clues.get() and '在售' in tables:
-                    _,rows=tables['在售']
-                    plain=[(r[0],str(r[1]).split(' · ')[0],r[2]) for r in sorted(rows,key=lambda r:r[0])]
-                    tables={**tables,'在售':(('号','线索','价格'),plain)}
+                    headers,rows=tables['在售']
+                    end=-1 if headers[-1]=='推荐' else len(headers)
+                    plain=[(r[0],str(r[1]).split(' · ')[0],*r[2:end]) for r in sorted(rows,key=lambda r:r[0])]
+                    tables={**tables,'在售':(headers[:end],plain)}
                 self.tables.update_data(tables)
             else:
                 self.tables.data=None

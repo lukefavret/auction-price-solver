@@ -2114,8 +2114,9 @@ def offers_for(frame,session,state,limits,*,marks=None):
         observed=repeated or covered(e,visible,facts) or not e.take and not e.categories and TEXT[cid].rstrip('。.') in seen
         redundant=observed or supplied or scheduled
         bonus=not personal and skill==6
-        if not personal and o.get('who')==1:row['reason']='领先';continue
-        row.update(available=True,eligible=True)
+        leading=not personal and o.get('who')==1
+        can_price=not personal and state.entry in ROOMS and not frame.get('clue_conflict')
+        row.update(available=not leading,eligible=not leading)
         if exact or redundant and not bonus:
             if repeated and not exact:
                 attrs='、'.join(v for v,k in fields.items() if k in e.fields)
@@ -2124,11 +2125,21 @@ def offers_for(frame,session,state,limits,*,marks=None):
                 row['detail']=f'第{reveal_turn}回合技能可得' if scheduled else '技能已揭示'
             if exact and not bonus and cost is not None and cost>0:
                 row.update(eligible=False,available=False)
-            row.update(gain=0,gross=0,redundant=True,reason='总值已知' if exact else '已覆盖' if observed else row.get('detail','本回合技能已提供'));continue
+            row.update(gain=0,gross=0,redundant=True,reason='总值已知' if exact else '已覆盖' if observed else row.get('detail','本回合技能已提供'))
+            if can_price:row['clue_bid_ceiling']=0
+            if leading:
+                row.update(reason='领先',gain=None)
+                row.pop('gross',None)
+            continue
         other={'单件均价':'件数','件数':'单件均价','每格均价':'占格','占格':'每格均价'}.get(e.measure)
         paired=other in group
         gain,gross,sparse=marginal_outcome(state,skill,turn,0 if redundant else cid,e.scope+'/总价' if paired else '',
                              bonus,tuple(c for c in bought if c!=cid),known_features,revealed if e.categories else ())
+        # The paired coin payoff is separate from the learned ranking blend.
+        if can_price and not sparse:row['clue_bid_ceiling']=gross
+        if leading:
+            row['reason']='领先'
+            continue
         counted_category=e.scope in CATEGORIES and '件数' in group
         if counted_category and not redundant and e.measure in ('单件均价','总价'):
             samples=comparable_price_samples(state) if state.turn<2 else None
