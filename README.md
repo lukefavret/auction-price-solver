@@ -36,7 +36,7 @@ The standard and compatibility builds appear in `dist`. The compatibility build 
 
 ## Capture diagnostics
 
-If the overlay keeps showing **Board obscured** while the board is clear, focus the overlay and press **Ctrl+Shift+F9** while it is running. This saves one normalized game frame to `%LOCALAPPDATA%\Auction Price Calculator\capture-diagnostic.png` and prints the detected stage, turn, and row count to the terminal. Each request replaces the previous diagnostic image. The image stays on your machine and can contain in-game names or identifiers.
+Focus the overlay and press **Ctrl+Shift+F9** whenever you want to capture an issue. Each press saves a separate PNG of the last analyzed game frame and a text file with its OCR results and overlay state. Press **Ctrl+Shift+F10** to export the current overlay session as a ZIP. PowerShell prints the ZIP path under `%LOCALAPPDATA%\Auction Price Calculator\diagnostics`. Large sessions split into multiple ZIPs so they can be uploaded separately. Captures are saved locally and can contain in-game names or identifiers.
 
 
 ## English OCR model

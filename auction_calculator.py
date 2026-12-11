@@ -4,6 +4,7 @@ import os
 from dataclasses import dataclass,replace
 from functools import lru_cache
 from pathlib import Path
+from queue import Empty, SimpleQueue
 from threading import Event, Thread
 import time
 import tkinter as tk
@@ -12,6 +13,7 @@ from tkinter import font
 import cv2
 import numpy as np
 import hud_theme as hud
+from capture_archive import CaptureArchive
 from english_ui import english,item_label
 from calculator_model import (ROOT, ROLES, TEXT, GRADES, CATEGORIES, FORECAST_TOLERANCE_PCT, state_for, valuation,apply_position_facts,tail_distribution,bounds,with_outlines,with_peak_counts,resolve_outline_grade,category_inventory,
                               offers_for, usable_marks, space_estimate, covered_area, final_quote, forecast_center, bank, sample_key, situation, weighted_quantiles, PriceDistribution,price_distribution,price_samples,peak_evidence,room_red_counts,board_count_limits)
@@ -638,7 +640,8 @@ class OperatorBid:
 class Calculator:
     def __init__(self,history_path=None,legacy_path=None,*,previous_folder=None):
         self.stop=Event();self.paused=Event()
-        self.capture_diagnostic=Event()
+        self.diagnostic_requests=SimpleQueue()
+        self.capture_archive=CaptureArchive(Path(os.environ['LOCALAPPDATA'])/'Auction Price Calculator'/'diagnostics')
         self.output=Display('等待拍卖画面')
         self.room_choice=0
         self.live=None
@@ -1702,50 +1705,66 @@ class Calculator:
                 self.output=self.obscured_view() if self.board_hidden else view
 
     def save_capture_diagnostic(self,image,stamp,frame,vision):
-        folder=Path(os.environ['LOCALAPPDATA'])/'Auction Price Calculator'
-        path=folder/'capture-diagnostic.png'
-        missing=image is None
-        details='no frame' if missing else f'frame age: {max(0,time.monotonic()-stamp):.2f}s'
+        details='no frame' if image is None else f'frame age: {max(0,time.monotonic()-stamp):.2f}s'
         if frame is None:
             details+=', auction frame unrecognized'
         else:
             marks=frame.get('marks')
             details+=f", stage: {english(frame['stage'])}, turn: {frame.get('turn')}, rows: {frame.get('rows')}"
             details+=f", marks: {len(marks) if marks is not None else 'unread'}, complete: {frame.get('board_complete')}"
-        print(f'Capture diagnostic ({details})',flush=True)
-        if missing:return
-        boxes={'turn':(477,68,585,95),'stage':(680,62,814,100),'reference heading':(332,127,572,151),
-               'first bid button':(1098,307,1150,326)}
-        reads={key:vision.reader.read(image[y:bottom,x:right]) for key,(x,y,right,bottom) in boxes.items()}
-        labels=', '.join(f'{key}={english(value)!r} ({confidence:.2f})' for key,(value,confidence) in reads.items())
-        print(f'Capture checks: grid rows={grid_rows(image)}, reference={vision.reference(image)}, '
-              f'final locked={self.final_board is not None}, {labels}',flush=True)
-        english_reader=vision.evidence.english_reader
-        print('English clue OCR: '+('available' if english_reader is not None else 'unavailable'),flush=True)
-        for i,top in enumerate((201,346,493),1):
-            roi=clue_card_image(image,top)
-            text,confidence=vision.evidence.read_clue_card(roi,vision.recognizes_clue)
-            clue=vision.evidence.clue(text)
-            shop=frame is not None and frame['stage']=='线索购买'
-            source='' if not shop else 'purchased, ' if acquired_badge(image,top) else 'shop preview, '
-            print(f'Clue card {i}: {source}{english(text)!r} ({confidence:.2f}), catalog match={clue}',flush=True)
+        lines=[f'Capture diagnostic ({details})',f'Overlay: {english(self.output.stage)} · {english(self.output.caption)} · {self.output.amount}']
+        png=None
+        if image is not None:
+            boxes={'turn':(477,68,585,95),'stage':(680,62,814,100),'reference heading':(332,127,572,151),
+                   'first bid button':(1098,307,1150,326)}
+            reads={key:vision.reader.read(image[y:bottom,x:right]) for key,(x,y,right,bottom) in boxes.items()}
+            labels=', '.join(f'{key}={english(value)!r} ({confidence:.2f})' for key,(value,confidence) in reads.items())
+            lines.append(f'Capture checks: grid rows={grid_rows(image)}, reference={vision.reference(image)}, '
+                         f'final locked={self.final_board is not None}, {labels}')
+            engine='available' if vision.evidence.english_reader is not None else 'unavailable'
+            lines.append(f'English clue OCR: {engine}')
+            for i,top in enumerate((201,346,493),1):
+                roi=clue_card_image(image,top)
+                text,confidence=vision.evidence.read_clue_card(roi,vision.recognizes_clue)
+                clue=vision.evidence.clue(text)
+                shop=frame is not None and frame['stage']=='线索购买'
+                source='' if not shop else 'purchased, ' if acquired_badge(image,top) else 'shop preview, '
+                lines.append(f'Clue card {i}: {source}{english(text)!r} ({confidence:.2f}), catalog match={clue}')
+            try:
+                encoded,buffer=cv2.imencode('.png',image)
+                if encoded:png=buffer.tobytes()
+                else:lines.append('PNG encoding failed.')
+            except cv2.error as error:
+                lines.append(f'PNG encoding failed: {error}')
+        print('\n'.join(lines),flush=True)
+        path=self.capture_archive.save(lines,png)
+        print(f'Saved capture diagnostic: {path.parent / path.stem}',flush=True)
+
+    def handle_capture_request(self,image,stamp,frame,vision):
         try:
-            folder.mkdir(parents=True,exist_ok=True)
-            encoded,png=cv2.imencode('.png',image)
-            if not encoded:raise OSError('PNG encoding failed')
-            path.write_bytes(png.tobytes())
-        except (OSError,cv2.error) as error:
-            print(f'Could not save capture diagnostic: {error}',flush=True)
-        else:
-            print(f'Saved capture diagnostic: {path}',flush=True)
+            request=self.diagnostic_requests.get_nowait()
+        except Empty:
+            return
+        try:
+            if request=='capture':
+                self.save_capture_diagnostic(image,stamp,frame,vision)
+                return
+            paths=self.capture_archive.export()
+            if not paths:
+                print('No diagnostics captured in this session.',flush=True)
+            for path in paths:
+                print(f'Saved diagnostic ZIP: {path}',flush=True)
+        except (OSError,cv2.error,RuntimeError) as error:
+            print(f'Capture diagnostic failed: {error}',flush=True)
 
     def run(self):
         self.live=LiveForecast()
         source=GameSource(minimum_update_interval=75)
-        stamp_used=0;last_lookup=0;hwnd=None;attached=0;frame=None
+        stamp_used=0;last_lookup=0;hwnd=None;attached=0;frame=None;inspected_image=None
         try:
             vision=CalculatorVision()
             while not self.stop.wait(.04):
+                self.handle_capture_request(inspected_image,stamp_used,frame,vision)
                 if self.paused.is_set():continue
                 now=time.monotonic()
                 if now-last_lookup>1:
@@ -1761,7 +1780,7 @@ class Calculator:
                     try:source.attach(hwnd)
                     except (OSError,RuntimeError):
                         self.output=Display('正在连接游戏窗口');self.stop.wait(.6);continue
-                    attached=now;stamp_used=0;frame=None
+                    attached=now;stamp_used=0;frame=None;inspected_image=None
                 if (self.final_board and self.final_view and
                         self.final_settings!=(self.room_choice or self.detected_entry,self.manual_red,self.manual_cells)):
                     self.settings_edit.clear()
@@ -1781,9 +1800,6 @@ class Calculator:
                     source.close()
                     continue
                 if image is None or now-stamp>2:
-                    if self.capture_diagnostic.is_set():
-                        self.capture_diagnostic.clear()
-                        self.save_capture_diagnostic(image,stamp,frame if stamp==stamp_used else None,vision)
                     if now-max(attached,stamp)>6:source.close()
                     if self.previous_stage=='结算' and self.output.stage=='结算':continue
                     waiting=self.obscured_view()
@@ -1799,9 +1815,7 @@ class Calculator:
                         frame['_read_started']=now
                     self.output=self.feed(frame)
                     stamp_used=stamp
-                if self.capture_diagnostic.is_set():
-                    self.capture_diagnostic.clear()
-                    self.save_capture_diagnostic(image,stamp,frame,vision)
+                    inspected_image=image
         except Exception as e:self.output=Display('读取已停止',note=str(e)[:120])
         finally:
             self.live.close()
@@ -1848,7 +1862,8 @@ class Panel:
                                      bd=0,pady=5,cursor='hand2',takefocus=True)
         self.review_button.pack(fill='x',pady=(4,0))
         root.bind('<F8>',lambda event:self.toggle_review())
-        root.bind('<Control-Shift-F9>',lambda event:self.reader.capture_diagnostic.set())
+        root.bind('<Control-Shift-F9>',lambda event:self.reader.diagnostic_requests.put('capture'))
+        root.bind('<Control-Shift-F10>',lambda event:self.reader.diagnostic_requests.put('export'))
         self.review_bar=tk.Frame(body,bg=hud.PANEL)
         self.earlier=tk.Button(self.review_bar,text=english('‹ 上一阶段'),command=lambda:self.step_review(-1),bg=hud.PANEL,fg=hud.TEXT,bd=0)
         self.earlier.pack(side='left')
