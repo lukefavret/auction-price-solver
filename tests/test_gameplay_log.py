@@ -62,8 +62,10 @@ class GameplayLogTests(unittest.TestCase):
             app.feed_capture(public,None)
             app.feed_capture(public,None)
             final=dict(common,stage='最终拍卖',turn=0,stats=[],marks=None,rows=None,
-                       final=dict(highest=4_100_000,step=500_000,seconds=10,left=3,leading=False))
-            app.feed_capture(final,np.zeros((760,1280,3),dtype=np.uint8))
+                       final=dict(highest=4_100_000,step=500_000,seconds=10,left=3,leading=False,
+                                  seats=[1],bids=[3_600_000],preview=3_600_000))
+            final_view=app.feed_capture(final,np.zeros((760,1280,3),dtype=np.uint8))
+            self.assertEqual(app.last_final[-1].action,'我的出价 3,600,000\n'+final_view.action)
             app.feed_capture(dict(stage='结算',final_ready=True,total=4_700_000,net=-160_000,own_won=False),None)
             row=json.loads(app.gameplay.path.read_text(encoding='utf-8'))
             forecast=row['forecasts'][-1]
@@ -72,6 +74,7 @@ class GameplayLogTests(unittest.TestCase):
             self.assertIsNone(forecast['recommendation']['bid'])
             self.assertEqual(row['observations'][-1]['observations']['final']['highest'],4_100_000)
             self.assertIsNone(forecast['tracked_close'])
+            self.assertEqual(forecast['tracked_own_bid'],3_600_000)
             self.assertTrue((app.gameplay.path.parent/row['receipt_images']['final-bid']).is_file())
 
     def test_receipt_ocr_keeps_displayed_loser_amounts_even_in_own_seat_mode(self):

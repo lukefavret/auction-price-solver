@@ -935,7 +935,7 @@ class Calculator:
         view=replace(view,stage='最终拍卖',action=quote.text if quote else view.action,shop_until=None,cards=())
         bid=self.operator.submitted
         if interval is None and not self.forecast and bid is None:return view
-        archived=replace(view,action=f'我的出价 {bid:,}\n'+action) if bid is not None else view
+        archived=replace(view,action=f'我的出价 {bid:,}\n'+view.action) if bid is not None else view
         self.round_views[(self.session.turn,'最终拍卖')]=archived
         if self.last_final!=(archived,) or self.replay_error:
             self.last_final=(archived,)
