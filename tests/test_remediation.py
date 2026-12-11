@@ -1,6 +1,8 @@
 """Headless valuation baselines and known failures for F1, F7 and F8."""
 
+from pathlib import Path
 import sys
+from tempfile import TemporaryDirectory
 import unittest
 from time import monotonic
 from types import SimpleNamespace
@@ -18,6 +20,7 @@ from calculator_model import (
     state_for,
     summarize_trials,
 )
+from calculator_replay import Display, load_replay, write_replay
 from hud_theme import clue_priority
 from match import Match
 
@@ -82,6 +85,18 @@ class HitProbabilityTests(unittest.TestCase):
         observed = [summarize_trials((values, weights, None), (100, 300))[1].reliability_pct
                     for values, _ in samples]
         self.assertEqual(observed, [probability for _, probability in samples])
+
+    def test_f7_replay_keeps_weighted_grid_probability_and_hides_legacy_tick_share(self):
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / 'last-settlement.json'
+            common = dict(reliability_pct=20.0, reliability_tolerance_pct=10, hit_window=(180, 220))
+            write_replay(path, [Display('最终拍卖', reliability_source='盘面格均候选', **common),
+                                Display('结算', reliability_source='盘面区间等权粗估',
+                                        action='拍前期望 200 · 盘面区间等权粗估 20.0%', **common)])
+            grid, legacy = load_replay(path)
+            self.assertEqual(grid.reliability_pct, 20.0)
+            self.assertIsNone(legacy.reliability_pct)
+            self.assertNotIn('20.0%', legacy.action)
 
     def test_f7_round_one_and_live_sampling_use_weighted_hits(self):
         prior_state = state_for([], [], 8, entry=ROOM, turn=1)
