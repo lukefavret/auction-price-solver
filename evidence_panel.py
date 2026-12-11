@@ -18,6 +18,26 @@ def fmt_value(kind, value, upper=None):
     return str(value) if upper is None else f'{value}–{upper}'
 
 
+CAUSE_LABELS = {'evidence': 'Evidence', 'inputs': 'Board/settings', 'method': 'Estimator',
+                'sampling': 'Sampling'}
+
+
+def cause_detail(change):
+    cause = change.get('cause')
+    if cause == 'method':
+        return f"{english(change.get('previous_method') or '?')} → {english(change.get('method') or '?')}"
+    if cause == 'sampling':
+        before, after = change.get('attempts') or (None, None)
+        error = (change.get('standard_error') or (None, None))[-1]
+        text = 'Same inputs, more sampled batches' if before != after else 'Same inputs and estimator'
+        if after:
+            text += f' ({before or 0}→{after})'
+        if error:
+            text += f' · ±{error:,.0f} s.e.'
+        return text
+    return 'Inputs changed'
+
+
 def label_fact(fact):
     return english(f"{fact['scope']} · {fact['kind']}")
 
@@ -132,9 +152,11 @@ class EvidencePanel(tk.Frame):
         self.details = {}
         for i, change in reversed(list(enumerate(changes))):
             summary = f"EV {change['before']:,.0f} → {change['after']:,.0f}"
+            cause = CAUSE_LABELS.get(change.get('cause'), 'Change')
             inputs = [english(value) for value in change['changes']]
-            detail = '\n'.join(inputs) if inputs else 'Estimate updated with the same recorded inputs.'
-            entries[f'ev-{i}'] = ((summary, ', '.join(inputs) if inputs else 'Estimate refinement'), ())
+            detail = '\n'.join(inputs) if inputs else 'No recorded input changed.'
+            detail = f'{cause}. ' + cause_detail(change) + '\n' + detail
+            entries[f'ev-{i}'] = ((f'{summary} · {cause}', ', '.join(inputs) if inputs else cause_detail(change)), ())
             self.details[f'ev-{i}'] = summary + '\n' + detail
         for i, (key, low, high) in enumerate(facts):
             scope, kind = key.split('/', 1)

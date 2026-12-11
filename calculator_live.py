@@ -29,11 +29,38 @@ class SearchResult:
     infeasible: bool = False
     finished: bool = False
     failed: bool = False
+    # Reproducibility and Monte Carlo diagnostics. ``attempts`` is the number
+    # of seeded proposal batches behind this result; rerunning the same state
+    # with ``max_attempts=attempts`` and no deadline reproduces it exactly
+    # when ``reproducible`` is true.
+    attempts: int = 0
+    stop: str = ''
+    reproducible: bool = False
+    layout_ess: float | None = None
+    mcse: float | None = None
+
+
+SAMPLER_SEEDS = dict(board=53073, trials=43081, batches=48)
+
+
+def monte_carlo_error(values, mass, clusters=None):
+    """Standard error of a self-normalized weighted mean.
+
+    Draws that share a proposed layout are correlated, so the error is
+    computed over layout clusters when they are known."""
+    values = np.asarray(values, dtype=float)
+    mass = np.asarray(mass, dtype=float)
+    mass = mass/mass.sum()
+    residual = mass*(values-mass@values)
+    if clusters is not None:
+        residual = np.bincount(np.unique(clusters, return_inverse=True)[1], weights=residual)
+    return float(np.sqrt(residual@residual))
 
 
 class BoardSearch:
-    def __init__(self, limits, deadline, observed=None, cases=(), parent=None):
+    def __init__(self, limits, deadline, observed=None, cases=(), parent=None, max_attempts=None):
         self.cases, self.parent = cases, parent
+        self.max_attempts = max_attempts
         self.observed = observed
         self.limits = limits
         self.deadline = deadline
@@ -48,13 +75,16 @@ class BoardSearch:
     def current(self):
         if not self.result.finished and monotonic() >= self.deadline:
             self.cancelled = True
+            self.stopped('deadline')
             self.result = replace(self.result, finished=True)
         return self.result
 
-    def publish(self, values, mass, source, layouts, reds):
+    def publish(self, values, mass, source, layouts, reds, *, attempts=0, reproducible=False,
+                clusters=None, layout_ess=None):
         self.check()
         mass = np.asarray(mass, dtype=float)
         mass /= mass.sum()
+        mcse = monte_carlo_error(values, mass, clusters)
         band = tuple(int(round(v/50)*50) for v in weighted_quantiles(values, mass, [.1,.9]))
         dist = current_distribution(values, mass, source)
         means={}
@@ -62,7 +92,13 @@ class BoardSearch:
             ix=reds==n
             if ix.any():means[n]=round(float(np.average(values[ix],weights=mass[ix])))
         self.result = SearchResult(dist, band, (values,mass,None), layouts, len(values),
-                                   tuple(means.items()), self.result.default_overruled)
+                                   tuple(means.items()), self.result.default_overruled,
+                                   attempts=attempts, stop='running', reproducible=reproducible,
+                                   layout_ess=layout_ess, mcse=mcse)
+
+    def stopped(self, reason):
+        if self.result.distribution is not None:
+            self.result = replace(self.result, stop=reason)
 
 
 class SamplingSlice:
@@ -115,21 +151,26 @@ def sample_board(state, job, end):
     # Draw a plausible catalog mix per batch. Its average is the room catalog;
     # only picks satisfying the actual observations enter the final histogram.
     concentration = len(weights)*weights/weights.sum()
-    rng = np.random.default_rng(53073)
+    rng = np.random.default_rng(SAMPLER_SEEDS['board'])
     def draw_weights():
         return np.maximum(rng.dirichlet(concentration),np.finfo(float).tiny)
     has_price = any(key.split('/')[1] in ('每格均价','单件均价','总价') for key,_,_ in facts)
-    values, masses, red_counts, layout_masses = [], [], [], []
+    values, masses, red_counts, layout_masses, clusters = [], [], [], [], []
     control = SamplingSlice(job, min(end-.2,monotonic()+max(.25,min(3.,(end-monotonic())*.35))))
-    for attempt in range(48):
+    cap = getattr(job, 'max_attempts', None)
+    for attempt in range(SAMPLER_SEEDS['batches']):
+        if cap is not None and attempt >= cap:
+            job.stopped('attempt cap')
+            return
         try:
             control.check()
             profiles = board_profiles(floors,area,8,rng,widths)
             if not len(profiles):raise BoardInfeasible
             trials = partial_trials(space.anchors,pools,hidden,facts,profiles,draw_weights(),(),
-                                   conditional=True, board_only=True, domain=(floors,widths), history=space.bottom_history, seed=43081+attempt,
+                                   conditional=True, board_only=True, domain=(floors,widths), history=space.bottom_history, seed=SAMPLER_SEEDS['trials']+attempt,
                                    subtotals=(1,2,0)[attempt%3] if has_price else 0,control=control,adjust_red=True)
         except TimeoutError:
+            job.stopped('deadline')
             break
         if trials is None:continue
         totals, batches, mass, reds = trials
@@ -138,14 +179,21 @@ def sample_board(state, job, end):
         red_counts.append(reds[valid])
         values.append(totals[valid])
         masses.append(mass[valid])
+        clusters.append(len(layout_masses)+batches[valid])
         layout_masses.extend(np.bincount(batches[valid], weights=mass[valid]))
         m = np.asarray(layout_masses)
         layouts = int(np.count_nonzero(m))
-        job.publish(np.concatenate(values),np.concatenate(masses),'本盘组合推演',layouts,np.concatenate(red_counts))
+        layout_ess = float(m.sum()**2/(m@m))
+        job.publish(np.concatenate(values),np.concatenate(masses),'本盘组合推演',layouts,np.concatenate(red_counts),
+                    attempts=attempt+1,reproducible=True,clusters=np.concatenate(clusters),layout_ess=layout_ess)
         # Once sampling succeeds, spend the remaining budget improving it.
         control.deadline = end-.2
-        if m.sum()**2 >= 64*(m@m):return
-    if job.result.distribution is not None:return
+        if layout_ess >= 64:
+            job.stopped('converged')
+            return
+    if job.result.distribution is not None:
+        if job.result.stop == 'running':job.stopped('exhausted')
+        return
 
     # Tight receipts can make random proposals too rare. Find legal group
     # configurations, then sample interchangeable values within each one.
@@ -168,7 +216,12 @@ def sample_board(state, job, end):
         if signature in scenarios:continue
         scenarios[signature] = totals, mass, reds
         outcomes, odds, red_array = map(np.concatenate,zip(*scenarios.values()))
-        job.publish(outcomes,odds,'可行摆放粗估',len(scenarios),red_array)
+        # The grouped fallback is bounded by wall-clock time inside each draw,
+        # so its intermediate results are not reproducible from a seed alone.
+        groups = np.concatenate([np.full(len(v[0]), i) for i, v in enumerate(scenarios.values())])
+        job.publish(outcomes,odds,'可行摆放粗估',len(scenarios),red_array,attempts=len(scenarios),
+                    reproducible=False,clusters=groups)
+    job.stopped('fallback')
 
 
 class LiveForecast:
@@ -224,7 +277,8 @@ class LiveForecast:
                 job.check()
                 solve_board(state,job)
             except SearchStopped:
-                pass
+                if job.result.stop == 'running':
+                    job.stopped('deadline' if monotonic() >= job.deadline else 'superseded')
             except BoardInfeasible:
                 job.result = SearchResult(infeasible=True)
             except Exception:

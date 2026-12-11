@@ -15,13 +15,14 @@ import cv2
 import numpy as np
 import hud_theme as hud
 from capture_archive import CaptureArchive
+from session_replay import ReplayRecorder
 from gameplay_log import GameplayLog, PLAY_STAGES, build_identity, freeze
 from english_ui import english,item_label
 from calculator_model import (ROOT, ROLES, TEXT, GRADES, CATEGORIES, FORECAST_TOLERANCE_PCT, state_for, valuation,apply_position_facts,tail_distribution,bounds,with_outlines,with_peak_counts,resolve_outline_grade,category_inventory,
                               offers_for, usable_marks, space_estimate, covered_area, final_quote, forecast_center, bank, sample_key, situation, weighted_quantiles, PriceDistribution,price_distribution,price_samples,peak_evidence,room_red_counts,board_count_limits)
 from calculator_rooms import ROOMS
 from calculator_model import selection_hypothesis, BoardHit, board_hit_estimate, grid_totals, grid_candidate_weights, packing_footprint, quick_board_value, current_distribution, red_count_bounds, with_red_count, occupied_cell_options, with_occupied_cells
-from calculator_live import LiveForecast, BoardSearch, SearchResult, SearchStopped, solve_board
+from calculator_live import LiveForecast, BoardSearch, SearchResult, SearchStopped, solve_board, SAMPLER_SEEDS
 from calculator_groups import BoardInfeasible
 from calculator_model import comparable_price_samples, category_value_spans
 from clue_rules import rule,prefers_unmarked,names_red_grade
@@ -43,6 +44,7 @@ from overlay_layout import ScrollRegion, dimensions
 
 
 TITLE='Auction Price Calculator'
+IN_AUCTION=frozenset(('线索购买','公共线索','线索拍卖','最终拍卖','线索记录','抢拍公示'))
 REVIEW_CLUES='打开游戏的「已有线索」，在「记录」页上下滚动。计算器会按读到的线索自动核对并重算。'
 PICKER='挽昼 蕾米埃尔 雅 薇薇安 卡芙卡 南宫羽 佩洛伊斯 艾莲 赛维里安 叶瞬光 菲欧妮 妮可'.split()
 ITEM_BY_ID={item['id']:item for item in ITEMS}
@@ -603,7 +605,13 @@ def shop_rows(offers,quotes,last_rows=(),*,suppress_paid=False):
 
 def clue_ceiling_text(row):
     cap=row.get('clue_bid_ceiling')
-    return f'{cap:,}' if cap is not None else '—'
+    if cap is None:return '—'
+    return f'{cap:,}'+(' · 余额限' if row.get('clue_budget_limited') else '')
+
+
+def clue_value_text(row):
+    if row.get('clue_bid_ceiling') is None or row.get('clue_information_value') is None:return '—'
+    return f"{row['clue_information_value']:,} ±{row.get('clue_value_error') or 0:,}"
 
 
 def shop_cards(rows,*,clue_auction=False):
@@ -618,11 +626,11 @@ def shop_cards(rows,*,clue_auction=False):
 
 def detail_tables(state,quotes,revealed=(),read_counts=(),*,clue_auction=False):
     data=group_tables(state,revealed,read_counts).copy()
-    headings=('号','线索','下一价','线索估算上限','推荐') if clue_auction else ('号','线索','价格','推荐')
+    headings=('号','线索','下一价','线索估算上限','信息价值','推荐') if clue_auction else ('号','线索','价格','推荐')
     rows=[]
     for q in quotes:
         base=(q['slot'],q['name'],amount(q['cost']))
-        rows.append((*base,clue_ceiling_text(q),q['rank']) if clue_auction else (*base,q['rank']))
+        rows.append((*base,clue_ceiling_text(q),clue_value_text(q),q['rank']) if clue_auction else (*base,q['rank']))
     data['在售']=(headings,rows)
     return data
 
@@ -711,6 +719,7 @@ class Calculator:
         self.selection_shadow=None
         if os.environ.get('AUCTION_GAMEPLAY_LOG')!='0':
             self.gameplay=GameplayLog(self.capture_archive,build_identity(ROOT))
+        self.replay_recorder=ReplayRecorder() if self.gameplay and os.environ.get('AUCTION_REPLAY_LOG')!='0' else None
         self.output=Display('等待拍卖画面')
         self.room_choice=0
         self.live=None
@@ -752,6 +761,7 @@ class Calculator:
         self.final_settings=None
         self.next_phase=None
         self.restart_candidate=None
+        self.menu_candidate=None
         self.checking_final_records=False
         self.failed_board_states=set()
         self.retry_records=False
@@ -761,7 +771,9 @@ class Calculator:
         self.gameplay_quote=None
         self.board_hidden=False
         if self.live:self.live.clear()
-        if not preserve_evidence:self.evidence=AuctionEvidence(CLUE_CATALOG)
+        if not preserve_evidence:
+            self.evidence=AuctionEvidence(CLUE_CATALOG)
+            if getattr(self,'replay_recorder',None):self.replay_recorder.begin(self.replay_settings())
         self.evidence_frames=[]
         self.evidence_context=None
         self.final_record_signature=None
@@ -806,13 +818,17 @@ class Calculator:
         self.clue_notice=''
         self.notice_categories=()
 
+    def replay_settings(self):
+        return dict(room_choice=self.room_choice,manual_red=self.manual_red,
+                    manual_cells=self.manual_cells,selection_mode=self.selection_mode)
+
     def publish_evidence(self):
         evidence=self.evidence
         self.evidence_view=(evidence.auction,evidence.version,self.previous_stage,
                             tuple(evidence.rows.values()),evidence.visible_offers(),evidence.facts_in_use,
                             evidence.model_facts,evidence.signals_in_use,tuple(evidence.ev_changes))
 
-    def track_evidence_forecast(self,state,mean,provisional,red_signal,*,blocked=False):
+    def track_evidence_forecast(self,state,mean,provisional,red_signal,*,blocked=False,diagnostics=None):
         evidence=self.evidence
         facts=state.facts
         rows=[]
@@ -859,7 +875,7 @@ class Calculator:
         inputs=(('Board observations', (state.tiles,state.floors,state.rows,state.space)),
                 ('Game reference range', state.reference), ('Round',state.turn), ('Room',state.entry),
                 ('Red count override',self.manual_red), ('Occupied cells override',self.manual_cells))
-        evidence.forecast(mean,facts,inputs,rows,signals)
+        evidence.forecast(mean,facts,inputs,rows,signals,diagnostics)
         evidence.model_facts=tuple((key,low,high) for key,low,high in facts if key not in used)
         self.publish_evidence()
 
@@ -869,6 +885,7 @@ class Calculator:
         while True:
             try:auction,action,row_id,fields=self.evidence_requests.get_nowait()
             except Empty:break
+            current=auction==self.evidence.auction
             try:
                 if auction!=self.evidence.auction or self.evidence_context is None or self.previous_stage=='结算':
                     raise ValueError('The auction has ended or changed.')
@@ -879,6 +896,8 @@ class Calculator:
                 self.evidence_error=None
             except ValueError as error:
                 self.evidence_error=str(error)
+            if self.replay_recorder and current:
+                self.replay_recorder.evidence((auction,action,row_id,fields),self.evidence_error)
         if not changed:
             return
         if rebuild:
@@ -914,9 +933,22 @@ class Calculator:
                 if self.gameplay.auction is not None:
                     self.gameplay.auction.update(automatic_clue_observations=self.evidence.observations,
                                                  manual_clue_corrections=self.evidence.corrections,
-                                                 evidence_ev_changes=self.evidence.ev_changes)
+                                                 evidence_ev_changes=self.evidence.ev_changes,
+                                                 evidence_ev_trace=self.evidence.ev_trace)
+                self.save_replay_stream()
                 self.gameplay.finish(status)
             except OSError as error:print(f'Gameplay log write failed: {error}',flush=True)
+
+    def save_replay_stream(self):
+        recorder=self.replay_recorder
+        if not recorder or self.gameplay.auction is None or not recorder.events:
+            return
+        name=f"replays/{self.gameplay.auction['auction_id']}.json.gz"
+        try:
+            recorder.save(self.gameplay.path.parent/name)
+            self.gameplay.auction['replay_file']=name
+        except OSError as error:
+            print(f'Replay stream write failed: {error}',flush=True)
 
     def next_game(self):
         self.close_gameplay_log('incomplete')
@@ -1171,6 +1203,7 @@ class Calculator:
             print(f'Gameplay image write failed: {error}',flush=True)
 
     def feed_capture(self,frame,image):
+        if self.replay_recorder:self.replay_recorder.frame(frame,self.replay_settings())
         # Preserve OCR observations before feed normalizes offers, marks or prices.
         if not self.gameplay or not frame:
             return self.feed(frame)
@@ -1215,6 +1248,7 @@ class Calculator:
             return self.settlement({}) if self.previous_stage=='结算' else self.obscured_view()
         self.board_hidden=False
         stage=r['stage']
+        if stage not in ('选场','角色选择'):self.menu_candidate=None
         if stage=='结算':
             view=self.settlement(r)
             self.publish_evidence()
@@ -1224,7 +1258,14 @@ class Calculator:
                 return self.settlement({})
             self.reset()
         if stage in ('选场','角色选择'):
-            if self.previous_stage!=stage:self.next_game()
+            if self.previous_stage!=stage:
+                # A single misclassified frame must not discard the auction's
+                # evidence. Menus seen from inside an auction need a second read.
+                if self.previous_stage in IN_AUCTION and self.menu_candidate!=stage:
+                    self.menu_candidate=stage
+                    return self.last_priced_view or self.output
+                self.next_game()
+            self.menu_candidate=None
             self.preview_role=r.get('selected','') if stage=='角色选择' else ''
             self.previous_stage=stage
             return Display(stage,self.preview_role)
@@ -1804,6 +1845,9 @@ class Calculator:
                     evidence+=f'\n{result.layouts} 种可行分组等权粗估，组内按候选价值抽样'
                 else:
                     evidence+=f'\n{result.layouts} 次摆放产生 {result.draws:,} 个符合本盘线索的总价结果'
+                if result.mcse is not None and result.layout_ess is not None:
+                    evidence+=f'\n抽样标准误 ±{round(result.mcse):,}，有效摆放 {result.layout_ess:.1f}'
+                    if result.layout_ess<8:evidence+='\n有效摆放少，输入的小变化也可能明显移动估值'
             elif quick is not None and caption!='已读线索冲突':
                 display_caption='本盘快速估值'
                 main_amount=f'{quick:,}'
@@ -2075,8 +2119,13 @@ class Calculator:
             used_preview=preview is not None and view.caption==preview.caption and main_amount in ('推演中','等待盘面组合')
             evidence_state=preview_state if used_preview else solver_state if selection_active else packing_state
             mean=self.forecast[1] if self.forecast and view.amount.replace(',','').isdigit() else None
+            sampled_now=sampled and not used_preview
             self.track_evidence_forecast(evidence_state,mean,new_stats if used_preview else (),red_signal,
-                                         blocked=caption=='已读线索冲突')
+                                         blocked=caption=='已读线索冲突',diagnostics=dict(
+                                             method=' · '.join(filter(None,(view.caption,view.reliability_source))),
+                                             attempts=result.attempts if sampled_now else None,
+                                             standard_error=round(result.mcse) if sampled_now and result.mcse is not None else None,
+                                             stop=result.stop if sampled_now else None))
             if self.gameplay:
                 used_preview=preview is not None and view.caption==preview.caption and main_amount in ('推演中','等待盘面组合')
                 logged_state=preview_state if used_preview else packing_state
@@ -2095,7 +2144,9 @@ class Calculator:
                     cells_applied=cells_applied,packing_footprint=packing_footprint(logged_state),
                     search=dict(draws=result.draws,layouts=result.layouts,finished=result.finished,
                                 failed=result.failed,infeasible=result.infeasible,
-                                default_overruled=result.default_overruled) if result else None,
+                                default_overruled=result.default_overruled,attempts=result.attempts,
+                                stop=result.stop,reproducible=result.reproducible,layout_ess=result.layout_ess,
+                                mean_standard_error=result.mcse,seeds=SAMPLER_SEEDS) if result else None,
                     displayed_preview=used_preview,
                     selection_active=selection_active,selection_requested=experimental,
                     selection_facts=[fact for fact in solver_state.facts if fact not in forecast_state.facts],
@@ -2225,7 +2276,9 @@ class Calculator:
                 if (self.final_board and self.final_view and
                         self.final_settings!=(self.room_choice or self.detected_entry,self.manual_red,self.manual_cells)):
                     self.settings_edit.clear()
-                    self.output=self.feed(dict(stage='最终拍卖',turn=0,final=self.final_controls,_settings_only=True))
+                    settings_frame=dict(stage='最终拍卖',turn=0,final=self.final_controls,_settings_only=True)
+                    if self.replay_recorder:self.replay_recorder.frame(settings_frame,self.replay_settings())
+                    self.output=self.feed(settings_frame)
                     self.record_gameplay_forecast(self.output)
                 self.refresh_forecast()
                 image,stamp=source.read()

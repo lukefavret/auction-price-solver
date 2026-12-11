@@ -11,6 +11,8 @@ from gameplay_log import utc_now
 AUCTIONS = count(1)
 SOURCES = {'公共线索': '公共', '线索购买': '个人', '线索拍卖': '竞拍'}
 WITNESSES = {'最高品质单价', '占格最多单价', '最高品质单件占格'}
+TRACE_LIMIT = 5000
+ACQUIRED = frozenset(SOURCES.values())
 
 
 def clue_text(text):
@@ -134,9 +136,12 @@ class AuctionEvidence:
         self.observations = []
         self.corrections = []
         self.ev_changes = []
+        self.ev_trace = []
         self.last_forecast = None
         self.last_mean = None
+        self.last_diagnostics = None
         self.changed_inputs = set()
+        self.changed_kinds = set()
         self.facts_in_use = ()
         self.model_facts = ()
         self.signals_in_use = ()
@@ -144,6 +149,7 @@ class AuctionEvidence:
         self._ids = count(1)
         self.version = 0
         self.reveal_overrides = False
+        self.card_reads = (None, set())
 
     def automatic(self, row, result='accepted', against=None):
         observation = dict(text=row.text, source=row.source, round=row.round, cid=row.cid,
@@ -246,9 +252,17 @@ class AuctionEvidence:
         candidates = [row for row in self.rows.values() if row.source == source and
                       (turn is None or row.round in (None, turn)) and
                       (slot is None or row.slot in (None, slot))]
-        return next((row for row in candidates if slot and row.slot == slot and row.round == turn),
-                    next((row for row in candidates if matches(row) and
-                          (not row.fact or row.acquisition != '完整轮廓')), None))
+        found = next((row for row in candidates if slot and row.slot == slot and row.round == turn),
+                     next((row for row in candidates if matches(row) and
+                           (not row.fact or row.acquisition != '完整轮廓')), None))
+        if found or turn is None or source not in ACQUIRED:
+            return found
+        # The same card read under another acquisition channel in the same
+        # round is one clue: a shop or auction card seen again on a frame
+        # classified as the public stage must not become a second clue.
+        return next((row for row in self.rows.values() if row.source in ACQUIRED and row.source != source
+                     and row.round == turn and not row.offered and matches(row) and
+                     (not row.fact or row.acquisition != '完整轮廓')), None)
 
     def blocked(self, text, cid, source, turn, slot=None):
         row = self.find_card(text, cid, source, turn, slot)
@@ -307,7 +321,15 @@ class AuctionEvidence:
         texts = dict.fromkeys((*frame.get('confirmed_text', ()), *frame.get('confirmed_reveals', ())))
         if stage == '线索记录':
             texts.update(dict.fromkeys(frame.get('skill_text', ())))
-        for text in texts:
+        # Like numeric clues, a card's text must be read on two consecutive
+        # frames of the same stage and round before it becomes a clue. A
+        # single frame misclassified during a stage transition would otherwise
+        # file the previous stage's card under the wrong source.
+        phase, previous = (turn, stage), self.card_reads
+        self.card_reads = (phase, set(texts))
+        if previous[0] != phase:
+            return
+        for text in [text for text in texts if text in previous[1]]:
             if self.catalog.parse(text):
                 continue
             origin = source_by_text.get(text, source)
@@ -425,17 +447,32 @@ class AuctionEvidence:
                 self.reveal_overrides = True
         return row
 
-    def forecast(self, mean, facts, inputs, row_ids, signals=()):
+    def forecast(self, mean, facts, inputs, row_ids, signals=(), diagnostics=None):
+        """Track the inputs behind each displayed EV and attribute every move.
+
+        A move is attributed to ``evidence`` when accepted clue facts, clue
+        rows or reveal signals changed, to ``inputs`` when other model inputs
+        (board, reference range, round, room or manual overrides) changed, to
+        ``method`` when only the estimator producing the number changed, and
+        otherwise to ``sampling``: the same inputs and estimator with a
+        different number of seeded batches. Nothing is smoothed.
+        """
         facts = tuple(sorted(set(facts)))
         row_ids = tuple(sorted(row_ids))
         signals = tuple(sorted(set(signals)))
         current = (facts, inputs, row_ids, signals)
+        diagnostics = dict(diagnostics or {})
         if current != self.last_forecast:
             if self.last_forecast is not None:
                 old_facts, old_inputs, old_ids, old_signals = self.last_forecast
                 self.changed_inputs.update(f'+ {key} {lo:g}–{hi:g}' for key, lo, hi in set(facts)-set(old_facts))
                 self.changed_inputs.update(f'− {key} {lo:g}–{hi:g}' for key, lo, hi in set(old_facts)-set(facts))
-                self.changed_inputs.update(key for (key, value), (_, prev) in zip(inputs, old_inputs) if value != prev)
+                changed_model_inputs = [key for (key, value), (_, prev) in zip(inputs, old_inputs) if value != prev]
+                self.changed_inputs.update(changed_model_inputs)
+                if changed_model_inputs:
+                    self.changed_kinds.add('inputs')
+                if facts != old_facts or row_ids != old_ids or signals != old_signals:
+                    self.changed_kinds.add('evidence')
                 for sign, ids in (('+', set(row_ids)-set(old_ids)), ('−', set(old_ids)-set(row_ids))):
                     for i in ids:
                         row = self.rows.get(i)
@@ -451,9 +488,33 @@ class AuctionEvidence:
         if mean is None:
             return
         previous = self.last_mean
-        if previous is not None and abs(mean-previous) >= max(10_000, abs(previous)*.10):
-            self.ev_changes.append(dict(at=utc_now(), before=previous, after=mean,
-                                        changes=sorted(self.changed_inputs)))
-            self.version += 1
+        before = self.last_diagnostics or {}
+        if previous is not None and mean != previous:
+            if 'evidence' in self.changed_kinds:
+                cause = 'evidence'
+            elif 'inputs' in self.changed_kinds:
+                cause = 'inputs'
+            elif diagnostics.get('method') != before.get('method'):
+                cause = 'method'
+            else:
+                cause = 'sampling'
+            entry = dict(at=utc_now(), before=previous, after=mean, cause=cause,
+                         method=diagnostics.get('method'), previous_method=before.get('method'),
+                         attempts=[before.get('attempts'), diagnostics.get('attempts')],
+                         standard_error=[before.get('standard_error'), diagnostics.get('standard_error')],
+                         changes=sorted(self.changed_inputs))
+            errors = [e for e in entry['standard_error'] if e is not None]
+            if cause == 'sampling' and len(errors) == 2 and sum(e*e for e in errors) > 0:
+                # Batches are nested, so this overstates independence; it is a
+                # scale for the move, not a significance test.
+                entry['z'] = round((mean-previous)/sum(e*e for e in errors)**.5, 2)
+            if len(self.ev_trace) < TRACE_LIMIT:
+                self.ev_trace.append(entry)
+            if abs(mean-previous) >= max(10_000, abs(previous)*.10):
+                self.ev_changes.append(entry)
+                self.version += 1
+        if previous is None or mean != previous:
+            self.changed_inputs.clear()
+            self.changed_kinds.clear()
         self.last_mean = mean
-        self.changed_inputs.clear()
+        self.last_diagnostics = diagnostics
