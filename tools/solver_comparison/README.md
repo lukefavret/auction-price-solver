@@ -61,6 +61,8 @@ Copy outputs into `results/` under the same names before running `pair.py` or `a
 
 ## Known limits
 
+- The zzz-gavel results were refreshed on 2026-12-11 after a review fix to `gavel_bench.py`. It now passes fully revealed items as catalog ids, gives dashed items unknown dimensions, and turns "show all items of a category or grade" clues into `full_categories` and `full_qualities`. gavel's real-board MAE went from 21.8% to 20.4%. The synthetic results did not change.
+
 - The inputs come from Wuwang777's vision pipeline and adapter, not from this fork's evidence builder.
 - Four boards with a whole-box per-cell average clue fail in the adapter for `luke` and `nerou2`. The adapter's `current_distribution` call has a different signature, so paired comparisons use 65 boards.
 - Some fallback paths are time-bounded, so results vary with CPU load. The published runs used an 8 s budget with 4 jobs on 4 cores.
