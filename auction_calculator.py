@@ -21,7 +21,7 @@ from calculator_model import (ROOT, ROLES, TEXT, GRADES, CATEGORIES, FORECAST_TO
                               offers_for, usable_marks, space_estimate, covered_area, final_quote, forecast_center, bank, sample_key, situation, weighted_quantiles, PriceDistribution,price_distribution,price_samples,peak_evidence,room_red_counts,board_count_limits)
 from calculator_rooms import ROOMS
 from calculator_model import selection_hypothesis, BoardHit, board_hit_estimate, grid_totals, grid_candidate_weights, packing_footprint, quick_board_value, current_distribution, red_count_bounds, with_red_count, occupied_cell_options, with_occupied_cells
-from calculator_live import LiveForecast, BoardSearch, SearchResult, SearchStopped, solve_board
+from calculator_live import LiveForecast, BoardSearch, SearchResult, SearchStopped, solve_board, SAMPLER_SEEDS
 from calculator_groups import BoardInfeasible
 from calculator_model import comparable_price_samples, category_value_spans
 from clue_rules import rule,prefers_unmarked,names_red_grade
@@ -2105,7 +2105,9 @@ class Calculator:
                     cells_applied=cells_applied,packing_footprint=packing_footprint(logged_state),
                     search=dict(draws=result.draws,layouts=result.layouts,finished=result.finished,
                                 failed=result.failed,infeasible=result.infeasible,
-                                default_overruled=result.default_overruled) if result else None,
+                                default_overruled=result.default_overruled,attempts=result.attempts,
+                                stop=result.stop,reproducible=result.reproducible,layout_ess=result.layout_ess,
+                                mean_standard_error=result.mcse,seeds=SAMPLER_SEEDS) if result else None,
                     displayed_preview=used_preview,
                     selection_active=selection_active,selection_requested=experimental,
                     selection_facts=[fact for fact in solver_state.facts if fact not in forecast_state.facts],
