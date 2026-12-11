@@ -43,6 +43,7 @@ from overlay_layout import ScrollRegion, dimensions
 
 
 TITLE='Auction Price Calculator'
+IN_AUCTION=frozenset(('线索购买','公共线索','线索拍卖','最终拍卖','线索记录','抢拍公示'))
 REVIEW_CLUES='打开游戏的「已有线索」，在「记录」页上下滚动。计算器会按读到的线索自动核对并重算。'
 PICKER='挽昼 蕾米埃尔 雅 薇薇安 卡芙卡 南宫羽 佩洛伊斯 艾莲 赛维里安 叶瞬光 菲欧妮 妮可'.split()
 ITEM_BY_ID={item['id']:item for item in ITEMS}
@@ -752,6 +753,7 @@ class Calculator:
         self.final_settings=None
         self.next_phase=None
         self.restart_candidate=None
+        self.menu_candidate=None
         self.checking_final_records=False
         self.failed_board_states=set()
         self.retry_records=False
@@ -1215,6 +1217,7 @@ class Calculator:
             return self.settlement({}) if self.previous_stage=='结算' else self.obscured_view()
         self.board_hidden=False
         stage=r['stage']
+        if stage not in ('选场','角色选择'):self.menu_candidate=None
         if stage=='结算':
             view=self.settlement(r)
             self.publish_evidence()
@@ -1224,7 +1227,14 @@ class Calculator:
                 return self.settlement({})
             self.reset()
         if stage in ('选场','角色选择'):
-            if self.previous_stage!=stage:self.next_game()
+            if self.previous_stage!=stage:
+                # A single misclassified frame must not discard the auction's
+                # evidence. Menus seen from inside an auction need a second read.
+                if self.previous_stage in IN_AUCTION and self.menu_candidate!=stage:
+                    self.menu_candidate=stage
+                    return self.last_priced_view or self.output
+                self.next_game()
+            self.menu_candidate=None
             self.preview_role=r.get('selected','') if stage=='角色选择' else ''
             self.previous_stage=stage
             return Display(stage,self.preview_role)
