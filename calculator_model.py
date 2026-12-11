@@ -1302,7 +1302,7 @@ class PriceDistribution:
 class BoardHit(NamedTuple):
     mean: int
     support: tuple
-    pct: float
+    pct: float|None
     source: str
 
     @property
@@ -1316,17 +1316,15 @@ def expectation_window(mean):
 
 
 def board_hit_estimate(limits, reference, pairs=None, mean=None):
-    """Equal candidate totals or equal 50-coin ticks, without historical cases or simulation weights."""
+    """Return the feasible support and provisional center without assigning probability mass."""
     if pairs is not None:
         if not pairs:
             return None
         values = sorted({int(value) for _, value in pairs})
         if mean is None:
             mean = round(sum(values) / len(values))
-        left, right = expectation_window(mean)
-        hits = sum(left <= value <= right for value in values)
-        return BoardHit(mean, (values[0], values[-1]), 100 * hits / len(values),
-                        '线索已确定' if hits == len(values) else '候选总价等权粗估')
+        return BoardHit(mean, (values[0], values[-1]), None,
+                        '线索已确定' if len(values)==1 else '可行总值范围')
 
     low, high = limits or (0, None)
     tick = 50
@@ -1342,11 +1340,9 @@ def board_hit_estimate(limits, reference, pairs=None, mean=None):
         return None
     if mean is None or not first * tick <= mean <= last * tick:
         mean = (first + last) * tick // 2
-    left, right = expectation_window(mean)
-    hits = max(0, min(last, right // tick) - max(first, (left + tick - 1) // tick) + 1)
-    proven = limits and limits[1] is not None and left <= limits[0] <= limits[1] <= right
-    return BoardHit(mean, (first * tick, last * tick), 100 * hits / (last - first + 1),
-                    '线索已确定' if proven else '盘面区间等权粗估')
+    exact = limits and limits[0] == limits[1]
+    return BoardHit(mean, (first * tick, last * tick), None,
+                    '线索已确定' if exact else '可行总值范围')
 
 
 @lru_cache(maxsize=32)
@@ -1532,10 +1528,8 @@ def summarize_trials(trials,limits):
         return (int(values.min()),int(values.max())),None,effective
     low,high=weighted_quantiles(values,weights,[.1,.9])
     band=(int(np.floor(low/50))*50,int(np.ceil(high/50))*50)
-    mean=round(float(weights@values))
-    hit=board_hit_estimate(limits,None,mean=mean)
-    return band,PriceDistribution(mean,price_bins(values,weights),hit.pct if hit else None,effective,
-                                  hit.source if hit else ''),effective
+    dist=current_distribution(values,weights,'本盘模拟')
+    return band,PriceDistribution(dist.mean,dist.bins,dist.reliability_pct,effective,dist.reliability_source),effective
 
 
 @lru_cache(maxsize=48)
@@ -1548,7 +1542,7 @@ def price_distribution(state,prior_only=False):
         if len(pairs)!=1:return None
         limits=(pairs[0][1],pairs[0][1])
     if limits and limits[0]==limits[1]:
-        return PriceDistribution(limits[0],((limits[0],limits[0],100),),100.0,reliability_source='线索已确定')
+        return PriceDistribution(limits[0],((limits[0],limits[0],100),),reliability_source='线索已确定')
     samples=comparable_price_samples(state) if prior_only else price_samples(state)
     if samples is None:return None
     values,weights,_=samples

@@ -84,6 +84,9 @@ class EdgeDock:
         if view.hit_window and view.reliability_pct is not None:
             timing='拍前' if view.stage=='结算' else '当前'
             caption+=f'\n{timing}命中概率 {view.reliability_pct:.1f}%（±{view.reliability_tolerance_pct}%）'
+        if view.hit_window and view.reliability_source=='可行总值范围':
+            low,high=view.hit_window
+            caption+=f'\n可行总值范围 {low:,} ～ {high:,}'
         if view.stage=='结算' and view.price_delta:
             accuracy=f'{view.accuracy_pct:.1f}%' if view.accuracy_pct is not None else '无法计算'
             caption+='\n结算准确度 '+accuracy

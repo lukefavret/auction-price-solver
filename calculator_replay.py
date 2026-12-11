@@ -99,7 +99,7 @@ def load_replay(path):
                         break
             if row.get('actual_net') is not None and type(row['actual_net'])!=int:return ()
             if type(page.entry)!=int:return ()
-            if page.reliability_source not in ('','先验估计','相近盘面估计','本盘模拟','线索已确定','等待读取盘面','本盘组合计算中','本盘组合已结算','本盘推演中断','候选总价等权粗估','盘面区间等权粗估','格均候选等权粗估','本盘组合推演','可行摆放粗估','首轮盘面推估'):return ()
+            if page.reliability_source not in ('可行总值范围','盘面格均候选','','先验估计','相近盘面估计','本盘模拟','线索已确定','等待读取盘面','本盘组合计算中','本盘组合已结算','本盘推演中断','候选总价等权粗估','盘面区间等权粗估','格均候选等权粗估','本盘组合推演','可行摆放粗估','首轮盘面推估'):return ()
             cases=page.red_cases
             if 'red_cases' not in row:
                 note,sep,legacy=page.red_info.partition('条件期望　')
@@ -146,6 +146,14 @@ def load_replay(path):
                 for headers,rows in page.tables.values():
                     if not isinstance(headers,list) or len(headers)!=5 or not isinstance(rows,list):return ()
                     if any(not isinstance(r,list) or len(r)!=len(headers) for r in rows):return ()
+            if page.reliability_source in ('候选总价等权粗估','盘面区间等权粗估','格均候选等权粗估','线索已确定'):
+                row.update(reliability_pct=None,reliability_tolerance_pct=None,hit_window=None)
+                if page.reliability_source!='线索已确定':
+                    row['reliability_source']='可行总值范围'
+                else:
+                    row['bands']=()
+                row['action']='\n'.join(line for line in row.get('action','').splitlines()
+                                        if not ('%' in line and page.reliability_source in line))
             pages.append(Display(**dict(row,shop_until=None)))
         return tuple(pages)
     except (OSError,ValueError,KeyError,TypeError):

@@ -828,8 +828,11 @@ class Calculator:
             left,right=hit.window
             verdict='命中' if left<=total<=right else '未命中'
             basis='拍前期望' if self.forecast else '拍前参考区间中点'
-            comparison.insert(0,f'{basis} {hit.mean:,} · ±{FORECAST_TOLERANCE_PCT}% 区间 {span(hit.window)}'
-                                f' · {hit.source} {hit.pct:.1f}% · 实价{verdict}')
+            if hit.pct is not None:
+                comparison.insert(0,f'{basis} {hit.mean:,} · ±{FORECAST_TOLERANCE_PCT}% 区间 {span(hit.window)}'
+                                    f' · {hit.source} {hit.pct:.1f}% · 实价{verdict}')
+            elif hit.source!='线索已确定':
+                comparison.insert(0,'可行总值范围 '+span(hit.support))
         if total is not None:
             if self.operator.grid_candidates:
                 actual=next((n for n,v in self.operator.grid_candidates if v==total),None)
@@ -841,7 +844,7 @@ class Calculator:
                        expectation_amount=expected,price_delta=price_delta,actual_net=self.receipt_net,
                        accuracy_pct=100*(1-abs(center-total)/total) if self.forecast and total>0 else None,
                        reliability_pct=hit.pct if hit else None,reliability_source=hit.source if hit else '',
-                       reliability_tolerance_pct=FORECAST_TOLERANCE_PCT if hit else None,hit_window=hit.window if hit else None,
+                       reliability_tolerance_pct=FORECAST_TOLERANCE_PCT if hit else None,hit_window=(hit.support if hit.source=='可行总值范围' else hit.window) if hit else None,
                        red_cases=tuple((n,value,kind,total-value if value is not None else None)
                                        for n,value,kind,_ in self.operator.red_cases))
         self.archive(receipt)
@@ -877,9 +880,11 @@ class Calculator:
             limits=min(v.support[0] for v in estimates),max(v.support[1] for v in estimates)
             hit=board_hit_estimate(limits,None,mean=round(np.mean([v.mean for v in estimates])))
         stage=(f'第 {state.turn} 回合 · ' if state.turn and frame['stage']!='最终拍卖' else '')+frame['stage']
+        evidence=f'初估采用 {len(marks)} 件可读藏品及当前线索，完整摆放待核算'
+        if hit.source=='可行总值范围':evidence+='\n可行总值范围 '+span(hit.support)
         return Display(stage,role,'本盘快速估值',f'{hit.mean:,}',entry=entry,
-                       evidence=f'初估采用 {len(marks)} 件可读藏品及当前线索，完整摆放待核算',clue_notice=self.clue_notice,
-                       reliability_pct=hit.pct,reliability_source=hit.source,hit_window=hit.window,
+                       evidence=evidence,clue_notice=self.clue_notice,
+                       reliability_pct=hit.pct,reliability_source=hit.source,hit_window=hit.support if hit.source=='可行总值范围' else hit.window,
                        reliability_tolerance_pct=FORECAST_TOLERANCE_PCT),hit
 
     def obscured_view(self):
@@ -1452,7 +1457,9 @@ class Calculator:
             if not (distribution or pairs or midpoint_only) and quick is None and caption not in ('已读线索冲突','线索已确定'):
                 display_caption='预测期望'
                 main_amount='推演中' if result and not result.finished else '等待盘面组合'
-            if hit and hit.source!='线索已确定':
+            if hit and hit.source=='可行总值范围':
+                evidence+='\n可行总值范围 '+span(hit.support)
+            elif hit and hit.pct is not None:
                 evidence+='\n命中率估算依据　'+hit.source+'　'+span(hit.support)
             status=(f'第 {s.turn} 回合 · ' if s.turn and stage!='最终拍卖' else '')+stage
             role=self.own_role or self.preview_role
@@ -1644,10 +1651,10 @@ class Calculator:
             view=Display(status,role,display_caption,main_amount,evidence,cards,action=action,space=space_text,
                          cell_counts=cell_counts,suggested_cells=suggested_cells,
                          tables=tables,entry=entry,shop_until=self.shop_until,valuables=valuables,clue_notice=notice,
-                         bands=ranked_bands(distribution),reliability_pct=hit.pct if hit else None,
+                         bands=ranked_bands(distribution) if distribution and distribution.reliability_pct is not None else (),reliability_pct=hit.pct if hit else None,
                          accepted_trials=result.draws if sampled else None,
                          reliability_tolerance_pct=FORECAST_TOLERANCE_PCT if hit else None,
-                         hit_window=hit.window if hit else None,
+                         hit_window=(hit.support if hit.source=='可行总值范围' else hit.window) if hit else None,
                          reliability_source=source,risk_notice=risk,red_info=red_info,
                          red_cases=red_cases if caption!='已读线索冲突' else ())
             if preview and main_amount in ('推演中','等待盘面组合'):

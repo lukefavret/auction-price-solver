@@ -67,14 +67,12 @@ class FinalBidTests(unittest.TestCase):
 
 
 class HitProbabilityTests(unittest.TestCase):
-    @unittest.expectedFailure
     def test_f7_quick_preview_has_no_probability_from_bounds(self):
         state, clues, marks = two_item_board()
         view, _ = Calculator.initial_view(SimpleNamespace(clue_notice=''), state, marks, clues,
                                           {'stage': '公共线索'}, ROOM, '', None)
         self.assertIsNone(view.reliability_pct)
 
-    @unittest.expectedFailure
     def test_f7_trial_summary_uses_outcome_mass(self):
         # Both sets span 100 to 300 and have mean 200. The common +/-10% window
         # contains 62/64 outcomes in one sample and zero in the other.

@@ -52,7 +52,7 @@ PHRASES = {
     '盘面暂估': 'Preliminary estimate', '盘面分组期望': 'Expected value by group',
     '全箱格均价': 'Overall value per cell', '格均候选均值': 'Mean of candidate totals',
     '格均候选': 'Per-cell candidates', '已算总值': 'Calculated total',
-    '候选总价': 'Possible totals', '总价已确定': 'Exact total',
+    '可行总值范围': 'Feasible value range', '候选总价': 'Possible totals', '总价已确定': 'Exact total',
     '本盘可行组合示例': 'Example feasible board', '本盘已算组合的总值范围': 'Value range of feasible boards',
     '藏品总值可行边界': 'Feasible total-value limits', '样本不足': 'Too few samples',
     '盘面与线索可证下限': 'Lower bound from board and clues',
