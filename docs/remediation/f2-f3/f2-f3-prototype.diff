@@ -1,0 +1,426 @@
+diff --git a/calculator_groups.py b/calculator_groups.py
+--- a/calculator_groups.py	2026-12-11 04:03:31.000000000 +0000
++++ b/calculator_groups.py	2026-12-11 04:28:20.925537694 +0000
+@@ -5,7 +5,7 @@
+ import highspy
+ import numpy as np
+ 
+-from calculator_trials import AREA, GRADE, PRICE, catalog_mask, compatible_trials, rectangle, outside_cells
++from calculator_trials import AREA, GRADE, PRICE, SELECTOR_FIELD, catalog_mask, compatible_trials, rectangle, outside_cells, selection_caps, selection_weights
+ from calculator_space import ITEMS
+ from calculator_rooms import red_count_weight
+ from calculator_space import bottom_empty_weight,row_mask
+@@ -38,10 +38,20 @@
+ 
+     # Two IDs can share one variable only when every clue observes the same
+     # contribution. Price clues split just the affected scope by price.
++    # A revealed maximum removes every larger item from every slot.
++    capped = selection_caps(facts)
++    pools = [tuple(i for i in pool if capped[i]) for pool in pools]
++    hidden = tuple(i for i in hidden if capped[i])
++    if any(not pool for pool in pools):raise BoardInfeasible
+     measures = []
+     features = []
++    selected = []
+     for key, low, high in facts:
+         scope, kind = key.split('/')
++        if scope == '选中':
++            if kind in SELECTOR_FIELD and 0 <= int(low) < len(pools):selected.append((kind, int(low)))
++            continue
++        if kind in ('单件最高价', '单件最高占格'):continue
+         mask = catalog_mask(scope)
+         if mask is None:
+             return None
+@@ -68,7 +78,7 @@
+         fixed |= block
+ 
+     cells = [[] for _ in range(12 * rows)]
+-    counts, examples, members, visible = [], [], [], []
++    counts, examples, members, visible, owners = [], [], [], [], []
+     for slot, pool in enumerate((*pools, hidden)):
+         seen = slot < len(pools)
+         by_shape = defaultdict(lambda: defaultdict(list))
+@@ -105,6 +115,7 @@
+                 examples.append(ids[0])
+                 members.append(ids)
+                 visible.append(seen)
++                owners.append(slot if seen else -1)
+                 prior_mass.append(float(mass.sum()))
+             if not shape_cols:continue
+             locations = []
+@@ -144,6 +155,11 @@
+ 
+     ids = np.asarray(examples)
+     cols = np.asarray(counts, dtype=np.int32)
++    for kind, r in selected:
++        # Nothing may outrank the selected tile's best candidate.
++        field = SELECTOR_FIELD[kind]
++        best = field[list(pools[r])].max()
++        row(0, 0, cols[field[ids] > best])
+     for mask, kind, low, high in measures:
+         active = mask[ids]
+         if kind=='隐藏件数':active = active & ~np.asarray(visible)
+@@ -175,6 +191,9 @@
+                 row(0,inf,[*match,selector],[*np.ones(len(match)),-1])
+                 row(0,12*rows,[*higher,selector],[*np.ones(len(higher)),12*rows])
+             row(1,1,selectors)
++        elif kind=='占格最多单件占格':
++            row(0,0,c[a>high])
++            row(1,inf,c[(a>=low)&(a<=high)])
+         else:return None
+ 
+     remaining = deadline-monotonic()
+@@ -190,20 +209,19 @@
+     n = np.rint(values[cols]).astype(int)
+     picks = np.repeat(ids,n)[:,None]
+     if not len(picks) or not compatible_trials(picks,facts,len(anchors))[0]:return None
+-    totals = np.zeros(256, dtype=np.int64)
+-    reds = np.zeros(len(totals),dtype=int)
++    draws = 256
++    tile_rows = [None]*len(pools); hidden_rows = []
+     for j in np.flatnonzero(n):
+         pool = members[j]
+-        prices = PRICE[pool]
+-        if len(pool)==1:
+-            totals += n[j]*prices[0]
+-            reds += n[j]*int(GRADE[pool[0]]==4)
+-        else:
+-            mass = weights[pool]
+-            draw = rng.choice(pool,(n[j],len(totals)),p=mass/mass.sum())
+-            totals += PRICE[draw].sum(axis=0)
+-            reds += (GRADE[draw]==4).sum(axis=0)
+-    # Member IDs share footprint and every observable clue contribution.
++        mass = weights[pool]
++        draw = rng.choice(pool,(n[j],draws),p=mass/mass.sum())
++        if owners[j] >= 0:tile_rows[owners[j]] = draw[0]
++        else:hidden_rows.extend(draw)
++    board = np.stack([*tile_rows, *hidden_rows])
++    totals = PRICE[board].sum(axis=0).astype(np.int64)
++    reds = (GRADE[board]==4).sum(axis=0)
++    # Member IDs share footprint and every observable clue contribution;
++    # random-selection likelihoods depend on the individual draws.
+     widths=np.rint(values[occupied]).astype(int).reshape(rows,12).sum(axis=1)
+-    mass=red_count_weight(reds)*bottom_empty_weight(row_mask(widths),history)
++    mass=red_count_weight(reds)*bottom_empty_weight(row_mask(widths),history)*selection_weights(board,facts)
+     return tuple(n), totals, mass, reds
+diff --git a/calculator_model.py b/calculator_model.py
+--- a/calculator_model.py	2026-12-11 04:03:31.000000000 +0000
++++ b/calculator_model.py	2026-12-11 04:27:37.356287614 +0000
+@@ -13,7 +13,7 @@
+ from clue_rules import GRADES, CATEGORIES, rule, reveals_more, personal_exhausted, novelty
+ from clue_sequence import sequence_returns,family
+ from calculator_rooms import ROOMS,USUAL_TOP,tail_weight,red_count_weight
+-from calculator_trials import compatible_trials,partial_trials,board_profiles,receipt_candidates,counted_price_trials
++from calculator_trials import compatible_trials,selection_weights,selection_caps,partial_trials,board_profiles,receipt_candidates,counted_price_trials
+ from calculator_space import DEFAULT_EMPTY_CELLS,SHAPES,Layout,layout,candidate_indices,weighted_item_value,closed_last_rows,pocket_items,covered_layouts,bottom_empty_weight,row_mask
+ from auction_policy import price_grid
+ 
+@@ -139,6 +139,8 @@
+     model['item_weight'] = catalog_weights(entry)
+     for kind in ('件数','占格'):
+         model['金红/'+kind]=model['S/'+kind]+model['Z/'+kind]
++    # Column 1 of the 16001 feature is each lot's maximum item price.
++    model['全部/单件最高价']=model['16001'][:,1]
+     return model
+ 
+ 
+@@ -280,8 +282,35 @@
+     for ix in pools[1:]:
+         lp.addRow(1,1,len(ix),idx[offset:offset+len(ix)],np.ones(len(ix)));offset+=len(ix)
+     measures={key:(lo,hi) for key,lo,hi in constraints}
++    fields={'最高品质':np.array([GRADES.index(g) for g in q])[items],'最高价值':p,'占格最多':area}
++    big=12*rows
+     for key,lo,hi in constraints:
+         scope,kind=key.split('/')
++        if scope=='全部' and kind in ('单件最高价','单件最高占格'):
++            field=p*50 if kind=='单件最高价' else area
++            add(0,0,field>hi)
++            add(1,inf,field>=lo)
++            continue
++        if scope=='选中' and kind in fields:
++            # The selected tile r is a maximum: any other column above a level
++            # requires r's chosen candidate to reach that level (valid big-M rows).
++            r=int(lo)
++            if not 0<=r<len(pools)-1:return None
++            start=len(ITEMS)+sum(len(pool) for pool in pools[1:r+1])
++            own=np.zeros(n,bool);own[start:start+len(pools[r+1])]=True
++            field=fields[kind]
++            levels=np.unique(field[own])
++            add(0,0,~own&(field>levels[-1]))
++            previous=-np.inf
++            # Without a row count, hidden counts have no finite big-M.
++            for level in (levels if rows else ()):
++                band=~own&(field>previous)&(field<=level)
++                if band.any():
++                    cols=np.concatenate([idx[band],idx[own&(field>=level)]])
++                    coeff=np.concatenate([np.ones(band.sum()),-big*np.ones((own&(field>=level)).sum())])
++                    lp.addRow(-inf,0,len(cols),cols.astype('int32'),coeff)
++                previous=level
++            continue
+         mask=(all_items if scope=='全部' else np.isin(q[items],('S','Z')) if scope=='金红' else q[items]==scope if scope in tuple(GRADES) else
+               cat[items]==scope if scope in CATEGORIES else area==int(scope[:-1]) if scope.endswith('格') and scope[:-1].isdigit() else None)
+         if mask is None:continue
+@@ -344,8 +373,12 @@
+     # Force this one item into the category. A feasible relaxation is only a
+     # possibility; proven infeasibility rules out the category at this position.
+     forced=list(tiles)
+-    forced[forced.index(tile)]=(*tile[:3],category,*tile[4:])
+-    return bounds(tuple(sorted(forced)),facts,rows,caps,check_only=True)
++    position=forced.index(tile)
++    forced[position]=(*tile[:3],category,*tile[4:])
++    order=sorted(range(len(forced)),key=lambda i:forced[i])
++    moved={old:new for new,old in enumerate(order)}
++    facts=tuple((k,moved[int(a)],moved[int(a)]) if k.startswith('选中/') else (k,a,b) for k,a,b in facts)
++    return bounds(tuple(forced[i] for i in order),facts,rows,caps,check_only=True)
+ 
+ 
+ def with_outlines(facts,space):
+@@ -468,6 +501,31 @@
+     return stats
+ 
+ 
++def selection_facts(marks,tiles):
++    """Facts for reveals of 'one random highest-grade/value/largest item'.
++
++    A mark carries selected_by=('最高价值',...) once the reveal tracker has
++    identified it as the revealed item. Its candidate set C bounds every other
++    item; ('选中/<selector>', r, r) names its index in the sorted tiles.
++    """
++    facts=[];used=set()
++    for m in marks:
++        for selector in m.get('selected_by',()):
++            key=tile_key(m)
++            r=next((i for i,t in enumerate(tiles) if t==key and (selector,i) not in used),None)
++            candidates=tile_indices(key)
++            if r is None or not candidates:continue
++            used.add((selector,r))
++            facts.append(('选中/'+selector,r,r))
++            if selector=='最高价值':
++                prices=[ITEMS[i]['price'] for i in candidates]
++                facts.append(('全部/单件最高价',min(prices),max(prices)))
++            elif selector=='占格最多':
++                areas=[ITEMS[i]['w']*ITEMS[i]['h'] for i in candidates]
++                facts.append(('全部/单件最高占格',min(areas),max(areas)))
++    return tuple(facts)
++
++
+ class WarehouseState(NamedTuple):
+     tiles: tuple
+     facts: tuple
+@@ -486,6 +544,7 @@
+     facts,floors=known_state(with_peak_counts(stats),marks)
+     facts=counted_averages(facts)
+     tiles=tuple(sorted(tile_key(m) for m in marks))
++    facts=(*facts,*selection_facts(marks,tiles))
+     space=layout(marks,rows)
+     if space:
+         positions=sorted((tile_key(m),m['x'],m['y']) for m in marks)
+@@ -547,7 +606,8 @@
+ def peak_evidence(state):
+     tiles,facts,_,rows,_,space,_,entry=state
+     clues=[(k,a,b) for k,a,b in facts if k in PEAK_MEASURES]
+-    if not clues:return (),None
++    chosen=sum(k=='选中/最高品质' for k,_,_ in facts)
++    if not clues and not chosen:return (),None
+     physical=with_outlines(facts,space)
+     feasible=tuple(g for g in possible_peak_ranks(tiles,facts) if bounds(tiles,(*physical,('全部/最高品质',g,g)),
+                    rows,space.free_caps if space else (),check_only=True))
+@@ -558,6 +618,8 @@
+     for k,a,b in clues:
+         field=np.array([0]+[i['w']*i['h'] if k.endswith('占格') else i['price'] for i in ITEMS])[slots]
+         likelihood*=((field>=a)&(field<=b)&present).sum(1)/present.sum(1)
++    # An identified random highest-grade reveal names one of the k top items.
++    likelihood*=np.where(present.any(1),1/np.maximum(present.sum(1),1),0)**chosen
+     return feasible,likelihood
+ 
+ 
+@@ -630,7 +692,7 @@
+     totals=exact_subtotals(facts)
+     if not any(s+'/'+k in known for s in CATEGORIES for k in ('件数','隐藏件数','总价','每格均价')):return (),None
+     ceiling=known.get('全部/最高品质',(0,len(GRADES)-1))[1]
+-    eligible=np.array([GRADES.index(a['q'])<=ceiling for a in ITEMS])
++    eligible=np.array([GRADES.index(a['q'])<=ceiling for a in ITEMS])&selection_caps(facts)
+     pools=[tuple(i for i in tile_indices(t) if eligible[i]) for t in tiles]
+     possible=[{ITEMS[i]['cat'] for i in pool} for pool in pools]
+     closed=[]
+@@ -778,7 +840,7 @@
+         delta=err/max(col.std(),1)
+         distance+=delta**2
+         integral=key.endswith(('/件数','/占格','/最高品质'))
+-        if integral:allowed &= err==0
++        if integral or key=='全部/单件最高价':allowed &= err==0
+         if hi==0 or key.endswith('/最高品质'):structural &= err==0
+         if delta.min()>.3 or (integral and err.min()>0):unsupported=True
+         if lo==hi:
+@@ -991,7 +1053,8 @@
+ def located_price_samples(state):
+     tiles,facts,_,rows,reference,space,_,entry=state
+     if not tiles or not space or not (space.covered_count==len(tiles) or ('全部/件数',len(tiles),len(tiles)) in facts):return None
+-    price_measures={'隐藏件数','件数','占格','总价','单件均价','每格均价','最高品质'}
++    price_measures={'隐藏件数','件数','占格','总价','单件均价','每格均价','最高品质',
++                    '单件最高价','单件最高占格','最高价值','占格最多','最高品质单价','最高品质单件占格','占格最多单价'}
+     if any(k.split('/')[1] not in price_measures for k,_,_ in facts):return None
+     pools=[tile_indices(t) for t in tiles]
+     if any(not p for p in pools):return None
+@@ -1046,8 +1109,11 @@
+             valid &= (n>=low)&(n<=high)
+     if reference and total.max()>=reference[0]:valid &= total>=reference[0]
+     if valid.sum()<16:return None
++    likelihood=selection_weights(picks,facts)
++    valid&=likelihood>0
++    if valid.sum()<16:return None
+     total=total[valid]
+-    weights=red_count_weight((np.asarray([i['q']=='Z' for i in ITEMS])[picks[:,valid]]).sum(axis=0))
++    weights=red_count_weight((np.asarray([i['q']=='Z' for i in ITEMS])[picks[:,valid]]).sum(axis=0))*likelihood[valid]
+     weights/=weights.sum()
+     if entry==RICH_ROOM_ENTRY:
+         feasible=bounds(tiles,with_outlines(facts,space),state[3],space.free_caps)
+diff --git a/calculator_trials.py b/calculator_trials.py
+--- a/calculator_trials.py	2026-12-11 04:03:31.000000000 +0000
++++ b/calculator_trials.py	2026-12-11 04:32:59.365690712 +0000
+@@ -55,12 +55,76 @@
+     return tuple(allowed)
+ 
+ 
++# Random-selection observations. A selector picks the class S(board) of
++# maximal items; the game then reveals one member of S uniformly at random.
++SELECTOR_FIELD={'最高品质':GRADE,'最高价值':PRICE,'占格最多':AREA}
++WITNESS={'最高品质单价':('最高品质',PRICE),'最高品质单件占格':('最高品质',AREA),
++         '占格最多单价':('占格最多',PRICE),'占格最多单件占格':('占格最多',AREA)}
++CAP_FIELD={'单件最高价':PRICE,'单件最高占格':AREA}
++
++
++def selection_caps(facts):
++    """Items above a revealed maximum cannot occur anywhere on the board."""
++    allowed=np.ones(len(ITEMS),bool)
++    for key,lo,hi in facts:
++        scope,kind=key.split('/')
++        if scope=='全部' and kind in CAP_FIELD:allowed&=CAP_FIELD[kind]<=hi
++    return allowed
++
++
++def selection_weights(picks,facts):
++    """P(observed random selections | board) for each column of picks.
++
++    Witness clue (8401/8106/8402): |{i in S: field_i in [lo,hi]}| / |S|.
++    Identified reveal of tile r ('选中/<selector>', r, r): 1[r in S] / |S|.
++    Distinct facts are independent draws, so their probabilities multiply.
++    """
++    weight=np.ones(picks.shape[1])
++    for key,lo,hi in facts:
++        scope,kind=key.split('/')
++        if scope=='选中' and kind in SELECTOR_FIELD:
++            rank=SELECTOR_FIELD[kind][picks]
++            top=rank==rank.max(axis=0)
++            weight*=top[int(lo)]/top.sum(axis=0)
++        elif scope=='全部' and kind in WITNESS:
++            selector,field=WITNESS[kind]
++            rank=SELECTOR_FIELD[selector][picks];values=field[picks]
++            top=rank==rank.max(axis=0)
++            weight*=(top&(values>=lo)&(values<=hi)).sum(axis=0)/top.sum(axis=0)
++    return weight
++
++
++def truncate_slots(slots,allowed,item_weights):
++    """Condition each slot's identity on the board-wide cap.
++
++    Returns the restricted groups and P(all identities allowed | layout), the
++    exact importance factor; the layout prior itself is left unchanged.
++    """
++    if allowed.all():return list(slots),1.
++    restricted=[];factor=1.
++    for group in slots:
++        kept=tuple(i for i in group if allowed[i])
++        if not kept:return None,0.
++        if len(kept)!=len(group):
++            factor*=item_weights[list(kept)].sum()/item_weights[list(group)].sum()
++        restricted.append(kept)
++    return restricted,factor
++
++
+ def compatible_trials(picks,facts,visible):
+     """Check every simulated warehouse, including the items beyond the visible slots."""
+     grades=GRADE[picks];prices=PRICE[picks];areas=AREA[picks]
+     valid=np.ones(picks.shape[1],bool)
+     for key,lo,hi in facts:
+         scope,kind=key.split('/')
++        if scope=='选中':continue
++        if scope=='全部' and kind in CAP_FIELD:
++            field=CAP_FIELD[kind][picks].max(axis=0)
++            valid&=(field>=lo)&(field<=hi)
++            continue
++        if scope=='全部' and kind=='占格最多单件占格':
++            valid&=areas.max(axis=0)==lo
++            continue
+         eligible=catalog_mask(scope)
+         if eligible is None:return np.zeros_like(valid)
+         mask=eligible[picks]
+@@ -546,6 +610,7 @@
+     rng=np.random.default_rng(43997)
+     prices=[(*key.split('/'),lo) for key,lo,hi in facts if lo==hi and key.split('/')[1] in ('总价','单件均价','每格均价')]
+     solver=SubtotalSampler(prices,facts,weights,direct=True,enumerated=True,control=control)
++    capped=selection_caps(facts)
+     # A draw is independent even if it lands on the same arrangement as
+     # another draw. Enumerating shapes removes layout search uncertainty.
+     v=[];m=[]
+@@ -554,14 +619,17 @@
+         if control:control.check()
+         for j,count in enumerate(rng.multinomial(batch,prior)):
+             if not count:continue
+-            slots=choices[j]
++            slots,factor=truncate_slots(choices[j],capped,weights)
++            if not factor:continue
+             for g in slots:solver.register(g)
+             picks=np.empty((len(slots),count),int)
+             for i,g in enumerate(slots):
+                 # All IDs have the same initial signature in direct mode.
+                 picks[i]=g[0]
+-            mass=solver.draw(picks,slots,rng)
++            mass=solver.draw(picks,slots,rng)*factor
+             valid=(mass>0)&compatible_trials(picks,facts,len(anchors))
++            mass=mass*selection_weights(picks,facts)
++            valid&=mass>0
+             for grade,(lo,hi) in zip((3,4),room_counts):
+                 n=(GRADE[picks]==grade).sum(axis=0)
+                 valid&=(n>=lo)&(n<=hi)
+@@ -605,6 +673,7 @@
+     area_min,area_max=ranges.get('全部/占格',(0,12*rows))
+     n_min,n_max=ranges.get('全部/件数',(1,12*rows))
+     totals=[];batches=[];masses=[];red_counts=[];draw_cache={}
++    capped=selection_caps(facts)
+     clues=[(*key.split('/'),lo) for key,lo,hi in facts if lo==hi and
+            key.split('/')[1] in ('总价','单件均价','每格均价')]
+     options={}
+@@ -774,6 +843,20 @@
+                 if need_peak and can_witness(group):need_peak=False
+                 slots.append(group);free^=mask
+             if free or not batch_lo<=len(slots)<=batch_hi:continue
++            # Exact conditioning on revealed maxima: restrict identities, keep
++            # the layout prior and carry P(all allowed | layout) as mass.
++            slots,cap_mass=truncate_slots(slots,capped,item_weights)
++            if not cap_mass:continue
++            layout_mass*=cap_mass
++            for group in slots:
++                if conditional and group not in cdfs:
++                    ids=np.asarray(group);cdf=np.cumsum(item_weights[ids])
++                    cdfs[group]=(ids,cdf/cdf[-1])
++                    if solver:solver.register(group)
++                if clues and group not in options:
++                    prices={}
++                    for i in group:prices.setdefault(PRICE[i],[]).append(i)
++                    options[group]=prices
+             if peak and conditional:
+                 # Split on the top grade, then condition on the first witness.
+                 # These disjoint events account for ties exactly once.
+@@ -807,8 +890,10 @@
+             else:
+                 picks=np.empty((len(slots),per_layout),int)
+                 for i,group in enumerate(slots):picks[i]=draw(group)
+-                mass=condition_prices(picks,slots,clues,options,item_weights,rng)
++                mass=condition_prices(picks,slots,clues,options,item_weights,rng)*cap_mass
+             valid=(mass>0)&compatible_trials(picks,facts,len(pools))
++            mass=mass*selection_weights(picks,facts)
++            valid&=mass>0
+             for g,(lo,hi) in zip((3,4),room_counts):
+                 n=(GRADE[picks]==g).sum(axis=0)
+                 valid &= (n>=lo)&(n<=hi)
