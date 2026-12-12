@@ -1,3 +1,13 @@
+# Handoff: zzzauctioncalc.com comparison (latest)
+
+**Describes:** branch `claude/project-thread-is8q1c` at commit **`70c281b`** (the tip of `claude/project-thread-0iwh3b`, PR 5), the parent of the commit that adds this section. Research only: it adds `tools/solver_comparison/zzzcalc/` and `tools/solver_comparison/results/zzzcalc/`. No app code changed. The older handoff below still describes the rest of the branch.
+
+Staleness check: `git log --oneline 70c281b..HEAD -- . ':!HANDOFF.md' ':!tools/solver_comparison'` should print nothing.
+
+Summary (details in `tools/solver_comparison/zzzcalc/README.md`): the site's hidden screen-share Monte Carlo solver, run on the 63 clean Tycoon boards with its "bourgeois" seat priors, gives an estimate on only 38. On those it ties the fork (19.3% vs 19.5% MAPE, CI −5.4 to +4.7). It fails on 23 of 36 boards with a per-item average clue, because it keeps at most 192 sampled geometries and needs one to fit every clue exactly. Its manual tab is a combination finder, not an estimator. Nothing here calls for an app change.
+
+---
+
 # Handoff: benchmark reconciliation and revised improvement plan
 
 **Describes:** `integration/evidence-ui` at commit **`e93285c`**, the parent of the commit that updates this file. App code is unchanged since `23d7da9`. This change is research only. It adds `docs/improvement-plan/RECONCILIATION.md` and `tools/solver_comparison/reconcile.py`, adds Tycoon-room results, revises PLAN.md, and adds a `TIER` override to the two bench scripts. No app code changed. Branch: `claude/project-thread-0iwh3b`.
