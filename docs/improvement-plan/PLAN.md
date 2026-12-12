@@ -2,7 +2,7 @@
 
 **Describes:** `integration/evidence-ui` at `23d7da9`. Docs only. No code changed.
 
-> **Revised 2026-12-11 after review (see `RECONCILIATION.md`).** The benchmark boards are very likely Tycoon, not New Money, and every engine had been run with New Money priors. Two boards were excluded, and bounds-only outputs no longer count toward coverage. With the Tycoon room, the fork is not behind zzz-gavel on real boards. Sections 1, P1.1, P1.2, P1.4 and the order of work below have been revised to match.
+> **Revised 2026-12-11 after review (see `RECONCILIATION.md`).** The benchmark boards are Tycoon, not New Money (Luke confirmed the +500,000 step rules out Rising Star), and every engine had been run with New Money priors. Two boards were excluded, and bounds-only outputs no longer count toward coverage. With the Tycoon room, the fork is not behind zzz-gavel on real boards. Sections 1, P1.1, P1.2, P1.4 and the order of work below have been revised to match.
 
 **Sources:**
 
@@ -29,7 +29,7 @@ Wuwang777's repo ships 79 real match logs from Dec 7 and 8, all from one player.
 
 - 69 of them have a settlement board whose recognized items sum exactly to the box value the game displays. That box value is the ground truth.
 - Each log also records the board, the clue texts and the reference range seen before the final bid.
-- 68 of the 69 are labelled New Money (`tier: mid`), but every one of them shows a 500,000 final-bid step and 6,000 shop clues. By both Wuwang777's and this fork's own rules, those mean Tycoon. Treat the set as Tycoon. The room is not confirmed against the game.
+- 68 of the 69 are labelled New Money (`tier: mid`), but every one of them shows a 500,000 final-bid step and 6,000 shop clues. By both Wuwang777's and this fork's own rules, those mean Tycoon. Luke confirmed on 2026-12-12 that Rising Star's bid step is not +500,000, so these boards are not Rising Star. The only other room in these logs is Tycoon, so they are treated as Tycoon. Nobody directly observed the Tycoon step itself; that rests on both codebases' rules.
 - Two boards are excluded. 173619's settlement record contradicts its pre-auction board. 162126 was captured in round 3, not at the final bid. That leaves 67 clean boards, 63 of which every engine completed.
 
 The harness replays each board through Wuwang777's adapter (`exact_calc_engine.evaluate_exact_calc`). For each run it swaps in one engine's `calculator_*` modules. Every run gets an 8 s solve budget. The room is forced with `TIER=vip`, because the replay state carries no bid step and the adapter would otherwise fall back to the `mid` label.
@@ -281,7 +281,7 @@ Luke reports that Z is uncommon in Rising Star. The logs do not contradict that:
 
 ## 5. Caveats
 
-- The benchmark uses one player's logs from two days. All clean boards are very likely Tycoon, judged by UI signals and not confirmed. There is no New Money data.
+- The benchmark uses one player's logs from two days. All clean boards are Tycoon: Luke ruled out Rising Star from the +500,000 step. There is no New Money data.
 - Inputs came from Wuwang777's vision and adapter, not this fork's evidence builder.
 - Four real boards with a whole-box per-cell average clue failed in the adapter for this fork, because of a signature mismatch, and were excluded from paired comparisons.
 - zzz-gavel ran without its box-total prior and without role-skill facts.

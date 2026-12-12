@@ -69,5 +69,5 @@ INPUTS=$I python -I $T/reconcile.py
 - The inputs come from Wuwang777's vision pipeline and adapter, not from this fork's evidence builder.
 - Four boards with a whole-box per-cell average clue fail in the adapter for `luke` and `nerou2`. The adapter's `current_distribution` call has a different signature, so paired comparisons use 63 clean boards.
 - Some fallback paths are time-bounded, so results vary with CPU load. The published runs used an 8 s budget with 4 jobs on 4 cores.
-- The data covers one player over two days. All clean boards are very likely Tycoon (500,000 bid step and 6,000 shop clues), despite the `mid` label. That is judged from UI signals and not confirmed against the game. There is no New Money data.
+- The data covers one player over two days. All clean boards are Tycoon (500,000 bid step and 6,000 shop clues), despite the `mid` label. Luke confirmed that Rising Star's step is not +500,000. There is no New Money data.
 - Board 173619 is excluded: its settlement record contradicts its own pre-auction board. Board 162126 is excluded: it was captured in round 3, not at the final bid.

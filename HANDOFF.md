@@ -14,7 +14,7 @@ If that prints any commit, code has changed since this handoff was written. Re-v
 
 An independent Codex review found four problems in the solver benchmark behind PLAN.md. All four were confirmed:
 
-1. The 68 logs labelled New Money all show Tycoon signals: a 500,000 bid step and 6,000 shop clues. Every engine had been run with New Money priors. The set is now treated as Tycoon. This is not confirmed against the game.
+1. The 68 logs labelled New Money all show Tycoon signals: a 500,000 bid step and 6,000 shop clues. Every engine had been run with New Money priors. The set is now treated as Tycoon. Luke confirmed on 2026-12-12 that Rising Star's bid step is not +500,000, so these boards are not Rising Star. The only other room in these logs is Tycoon, so they are treated as Tycoon. Nobody directly observed the Tycoon step itself; that rests on both codebases' rules.
 2. Board 173619's settlement record contradicts its own pre-auction board. It is excluded.
 3. Nine fork results were bounds, not distributions, and had counted as coverage hits. Coverage now uses probabilistic outputs only.
 4. Board 162126 was captured in round 3, not at the final bid. It is excluded.

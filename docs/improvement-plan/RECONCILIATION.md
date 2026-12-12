@@ -8,7 +8,7 @@ Reproduce: `python -I tools/solver_comparison/reconcile.py`. Its output is saved
 
 ## 1. Findings
 
-### 1.1 The 68 "New Money" boards are very likely Tycoon
+### 1.1 The 68 "New Money" boards are Tycoon
 
 Wuwang777 labels 68 of the 69 settled logs `tier: mid` (New Money). Every one of those 68 logs records three in-game signals that both codebases read as Tycoon:
 
@@ -20,7 +20,7 @@ Wuwang777 labels 68 of the 69 settled logs `tier: mid` (New Money). Every one of
 
 The one `vip` log also shows the 6,000 clue price. The `mid` label is the adapter's default: `exact_calc_engine.evaluate_exact_calc` falls back to the log's `tier` when its state has no bid step. The benchmark's replay state had no bid step, so **every engine was run with New Money priors** on what look like Tycoon boards. zzz-gavel was also given `新贵`.
 
-**Uncertainty kept:** the signals are UI readings that the two codebases interpret identically, but nobody has checked them against the game for these matches. Results are reported under both room assumptions. Tycoon is the primary case.
+**Confirmation:** Luke confirmed on 2026-12-12 that Rising Star's bid step is not +500,000, so these boards are not Rising Star. The only other room in these logs is Tycoon, so they are treated as Tycoon. Nobody directly observed the Tycoon step itself; that rests on both codebases' rules. The New Money results are kept only as a record of the old runs.
 
 ### 1.2 Board 173619 has an unreliable settlement record
 
@@ -97,7 +97,7 @@ With little evidence, the fork's Tycoon prior overestimates these boxes badly (m
 
 ## 5. What is still uncertain
 
-- **Room identity.** It rests on UI signals, not on a confirmed room name. Luke can settle it from memory of how that room looks: 6,000 shop clues and +500,000 final-bid steps.
+- **Room identity.** Ruled out as Rising Star by Luke (the step there is not +500,000). Tycoon is inferred, since Tycoon's +500,000 step was not directly observed.
 - **Reference semantics.** L as a hard minimum holds on every clean board. Nobody has verified how the game computes L or U.
 - **One player and two days.** There are no New Money boards at all, so nothing here measures New Money accuracy.
 - **Time-bounded fallbacks.** Results move by a point or two between runs under CPU load.
