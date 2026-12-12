@@ -1,3 +1,39 @@
+# Handoff: settlement dataset from screenshots (first Rising Star data)
+
+**Describes:** branch `claude/project-thread-46iy12` at commit **`e7e7468`**, the parent of the commit that updates this file. That commit adds only `tools/settlement_dataset/`. **No app code changed** since `23d7da9`.
+
+**Staleness check:**
+
+```sh
+git log --oneline e7e7468..HEAD -- . ':!HANDOFF.md'
+```
+
+If that prints any commit, things have changed since this was written. If `e7e7468` is not an ancestor of `HEAD`, this file does not describe your branch.
+
+## What this change is
+
+`tools/settlement_dataset/` holds a compact dataset of 27 settlement screens from the event's first day (2026-12-06), 15 Rising Star and 12 Tycoon. It also holds the script that read them with the app's own reader, and an analysis against the priors. **Start with its README.** The data is in `data/` as JSON (one board per line) and two CSVs. No images are stored.
+
+- All 27 receipts were read. 26 boards have items whose catalog prices sum to the box value: 10 from sprite matches alone, and 16 with a few cells filled from the receipt. 1 board is partial.
+- Inferred items carry `inferred_from_receipt`. On boards marked `inferred_ambiguous`, trust the value and grade, not the item ids.
+
+## Findings to act on
+
+1. **Rising Star prior.** Real boxes are worth more than `calculator-50000.npz` expects: median 2.76M against 1.77M, PIT 0.69. They occupy about 103 cells against 60 in the bank. Z is rare (2 of 14 boards, never 2), while the bank has Z on 50% of boards. The `ROOMS[50000]` clamps (S 2–10, Z 0–1) contain every board. Feeds PLAN P1.2; keep Z tight in Rising Star.
+2. **Tycoon prior.** PIT is 0.87 here and 0.76 on the Wuwang logs. The bank is too low there as well.
+3. **No board exceeds `USUAL_TOP`** (8M and 12M) in this sample.
+4. **F9 is answered by the receipts.** Each losing seat gets floor(0.25 × (winning bid − box value)), not split. Its displayed net also subtracts its own entry fee and clue spend. 3 of 33 loser slots got nothing, for a reason the screen does not show. `clue_value.final_payoff` subtracts one bid step before taking 25%, and the receipts contradict that. Fix it (with a test) before unblocking F1.
+5. The solver benchmark cannot run on settlement screens, which lack the pre-final-bid state. Capture final-auction screens to benchmark Rising Star.
+
+## Do not do
+
+- Do not treat 14 and 12 boards from one day as final priors. Use them to validate or weight the banks, and re-check after balance changes.
+- Do not touch the `english-ocr` branch.
+
+---
+
+# Previous handoff (still valid for app code)
+
 # Handoff: improvement plan from the real-data solver comparison
 
 **Describes:** `integration/evidence-ui` at commit **`db976f1`**, the parent of the commit that updates this file. App code is unchanged since `23d7da9`. Since then, PR #2 added `docs/improvement-plan/PLAN.md`. This change adds `tools/solver_comparison/`, the benchmark scripts and raw results behind the plan. No app code changed. Branch: `claude/project-thread-0iwh3b`.
