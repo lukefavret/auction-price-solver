@@ -43,7 +43,8 @@ for f in sorted(glob.glob(os.path.join(WR, 'backtest_data', '**', '*_log.json'),
         elif k != 'unknown' and 'value' in c: clues.append(c)
     full_cats = sorted(set(full_cats)); full_qs = sorted(set(full_qs))
     ref = (pre['est_low'], pre['est_high']) if pre.get('est_low') and pre.get('est_high') else None
-    session = '富豪' if d.get('tier') == 'vip' else '新贵'
+    tier = os.environ.get('TIER') or d.get('tier')
+    session = '富豪' if tier == 'vip' else '新贵'
     rr = revealed_range(cat, GameState(session=session, blocks=blocks, clues=clues, full_categories=full_cats, full_qualities=full_qs, rotate_ok=False))
     st = GameState(session=session, blocks=blocks, clues=clues, ref_range=ref, black_cells=b.get('unknown_cells'), full_categories=full_cats, full_qualities=full_qs, rotate_ok=False)
     t0 = time.perf_counter(); r = estimate(cat, st, seed=1); dt = time.perf_counter() - t0

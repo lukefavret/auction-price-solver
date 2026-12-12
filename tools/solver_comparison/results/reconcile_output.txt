@@ -1,0 +1,46 @@
+== room signals (tier label, signals) over 69 settled logs
+   ('mid', 'step500', 'price_hi', 'off_grid_bid') 68
+   ('vip', 'price_hi') 1
+== excluded
+   162126_log.json - pre-auction snapshot is round 3 buy, not the final bid
+   173619_log.json - settled board contradicts the pre-auction board (fewer cells or grades than were already visible)
+
+== room: as logged (New Money); clean boards every engine completed: 63
+  w       MAPE 0.228 med 0.218 bias -0.035 cov80 all 27/63 | probabilistic only 27/63 (bounds-only 0, zero-width 4)
+  nerou2  MAPE 0.273 med 0.213 bias -0.015 cov80 all 34/63 | probabilistic only 26/55 (bounds-only 8, zero-width 7)
+  luke    MAPE 0.281 med 0.213 bias +0.000 cov80 all 34/63 | probabilistic only 26/55 (bounds-only 8, zero-width 7)
+  gavel   MAPE 0.187 med 0.155 bias -0.111 cov80 all 45/63 | probabilistic only 45/63 (bounds-only 0, zero-width 0)
+  luke-gavel: +0.094 95%CI [+0.028,+0.172] luke better on 26/63
+  luke-w: +0.053 95%CI [-0.006,+0.121] luke better on 29/63
+  w-gavel: +0.041 95%CI [+0.004,+0.081] w better on 27/63
+  luke-nerou2: +0.008 95%CI [-0.013,+0.037] luke better on 8/63
+    fork bounds-only: n=8 fork 0.353 gavel 0.187 excess 1.33
+    fork collapsed: n=7 fork 0.466 gavel 0.125 excess 2.39
+    fork grouped fallback: n=21 fork 0.287 gavel 0.220 excess 1.41
+    fork sampler: n=27 fork 0.206 gavel 0.177 excess 0.80
+    total excess 5.93
+
+== room: Tycoon; clean boards every engine completed: 63
+  w       MAPE 0.232 med 0.191 bias +0.101 cov80 all 35/63 | probabilistic only 35/63 (bounds-only 0, zero-width 3)
+  nerou2  MAPE 0.200 med 0.171 bias +0.041 cov80 all 42/63 | probabilistic only 33/54 (bounds-only 9, zero-width 1)
+  luke    MAPE 0.179 med 0.160 bias +0.047 cov80 all 42/63 | probabilistic only 35/56 (bounds-only 7, zero-width 1)
+  gavel   MAPE 0.206 med 0.166 bias -0.147 cov80 all 44/63 | probabilistic only 44/63 (bounds-only 0, zero-width 0)
+  luke-gavel: -0.026 95%CI [-0.074,+0.022] luke better on 33/63
+  luke-w: -0.052 95%CI [-0.092,-0.012] luke better on 40/63
+  w-gavel: +0.026 95%CI [-0.034,+0.087] w better on 32/63
+  luke-nerou2: -0.021 95%CI [-0.048,+0.001] luke better on 8/63
+    fork bounds-only: n=7 fork 0.163 gavel 0.173 excess -0.07
+    fork collapsed: n=1 fork 0.000 gavel 0.102 excess -0.10
+    fork grouped fallback: n=28 fork 0.176 gavel 0.238 excess -1.73
+    fork sampler: n=27 fork 0.194 gavel 0.185 excess 0.26
+    total excess -1.65
+
+== reference range on clean boards
+  with L and U 66 true>=L 66 true>U 8
+  Z on settled board 53 of 67
+
+== synthetic set; layouts from excluded boards dropped
+  as logged (New Money) sparse n=67: w 0.262 cov 40/67 | nerou2 0.268 cov 37/67 | luke 0.268 cov 37/67 | gavel 0.374 cov 63/67
+  as logged (New Money) rich n=67: w 0.169 cov 36/67 | nerou2 0.208 cov 37/67 | luke 0.208 cov 37/67 | gavel 0.198 cov 58/67
+  Tycoon sparse n=67: w 0.417 cov 40/67 | nerou2 0.553 cov 28/67 | luke 0.553 cov 28/67 | gavel 0.280 cov 61/67
+  Tycoon rich n=67: w 0.215 cov 35/67 | nerou2 0.260 cov 40/67 | luke 0.261 cov 40/67 | gavel 0.220 cov 56/67

@@ -1,6 +1,6 @@
 # Solver comparison benchmark (2026-12-11)
 
-These scripts produced the numbers in `docs/improvement-plan/PLAN.md`. They compare this fork's estimator with three other solvers on real settled auctions. Raw outputs are in `results/`.
+These scripts produced the numbers in `docs/improvement-plan/PLAN.md` and `RECONCILIATION.md`. **Run every engine with `TIER=vip`.** The logs are labelled New Money, but their bid step and clue prices say Tycoon, and the replay state carries no bid step for the adapter to infer the room from. See `RECONCILIATION.md`. They compare this fork's estimator with three other solvers on real settled auctions. Raw outputs are in `results/`.
 
 The scripts are analysis tools, not part of the app. Nothing in the app imports them.
 
@@ -41,9 +41,12 @@ The Wuwang777 adapter imports these packages, even though the benchmark does no 
 | `audit.py` | Splits the fork's extra error over zzz-gavel by sampler outcome (collapsed, fallback, none or sampler) and by Z count |
 | `diag.py WUWANG_ROOT FORK_ROOT LOGS...` | Instruments `solve_board` on chosen boards: layouts, draws, layout ESS, attempts, stop reason, room limits |
 | `prior.py` | Compares the fork's 50,000-room bank with real settled boards: grade counts, cells and sizes |
-| `base.py` | Naive baselines (room median, leave-one-out mean) |
+| `base.py` | Naive baselines (room median, leave-one-out mean). Superseded: it filters on the `mid` label. |
+| `reconcile.py` | The current scorer. Excludes inconsistent and non-final boards, shows room signals per log, scores both room assumptions, and separates bounds-only outputs from coverage. Output in `results/reconcile_output.txt`. |
 
-`RESULTS` sets the results directory; it defaults to `results/`. `INPUTS` sets the input directory. `FORK` sets this repo's root.
+`RESULTS` sets the results directory; it defaults to `results/`. `INPUTS` sets the input directory. `FORK` sets this repo's root. `TIER` (`mid` or `vip`) overrides the room in `bench.py` and `gavel_bench.py`.
+
+Result files: `real_*.jsonl`, `gavel.json`, `syn_*.jsonl` and `gavel_synth.json` used the logged `mid` room. The `*_vip` files used Tycoon and are the primary results. `audit.py`, `pair.py` and `prior.py` predate the reconciliation and read the `mid` files.
 
 ## Reproduce
 
@@ -51,19 +54,20 @@ The Wuwang777 adapter imports these packages, even though the benchmark does no 
 sh tools/solver_comparison/fetch_inputs.sh
 I=~/.cache/solver_comparison; T=tools/solver_comparison
 for b in w luke nerou2; do
-  OPENBLAS_NUM_THREADS=1 python -I $T/bench.py $b $I/zzz-auction . $I/nerou2 8 /tmp/real_$b.jsonl
+  TIER=vip OPENBLAS_NUM_THREADS=1 python -I $T/bench.py $b $I/zzz-auction . $I/nerou2 8 $T/results/real_${b}_vip.jsonl
 done
-python -I $T/gavel_bench.py $I/zzz-gavel $I/zzz-auction /tmp/gavel.json
-python -I $T/an.py /tmp/real_*.jsonl
+TIER=vip python -I $T/gavel_bench.py $I/zzz-gavel $I/zzz-auction $T/results/gavel_vip.json
+INPUTS=$I python -I $T/reconcile.py
 ```
 
-Copy outputs into `results/` under the same names before running `pair.py` or `audit.py`.
+`bench.py` appends, so delete old output files first.
 
 ## Known limits
 
 - The zzz-gavel results were refreshed on 2026-12-11 after a review fix to `gavel_bench.py`. It now passes fully revealed items as catalog ids, gives dashed items unknown dimensions, and turns "show all items of a category or grade" clues into `full_categories` and `full_qualities`. gavel's real-board MAE went from 21.8% to 20.4%. The synthetic results did not change.
 
 - The inputs come from Wuwang777's vision pipeline and adapter, not from this fork's evidence builder.
-- Four boards with a whole-box per-cell average clue fail in the adapter for `luke` and `nerou2`. The adapter's `current_distribution` call has a different signature, so paired comparisons use 65 boards.
+- Four boards with a whole-box per-cell average clue fail in the adapter for `luke` and `nerou2`. The adapter's `current_distribution` call has a different signature, so paired comparisons use 63 clean boards.
 - Some fallback paths are time-bounded, so results vary with CPU load. The published runs used an 8 s budget with 4 jobs on 4 cores.
-- The data covers one player over two days, and 68 of the 69 settled boards are from New Money. Board 173619 has a misread board, with 2 phantom Z items, and an inconsistent L.
+- The data covers one player over two days. All clean boards are Tycoon (500,000 bid step and 6,000 shop clues), despite the `mid` label. Luke confirmed that Rising Star's step is not +500,000. There is no New Money data.
+- Board 173619 is excluded: its settlement record contradicts its own pre-auction board. Board 162126 is excluded: it was captured in round 3, not at the final bid.
