@@ -42,6 +42,7 @@ The Wuwang777 adapter imports these packages, even though the benchmark does no 
 | `diag.py WUWANG_ROOT FORK_ROOT LOGS...` | Instruments `solve_board` on chosen boards: layouts, draws, layout ESS, attempts, stop reason, room limits |
 | `prior.py` | Compares the fork's 50,000-room bank with real settled boards: grade counts, cells and sizes |
 | `base.py` | Naive baselines (room median, leave-one-out mean). Superseded: it filters on the `mid` label. |
+| `zzzcalc/` | Runs zzzauctioncalc.com's screen-share solver and manual search on the clean boards. See `zzzcalc/README.md`. |
 | `reconcile.py` | The current scorer. Excludes inconsistent and non-final boards, shows room signals per log, scores both room assumptions, and separates bounds-only outputs from coverage. Output in `results/reconcile_output.txt`. |
 
 `RESULTS` sets the results directory; it defaults to `results/`. `INPUTS` sets the input directory. `FORK` sets this repo's root. `TIER` (`mid` or `vip`) overrides the room in `bench.py` and `gavel_bench.py`.
