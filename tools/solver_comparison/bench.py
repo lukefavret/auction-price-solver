@@ -40,7 +40,7 @@ with open(out, 'a') as fo:
         t0 = time.perf_counter(); err = None; res = None
         try:
             res = ece.evaluate_exact_calc(engine, state, d.get('text_clues') or [], agent_mode=d.get('agent_mode') or 'general',
-                                          max_round=mr, tier=d.get('tier') or 'mid')
+                                          max_round=mr, tier=os.environ.get('TIER') or d.get('tier') or 'mid')
         except Exception as e:
             err = f'{type(e).__name__}: {e}'[:300]
         dt = time.perf_counter() - t0
