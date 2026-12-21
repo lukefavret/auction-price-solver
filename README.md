@@ -1,6 +1,8 @@
 # Zenless Zone Zero Auction Solver
 
-Pre-emptive note: If you actually want to win the auction minigame, I wouldn't recommend using a solver. I have a higher success rate without external tools. They can be useful for teaching you to think more probabilistically, however.
+I worked on this fork for fun, largely because I found the underlying problem more interesting than the minigame itself. Ironically, I have a higher success rate playing without a solver. I do think these tools can be useful for learning to reason probabilistically about incomplete information, though.
+
+
 **[Luke Favret](https://github.com/lukefavret) maintains this English fork of [Nerou2’s Auction Price Calculator (拍卖价格计算)](https://github.com/Nerou2/auction-price-solver).** Nerou2 built the original Windows overlay, board recognition, and valuation engine. [原版中文说明](https://github.com/Nerou2/auction-price-solver/blob/06f729ce0f24a28b5867949737fe49e2df873a78/README.md)
 
 The overlay reads the visible items and clues in a *Zenless Zone Zero* auction, estimates the warehouse value, and suggests how much to spend on clues. You place every bid in the game.
