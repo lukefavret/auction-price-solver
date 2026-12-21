@@ -8,7 +8,7 @@ import math
 from pathlib import Path
 import highspy
 import numpy as np
-from clue_value import max_clue_bid
+from clue_value import loser_share, max_clue_bid
 from clue_context import known_state, role_covers, miyabi_reveal_turn, regress, crossfit, payoff
 from clue_prices import covered
 from clue_rules import GRADES, CATEGORIES, rule, reveals_more, personal_exhausted, novelty
@@ -1930,9 +1930,9 @@ def final_quote(interval,caption,entry,final,spent,wallet,center=None,*,samples=
     if highest and final.get('leading') is False:
         if samples is not None:
             values,weights,_=samples
-            compensation=float(np.average(np.maximum(highest-values,0),weights=weights))/4
+            compensation=float(np.average(loser_share(highest,values),weights=weights))
         elif interval[0]==interval[1]:
-            compensation=max(0,highest-projected)/4
+            compensation=loser_share(highest,projected)
         if compensation>0:
             info+=f'\n当前最高价成交，落拍预计补偿 {round(compensation):,}'
     # Winning must yield positive net profit and beat the alternative of passing.

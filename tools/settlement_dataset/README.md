@@ -2,7 +2,7 @@
 
 A compact, machine-readable record of 27 settlement screens, 15 from Rising Star and 12 from Tycoon, read with this app's own screen reader. No images are stored here.
 
-Rising Star is the English name of New Money (`新贵场`, entry 50,000, `ROOMS[50000]`). Tycoon is `富豪场` (entry 100,000). **This is the first real Rising Star data in the repo.** The 68 Wuwang777 logs used before are Tycoon (see `docs/improvement-plan/RECONCILIATION.md`).
+Rising Star is the English name of New Money (`新贵场`, entry 50,000, `ROOMS[50000]`). Tycoon is `富豪场` (entry 100,000). **This is the first real Rising Star data in the repo.** The 68 Wuwang777 logs labelled New Money show Tycoon signals (see `docs/improvement-plan/RECONCILIATION.md`).
 
 ## Files
 
@@ -90,9 +90,9 @@ What this says, with only 14 and 12 boards from one day:
 
 So the observed rule is that **each losing seat receives floor(0.25 × (winning bid − box value)), not split, and its displayed net also subtracts its own entry fee and clue spend.** The winner's displayed net is only box value minus winning bid.
 
-Three loser slots (12.06, 142525, 143018) show exactly −50,000 or −56,000. Those seats got no share. The screen does not say why; one possibility is that they placed no final bid.
+Three loser slots (12.06, 142525, 143018) show exactly −50,000 or −56,000. These nets could reflect ineligible seats or additional spending. The screenshots alone cannot distinguish them. This table covers 11 overpayments with complete receipts. A twelfth (144651) lacks one loser net.
 
-`clue_value.final_payoff` currently pays losers `0.25 × max(0, bid − step − truth)`. The receipts show no `− step` term. For example, on 144300 a step deduction would make the implied spend smaller than the entry fee. This is not changed here (no production code was touched). It is evidence for closing F9 and unblocking F1.
+The old step deduction would imply spending below the entry fee on 144300. The integrated solver uses `clue_value.loser_share` for clue valuation, ranking and the final quote. It assumes eligibility on every loss. The separate F1 decision about sunk costs remains open.
 
 ## Benchmark
 
