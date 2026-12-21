@@ -5,7 +5,8 @@ from unittest.mock import patch
 import numpy as np
 
 from clue_value import DENIAL_BASIS, final_payoff, information_value, max_clue_bid
-from calculator_model import clue_bid, offers_for, state_for
+from calculator_model import clue_bid, offers_for, state_for, final_quote
+from clue_context import payoff as context_payoff
 from match import Match
 
 ROOM = 100_000
@@ -36,9 +37,39 @@ class AnalyticTests(unittest.TestCase):
         weights, paths = perfect_binary_clue()
         threshold = 600_000.
         value, _ = information_value(weights, [threshold], STEP, paths, compensation=.25)
-        without = .5*.25*max(0, threshold-STEP-0) + .5*.25*max(0, threshold-STEP-1_000_000)
-        with_clue = .5*.25*max(0, threshold-STEP-0) + .5*(1_000_000-threshold)
-        self.assertAlmostEqual(value, with_clue-without)
+        self.assertEqual(value, 200_000.)
+
+    def test_f9_receipts_and_wallet_forced_loss(self):
+        # Settlement 144300 and 143144. Both premiums are smaller than
+        # two ticks. The second share has a fractional coin to discard.
+        for bid, truth, step, share in [(2_802_600, 2_345_200, 250_000, 114_350),
+                                        (5_067_000, 4_630_850, STEP, 109_037)]:
+            with self.subTest(bid=bid):
+                for payoff in (final_payoff, context_payoff):
+                    np.testing.assert_array_equal(
+                        payoff([0, bid, 0, 0], [truth, truth, bid, bid+1], [bid], step),
+                        [share, truth-bid, 0, 0])
+                self.assertEqual(final_payoff([bid], [truth], [bid], step, budget=bid-1)[0], share)
+
+    def test_f9_round_each_loss_before_averaging(self):
+        # The two shares are 0 and 1, not 0.75 and 1.75.
+        self.assertEqual(final_payoff([0], [100], [103, 107], STEP)[0], .5)
+
+    def test_f9_final_quote_floors_before_averaging(self):
+        final = dict(highest=4_100_000, leading=False, left=3, seconds=10, step=STEP)
+        values = np.array([4_099_997, 4_099_989])
+        # Floor each outcome (0 and 2) before averaging. Rounding 1.75
+        # after taking the mean would display two coins instead of one.
+        quote = final_quote((min(values), max(values)), '', ROOM, final, 0, 10_000_000,
+                            4_099_993, samples=(values, np.ones(2), None))
+        self.assertTrue(quote.text.endswith('补偿 1'), quote.text)
+
+    def test_f9_clue_can_avoid_overpay_and_collect_share(self):
+        weights, paths = perfect_binary_clue()
+        # Half the time a 300k loss becomes a 75k payout.
+        result = max_clue_bid(weights, [300_000.], STEP, paths)
+        self.assertEqual(result.information_value, 187_500)
+        self.assertEqual(result.ceiling, 187_400)
 
     def test_uninformative_clue_has_zero_ceiling(self):
         truth = np.array([0., 1_000_000.])

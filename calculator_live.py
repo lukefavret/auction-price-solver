@@ -7,9 +7,9 @@ import logging
 import numpy as np
 
 from calculator_groups import BoardInfeasible, grouped_price_draws
-from calculator_model import (PriceDistribution, bounds, catalog_weights, current_distribution,
-                              packing_footprint, sample_key, tile_indices, with_outlines, weighted_quantiles)
-from calculator_trials import board_profiles, partial_trials, receipt_candidates
+from calculator_model import (PriceDistribution, bounds, catalog_weights, current_distribution, effective_size,
+                              packing_footprint, reference_weight, sample_key, support_warning, tile_indices, with_outlines, weighted_quantiles)
+from calculator_trials import board_profiles, catalog_mask, partial_trials, receipt_candidates
 from calculator_space import ITEMS
 
 
@@ -38,9 +38,27 @@ class SearchResult:
     reproducible: bool = False
     layout_ess: float | None = None
     mcse: float | None = None
+    rejected: tuple = ()
+    temper: int = 0
+    warning: str = ''
+    rough_mean: int | None = None
 
 
 SAMPLER_SEEDS = dict(board=53073, trials=43081, batches=48)
+
+
+def hidden_candidates(allowed, pools, facts):
+    """Do not propose hidden identities already ruled out by exact counts."""
+    possible = allowed.copy()
+    for key, _, high in facts:
+        scope, kind = key.split('/')
+        mask = catalog_mask(scope)
+        if mask is None or kind not in ('隐藏件数', '件数'):
+            continue
+        forced = 0 if kind == '隐藏件数' else sum(all(mask[i] for i in pool) for pool in pools)
+        if forced >= high:
+            possible &= ~mask
+    return tuple(np.flatnonzero(possible).tolist())
 
 
 def monte_carlo_error(values, mass, clusters=None):
@@ -97,16 +115,21 @@ class BoardSearch:
                                    layout_ess=layout_ess, mcse=mcse)
 
     def stopped(self, reason):
-        if self.result.distribution is not None:
-            self.result = replace(self.result, stop=reason)
+        self.result = replace(self.result, stop=reason)
 
 
 class SamplingSlice:
     def __init__(self, job, deadline):
         self.job, self.deadline = job, deadline
+        self.checks = 0
 
     def check(self):
         self.job.check()
+        # Subtotal dynamic programs and layout searches both poll here.
+        # Cap work in offline replay without depending on the machine clock.
+        self.checks += 1
+        if self.checks > 6000 and np.isinf(self.deadline):
+            raise TimeoutError
         if monotonic() >= self.deadline:raise TimeoutError
 
 
@@ -146,36 +169,72 @@ def sample_board(state, job, end):
         allowed &= np.array([i['q']!='Z' for i in ITEMS])
     pools = tuple(tuple(i for i in tile_indices(t) if allowed[i]) for t in state.tiles)
     if any(not pool for pool in pools):raise BoardInfeasible
-    hidden = tuple(i for i in range(len(ITEMS)) if allowed[i])
+    hidden = tuple(np.flatnonzero(allowed).tolist())
+    proposal_pool = hidden
+    area_hint = None
+    fixed_count = next((lo for key,lo,hi in facts if key=='全部/件数' and lo==hi), None)
+    if fixed_count and fixed_count > len(pools) and all(w and h for _,_,w,h in space.anchors):
+        missing = fixed_count - len(pools)
+        area_hint = (space.used + 2*missing, 2*np.sqrt(missing))
     weights = catalog_weights(sample_key(state))
     # Draw a plausible catalog mix per batch. Its average is the room catalog;
     # only picks satisfying the actual observations enter the final histogram.
     concentration = len(weights)*weights/weights.sum()
     rng = np.random.default_rng(SAMPLER_SEEDS['board'])
-    def draw_weights():
-        return np.maximum(rng.dirichlet(concentration),np.finfo(float).tiny)
+    temper = 0
+    rejected = {}
+    def draw_weights(flatten=False):
+        proposal = np.maximum(rng.dirichlet(concentration),np.finfo(float).tiny)
+        if flatten:
+            proposal = np.sqrt(proposal)
+            proposal /= proposal.sum()
+        return proposal
     has_price = any(key.split('/')[1] in ('每格均价','单件均价','总价') for key,_,_ in facts)
     values, masses, red_counts, layout_masses, clusters = [], [], [], [], []
     control = SamplingSlice(job, min(end-.2,monotonic()+max(.25,min(3.,(end-monotonic())*.35))))
+    # Offline replay uses a fixed amount of work, independent of machine speed.
+    offline = np.isinf(end)
+    if offline:
+        control.deadline = end
     cap = getattr(job, 'max_attempts', None)
     for attempt in range(SAMPLER_SEEDS['batches']):
         if cap is not None and attempt >= cap:
             job.stopped('attempt cap')
             return
+        if (not temper and values and job.result.distribution is None
+                and (attempt >= 24 or control.checks >= 3000)):
+            # Restart with flatter catalog weights. Never mix draws from
+            # different priors or relax a single observation.
+            temper = 1
+            proposal_pool = hidden_candidates(allowed, pools, facts)
+            values, masses, red_counts, layout_masses, clusters = [], [], [], [], []
         try:
             control.check()
-            profiles = board_profiles(floors,area,8,rng,widths)
-            if not len(profiles):raise BoardInfeasible
-            trials = partial_trials(space.anchors,pools,hidden,facts,profiles,draw_weights(),(),
+            if area_hint:
+                profiles, correction = board_profiles(floors,area,8,rng,widths,area_hint=area_hint)
+            else:
+                profiles = board_profiles(floors,area,8,rng,widths)
+            if not len(profiles):
+                raise BoardInfeasible
+            trials = partial_trials(space.anchors,pools,proposal_pool,facts,profiles,draw_weights(temper),(),
                                    conditional=True, board_only=True, domain=(floors,widths), history=space.bottom_history, seed=SAMPLER_SEEDS['trials']+attempt,
-                                   subtotals=(1,2,0)[attempt%3] if has_price else 0,control=control,adjust_red=True)
+                                   subtotals=(1,2,0)[attempt%3] if has_price else 0,control=control,adjust_red=True,rejections=rejected)
         except TimeoutError:
-            job.stopped('deadline')
+            job.stopped('work cap' if offline else 'deadline')
             break
-        if trials is None:continue
+        if trials is None:
+            if not job.result.distribution:
+                job.result = replace(job.result, attempts=attempt+1, rejected=tuple(rejected.items()),
+                                     temper=temper, warning=job.result.warning or 'no accepted draws')
+            continue
         totals, batches, mass, reds = trials
-        valid = np.isfinite(mass) & (mass>0)
-        if not valid.any():continue
+        if area_hint:
+            mass = mass * correction[batches]
+        mass = mass * reference_weight(totals, state.reference)
+        valid = np.isfinite(totals) & np.isfinite(mass) & (mass>0)
+        if not valid.any():
+            rejected['invalid mass'] = rejected.get('invalid mass', 0) + len(mass)
+            continue
         red_counts.append(reds[valid])
         values.append(totals[valid])
         masses.append(mass[valid])
@@ -183,45 +242,60 @@ def sample_board(state, job, end):
         layout_masses.extend(np.bincount(batches[valid], weights=mass[valid]))
         m = np.asarray(layout_masses)
         layouts = int(np.count_nonzero(m))
-        layout_ess = float(m.sum()**2/(m@m))
-        job.publish(np.concatenate(values),np.concatenate(masses),'本盘组合推演',layouts,np.concatenate(red_counts),
+        layout_ess = effective_size(m)
+        outcomes, odds = np.concatenate(values), np.concatenate(masses)
+        odds /= odds.max()
+        warning = support_warning(outcomes, odds, layout_ess)
+        if warning:
+            job.result = SearchResult(layouts=layouts, draws=len(outcomes), attempts=attempt+1,
+                                      layout_ess=layout_ess, rejected=tuple(rejected.items()),
+                                      temper=temper, warning=warning,
+                                      default_overruled=job.result.default_overruled)
+            continue
+        job.publish(outcomes,odds,'本盘组合推演',layouts,np.concatenate(red_counts),
                     attempts=attempt+1,reproducible=True,clusters=np.concatenate(clusters),layout_ess=layout_ess)
+        job.result = replace(job.result, rejected=tuple(rejected.items()), temper=temper)
         # Once sampling succeeds, spend the remaining budget improving it.
         control.deadline = end-.2
         if layout_ess >= 64:
             job.stopped('converged')
             return
     if job.result.distribution is not None:
+        job.result = replace(job.result, rejected=tuple(rejected.items()))
         if job.result.stop == 'running':job.stopped('exhausted')
         return
 
     # Tight receipts can make random proposals too rare. Find legal group
     # configurations, then sample interchangeable values within each one.
+    job.result = replace(job.result, stop=job.result.stop or 'exhausted', rejected=tuple(rejected.items()),
+                         temper=temper, warning=job.result.warning or 'no accepted draws')
     scenarios = {}
     profiles = board_profiles(floors,area,12,rng,widths)
-    for profile in profiles:
+    for profile in (profiles[:4] if offline else profiles):
         job.check()
         remaining = end-monotonic()
         if remaining<.35:break
         try:
             draw = grouped_price_draws(space.anchors,pools,hidden,state.rows,facts,draw_weights(),
-                                       int(profile.sum()), min(end-.15,monotonic()+3.8),rng,(floors,widths),space.bottom_history)
+                                       int(profile.sum()), end if offline else min(end-.15,monotonic()+3.8),rng,(floors,widths),space.bottom_history)
         except BoardInfeasible:
             # Failure inside a visually estimated footprint does not disprove
             # the receipts. Keep the preliminary estimate until new evidence.
             if widths[-1]==0 or floors!=space.right_edges:return
             raise
         if draw is None:continue
-        signature, totals, mass, reds = draw
+        signature, totals, mass, _ = draw
         if signature in scenarios:continue
-        scenarios[signature] = totals, mass, reds
-        outcomes, odds, red_array = map(np.concatenate,zip(*scenarios.values()))
-        # The grouped fallback is bounded by wall-clock time inside each draw,
-        # so its intermediate results are not reproducible from a seed alone.
-        groups = np.concatenate([np.full(len(v[0]), i) for i, v in enumerate(scenarios.values())])
-        job.publish(outcomes,odds,'可行摆放粗估',len(scenarios),red_array,attempts=len(scenarios),
-                    reproducible=False,clusters=groups)
-    job.stopped('fallback')
+        valid = np.isfinite(totals) & np.isfinite(mass) & (mass > 0)
+        if not valid.any():continue
+        odds = mass[valid] * reference_weight(totals[valid], state.reference)
+        scenarios[signature] = totals[valid], odds
+        outcomes, odds = map(np.concatenate, zip(*scenarios.values()))
+        # A feasible grouping is useful as a point estimate, but hundreds
+        # of draws from a single configuration do not justify probabilities.
+        mean = round(float(np.average(outcomes, weights=odds)))
+        job.result = replace(job.result, rough_mean=mean, band=job.limits,
+                             stop='fallback', reproducible=False)
 
 
 class LiveForecast:

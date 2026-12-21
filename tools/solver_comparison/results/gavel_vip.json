@@ -1,0 +1,1942 @@
+[
+{
+"scenario": null,
+"file": "233817_log.json",
+"true": 3824100,
+"ref": [
+1237019,
+9591000
+],
+"revealed_range": [
+1028700,
+9591000
+],
+"ev": 3275143,
+"p10": 2025750,
+"p90": 4878700,
+"ess": 1234,
+"relax": 2,
+"secs": 0.39,
+"ev_noref": 3275058,
+"nclues": 3,
+"nexact": 0,
+"full_cats": [
+"战术装备",
+"音像文件"
+],
+"full_qs": [],
+"ntext": 6
+},
+{
+"scenario": null,
+"file": "001923_log.json",
+"true": 4998650,
+"ref": [
+618200,
+3157150
+],
+"revealed_range": [
+612800,
+2937150
+],
+"ev": 2502641,
+"p10": 1256650,
+"p90": 4328400,
+"ess": 1628,
+"relax": 0,
+"secs": 0.28,
+"ev_noref": 2502640,
+"nclues": 2,
+"nexact": 0,
+"full_cats": [],
+"full_qs": [],
+"ntext": 2
+},
+{
+"scenario": null,
+"file": "002215_log.json",
+"true": 3293450,
+"ref": [
+1929832,
+16310950
+],
+"revealed_range": [
+1702850,
+6739600
+],
+"ev": 2458420,
+"p10": 2080900,
+"p90": 2914150,
+"ess": 880,
+"relax": 2,
+"secs": 0.29,
+"ev_noref": 2457956,
+"nclues": 4,
+"nexact": 3,
+"full_cats": [
+"日用服饰",
+"珠宝饰品"
+],
+"full_qs": [],
+"ntext": 9
+},
+{
+"scenario": null,
+"file": "002725_log.json",
+"true": 4819600,
+"ref": [
+2081500,
+9526550
+],
+"revealed_range": [
+2081300,
+9527000
+],
+"ev": 4710345,
+"p10": 3086250,
+"p90": 6936250,
+"ess": 20000,
+"relax": 0,
+"secs": 0.27,
+"ev_noref": 4710345,
+"nclues": 0,
+"nexact": 0,
+"full_cats": [
+"工业物资",
+"收藏纪念",
+"珠宝饰品"
+],
+"full_qs": [],
+"ntext": 5
+},
+{
+"scenario": null,
+"file": "003014_log.json",
+"true": 11561500,
+"ref": null,
+"revealed_range": [
+4138250,
+23947500
+],
+"ev": 6416476,
+"p10": 5375800,
+"p90": 7652050,
+"ess": 1720,
+"relax": 0,
+"secs": 0.31,
+"ev_noref": 6416476,
+"nclues": 2,
+"nexact": 1,
+"full_cats": [
+"工业物资",
+"战术装备",
+"收藏纪念",
+"珠宝饰品",
+"音像文件"
+],
+"full_qs": [],
+"ntext": 12
+},
+{
+"scenario": null,
+"file": "003910_log.json",
+"true": 4321450,
+"ref": [
+2837300,
+56248800
+],
+"revealed_range": [
+2674300,
+5674400
+],
+"ev": 5376756,
+"p10": 3676000,
+"p90": 7782700,
+"ess": 7263,
+"relax": 0,
+"secs": 0.28,
+"ev_noref": 5376678,
+"nclues": 2,
+"nexact": 1,
+"full_cats": [],
+"full_qs": [],
+"ntext": 6
+},
+{
+"scenario": null,
+"file": "004404_log.json",
+"true": 4896300,
+"ref": [
+1636300,
+12371650
+],
+"revealed_range": [
+1488200,
+12670250
+],
+"ev": 3853159,
+"p10": 2492450,
+"p90": 5512100,
+"ess": 5639,
+"relax": 0,
+"secs": 0.33,
+"ev_noref": 3853159,
+"nclues": 2,
+"nexact": 6,
+"full_cats": [
+"收藏纪念",
+"日用服饰",
+"珠宝饰品"
+],
+"full_qs": [],
+"ntext": 12
+},
+{
+"scenario": null,
+"file": "004829_log.json",
+"true": 5235100,
+"ref": [
+3439450,
+6965600
+],
+"revealed_range": [
+3424450,
+7406600
+],
+"ev": 5945375,
+"p10": 4221900,
+"p90": 8396050,
+"ess": 20000,
+"relax": 0,
+"secs": 0.26,
+"ev_noref": 5945375,
+"nclues": 0,
+"nexact": 3,
+"full_cats": [
+"战术装备",
+"珠宝饰品",
+"音像文件"
+],
+"full_qs": [],
+"ntext": 8
+},
+{
+"scenario": null,
+"file": "005950_log.json",
+"true": 3645950,
+"ref": [
+2439739,
+7082800
+],
+"revealed_range": [
+1226900,
+7812800
+],
+"ev": 3526463,
+"p10": 2439739,
+"p90": 4764650,
+"ess": 6389,
+"relax": 3,
+"secs": 0.21,
+"ev_noref": 3478982,
+"nclues": 4,
+"nexact": 1,
+"full_cats": [
+"战术装备",
+"收藏纪念",
+"珠宝饰品",
+"音像文件"
+],
+"full_qs": [],
+"ntext": 12
+},
+{
+"scenario": null,
+"file": "105102_log.json",
+"true": 10468900,
+"ref": [
+535800,
+6959250
+],
+"revealed_range": [
+331300,
+3538250
+],
+"ev": 5414083,
+"p10": 2965950,
+"p90": 8295000,
+"ess": 1504,
+"relax": 3,
+"secs": 0.29,
+"ev_noref": 5412693,
+"nclues": 3,
+"nexact": 0,
+"full_cats": [
+"工业物资",
+"日用服饰"
+],
+"full_qs": [],
+"ntext": 6
+},
+{
+"scenario": null,
+"file": "105417_log.json",
+"true": 4505100,
+"ref": [
+1922500,
+16130250
+],
+"revealed_range": [
+1822500,
+16130750
+],
+"ev": 4315180,
+"p10": 2583100,
+"p90": 6373350,
+"ess": 476,
+"relax": 2,
+"secs": 0.31,
+"ev_noref": 4315180,
+"nclues": 4,
+"nexact": 0,
+"full_cats": [
+"工业物资",
+"战术装备",
+"音像文件"
+],
+"full_qs": [],
+"ntext": 14
+},
+{
+"scenario": null,
+"file": "105901_log.json",
+"true": 9719950,
+"ref": [
+4996250,
+9842850
+],
+"revealed_range": [
+4996250,
+9842850
+],
+"ev": 7838669,
+"p10": 6146450,
+"p90": 10241050,
+"ess": 2095,
+"relax": 0,
+"secs": 0.31,
+"ev_noref": 7838669,
+"nclues": 1,
+"nexact": 0,
+"full_cats": [
+"收藏纪念",
+"音像文件"
+],
+"full_qs": [],
+"ntext": 6
+},
+{
+"scenario": null,
+"file": "110127_log.json",
+"true": 7662600,
+"ref": [
+1078100,
+11771750
+],
+"revealed_range": [
+1078100,
+12071750
+],
+"ev": 4722739,
+"p10": 2195000,
+"p90": 8047700,
+"ess": 20000,
+"relax": 0,
+"secs": 0.3,
+"ev_noref": 4722739,
+"nclues": 0,
+"nexact": 0,
+"full_cats": [],
+"full_qs": [],
+"ntext": 2
+},
+{
+"scenario": null,
+"file": "124335_log.json",
+"true": 3131350,
+"ref": [
+2801800,
+3707500
+],
+"revealed_range": [
+2169250,
+7468600
+],
+"ev": 3196338,
+"p10": 2801800,
+"p90": 3636600,
+"ess": 642,
+"relax": 3,
+"secs": 0.24,
+"ev_noref": 3178711,
+"nclues": 7,
+"nexact": 7,
+"full_cats": [
+"战术装备",
+"日用服饰",
+"珠宝饰品"
+],
+"full_qs": [],
+"ntext": 15
+},
+{
+"scenario": null,
+"file": "124822_log.json",
+"true": 8698600,
+"ref": [
+3787150,
+11418600
+],
+"revealed_range": [
+3787150,
+11418600
+],
+"ev": 7113777,
+"p10": 4811750,
+"p90": 10014500,
+"ess": 20000,
+"relax": 0,
+"secs": 0.28,
+"ev_noref": 7113777,
+"nclues": 2,
+"nexact": 2,
+"full_cats": [
+"战术装备",
+"音像文件"
+],
+"full_qs": [],
+"ntext": 7
+},
+{
+"scenario": null,
+"file": "125143_log.json",
+"true": 3694700,
+"ref": [
+426250,
+6800300
+],
+"revealed_range": [
+426250,
+6800300
+],
+"ev": 3498698,
+"p10": 1920850,
+"p90": 5493200,
+"ess": 510,
+"relax": 1,
+"secs": 0.24,
+"ev_noref": 3498698,
+"nclues": 1,
+"nexact": 0,
+"full_cats": [
+"工业物资",
+"音像文件"
+],
+"full_qs": [],
+"ntext": 6
+},
+{
+"scenario": null,
+"file": "125405_log.json",
+"true": 9623900,
+"ref": [
+3254058,
+8648900
+],
+"revealed_range": [
+2760800,
+8648900
+],
+"ev": 6734430,
+"p10": 4342400,
+"p90": 9806450,
+"ess": 11081,
+"relax": 3,
+"secs": 0.31,
+"ev_noref": 6733609,
+"nclues": 2,
+"nexact": 0,
+"full_cats": [
+"收藏纪念",
+"日用服饰"
+],
+"full_qs": [],
+"ntext": 6
+},
+{
+"scenario": null,
+"file": "130353_log.json",
+"true": 4786750,
+"ref": [
+3821150,
+9715550
+],
+"revealed_range": [
+2793150,
+9717200
+],
+"ev": 4219310,
+"p10": 3821150,
+"p90": 4880350,
+"ess": 1077,
+"relax": 2,
+"secs": 0.3,
+"ev_noref": 4159264,
+"nclues": 3,
+"nexact": 12,
+"full_cats": [
+"工业物资",
+"战术装备",
+"日用服饰",
+"珠宝饰品"
+],
+"full_qs": [
+"B"
+],
+"ntext": 14
+},
+{
+"scenario": null,
+"file": "131007_log.json",
+"true": 4988800,
+"ref": [
+506867,
+2723850
+],
+"revealed_range": [
+498800,
+4113850
+],
+"ev": 3885734,
+"p10": 1305950,
+"p90": 7555150,
+"ess": 606,
+"relax": 1,
+"secs": 0.29,
+"ev_noref": 3892965,
+"nclues": 2,
+"nexact": 1,
+"full_cats": [
+"工业物资",
+"战术装备"
+],
+"full_qs": [],
+"ntext": 6
+},
+{
+"scenario": null,
+"file": "131306_log.json",
+"true": 4658900,
+"ref": [
+2373625,
+3885300
+],
+"revealed_range": [
+1295000,
+2742750
+],
+"ev": 4605140,
+"p10": 2527800,
+"p90": 6966600,
+"ess": 1377,
+"relax": 3,
+"secs": 0.28,
+"ev_noref": 4557613,
+"nclues": 6,
+"nexact": 3,
+"full_cats": [
+"工业物资",
+"战术装备",
+"珠宝饰品"
+],
+"full_qs": [],
+"ntext": 11
+},
+{
+"scenario": null,
+"file": "131734_log.json",
+"true": 8708650,
+"ref": [
+4438250,
+9855750
+],
+"revealed_range": [
+4443500,
+9808500
+],
+"ev": 8729256,
+"p10": 6139050,
+"p90": 12430150,
+"ess": 1170,
+"relax": 2,
+"secs": 0.3,
+"ev_noref": 8729256,
+"nclues": 2,
+"nexact": 0,
+"full_cats": [],
+"full_qs": [],
+"ntext": 2
+},
+{
+"scenario": null,
+"file": "132051_log.json",
+"true": 9393350,
+"ref": [
+2197475,
+14545650
+],
+"revealed_range": [
+309100,
+14545650
+],
+"ev": 6116375,
+"p10": 4037850,
+"p90": 8634850,
+"ess": 558,
+"relax": 2,
+"secs": 0.29,
+"ev_noref": 6087622,
+"nclues": 2,
+"nexact": 0,
+"full_cats": [
+"工业物资",
+"日用服饰"
+],
+"full_qs": [],
+"ntext": 5
+},
+{
+"scenario": null,
+"file": "134147_log.json",
+"true": 11347300,
+"ref": [
+2902900,
+15923800
+],
+"revealed_range": [
+2902900,
+15923800
+],
+"ev": 5367355,
+"p10": 3932850,
+"p90": 7025050,
+"ess": 450,
+"relax": 1,
+"secs": 0.29,
+"ev_noref": 5367355,
+"nclues": 1,
+"nexact": 4,
+"full_cats": [
+"工业物资",
+"收藏纪念",
+"珠宝饰品",
+"音像文件"
+],
+"full_qs": [],
+"ntext": 10
+},
+{
+"scenario": null,
+"file": "134600_log.json",
+"true": 9568850,
+"ref": [
+4681000,
+10626000
+],
+"revealed_range": [
+4681000,
+10626000
+],
+"ev": 8746305,
+"p10": 6301350,
+"p90": 12194600,
+"ess": 932,
+"relax": 0,
+"secs": 0.3,
+"ev_noref": 8746305,
+"nclues": 1,
+"nexact": 1,
+"full_cats": [
+"收藏纪念",
+"日用服饰"
+],
+"full_qs": [],
+"ntext": 6
+},
+{
+"scenario": null,
+"file": "135305_log.json",
+"true": 4693900,
+"ref": [
+790850,
+7411950
+],
+"revealed_range": [
+790850,
+7411950
+],
+"ev": 2750104,
+"p10": 1566250,
+"p90": 4291950,
+"ess": 950,
+"relax": 0,
+"secs": 0.32,
+"ev_noref": 2750104,
+"nclues": 1,
+"nexact": 0,
+"full_cats": [],
+"full_qs": [],
+"ntext": 2
+},
+{
+"scenario": null,
+"file": "135633_log.json",
+"true": 6277850,
+"ref": [
+1859850,
+9569850
+],
+"revealed_range": [
+905100,
+5569850
+],
+"ev": 6399602,
+"p10": 4462250,
+"p90": 8644650,
+"ess": 848,
+"relax": 2,
+"secs": 0.31,
+"ev_noref": 6339094,
+"nclues": 3,
+"nexact": 0,
+"full_cats": [
+"战术装备",
+"日用服饰"
+],
+"full_qs": [],
+"ntext": 6
+},
+{
+"scenario": null,
+"file": "135910_log.json",
+"true": 8367900,
+"ref": [
+2871350,
+14038450
+],
+"revealed_range": [
+2871350,
+14038450
+],
+"ev": 7582804,
+"p10": 5854300,
+"p90": 9513550,
+"ess": 7268,
+"relax": 0,
+"secs": 0.32,
+"ev_noref": 7582804,
+"nclues": 1,
+"nexact": 0,
+"full_cats": [],
+"full_qs": [],
+"ntext": 1
+},
+{
+"scenario": null,
+"file": "140133_log.json",
+"true": 4985600,
+"ref": [
+2837100,
+5697100
+],
+"revealed_range": [
+1300850,
+10458550
+],
+"ev": 4193611,
+"p10": 2837100,
+"p90": 5982350,
+"ess": 4181,
+"relax": 3,
+"secs": 0.33,
+"ev_noref": 4110899,
+"nclues": 4,
+"nexact": 0,
+"full_cats": [],
+"full_qs": [],
+"ntext": 6
+},
+{
+"scenario": null,
+"file": "140656_log.json",
+"true": 6745700,
+"ref": [
+2434917,
+17253750
+],
+"revealed_range": [
+830450,
+17253750
+],
+"ev": 5829001,
+"p10": 3098500,
+"p90": 9458350,
+"ess": 1665,
+"relax": 2,
+"secs": 0.3,
+"ev_noref": 5705245,
+"nclues": 1,
+"nexact": 0,
+"full_cats": [],
+"full_qs": [],
+"ntext": 2
+},
+{
+"scenario": null,
+"file": "140954_log.json",
+"true": 5435100,
+"ref": [
+1270050,
+10305850
+],
+"revealed_range": [
+1270050,
+10305850
+],
+"ev": 4706036,
+"p10": 2638750,
+"p90": 7389450,
+"ess": 20000,
+"relax": 0,
+"secs": 0.28,
+"ev_noref": 4706036,
+"nclues": 0,
+"nexact": 0,
+"full_cats": [],
+"full_qs": [],
+"ntext": 1
+},
+{
+"scenario": null,
+"file": "141253_log.json",
+"true": 4887850,
+"ref": [
+2841700,
+11573700
+],
+"revealed_range": [
+2841700,
+11573700
+],
+"ev": 5613888,
+"p10": 4010800,
+"p90": 7599700,
+"ess": 979,
+"relax": 1,
+"secs": 0.29,
+"ev_noref": 5613888,
+"nclues": 2,
+"nexact": 1,
+"full_cats": [
+"收藏纪念",
+"珠宝饰品"
+],
+"full_qs": [],
+"ntext": 7
+},
+{
+"scenario": null,
+"file": "141656_log.json",
+"true": 11403850,
+"ref": [
+7228347,
+17494650
+],
+"revealed_range": [
+3714950,
+17494650
+],
+"ev": 8404612,
+"p10": 7228347,
+"p90": 9698850,
+"ess": 1318,
+"relax": 2,
+"secs": 0.31,
+"ev_noref": 8298305,
+"nclues": 2,
+"nexact": 0,
+"full_cats": [
+"工业物资",
+"收藏纪念",
+"日用服饰",
+"音像文件"
+],
+"full_qs": [
+"S"
+],
+"ntext": 11
+},
+{
+"scenario": null,
+"file": "142250_log.json",
+"true": 11002100,
+"ref": [
+8102850,
+29022100
+],
+"revealed_range": [
+4229650,
+31409900
+],
+"ev": 8779216,
+"p10": 8102850,
+"p90": 10429200,
+"ess": 5361,
+"relax": 3,
+"secs": 0.33,
+"ev_noref": 8148712,
+"nclues": 4,
+"nexact": 1,
+"full_cats": [
+"工业物资",
+"收藏纪念",
+"珠宝饰品"
+],
+"full_qs": [],
+"ntext": 14
+},
+{
+"scenario": null,
+"file": "143613_log.json",
+"true": 4221750,
+"ref": [
+2459050,
+15961000
+],
+"revealed_range": [
+2459050,
+15961000
+],
+"ev": 5922234,
+"p10": 3848850,
+"p90": 8803250,
+"ess": 834,
+"relax": 0,
+"secs": 0.33,
+"ev_noref": 5922234,
+"nclues": 1,
+"nexact": 0,
+"full_cats": [
+"战术装备",
+"收藏纪念"
+],
+"full_qs": [],
+"ntext": 6
+},
+{
+"scenario": null,
+"file": "143859_log.json",
+"true": 6273450,
+"ref": [
+3389450,
+14338200
+],
+"revealed_range": [
+3345950,
+16874200
+],
+"ev": 5530381,
+"p10": 3992100,
+"p90": 7452450,
+"ess": 1862,
+"relax": 0,
+"secs": 0.29,
+"ev_noref": 5530381,
+"nclues": 4,
+"nexact": 6,
+"full_cats": [
+"工业物资",
+"战术装备",
+"日用服饰"
+],
+"full_qs": [],
+"ntext": 13
+},
+{
+"scenario": null,
+"file": "144403_log.json",
+"true": 5995500,
+"ref": [
+3461700,
+8390250
+],
+"revealed_range": [
+3461700,
+8390250
+],
+"ev": 6755513,
+"p10": 4546600,
+"p90": 9671150,
+"ess": 20000,
+"relax": 0,
+"secs": 0.32,
+"ev_noref": 6755513,
+"nclues": 0,
+"nexact": 0,
+"full_cats": [],
+"full_qs": [],
+"ntext": 1
+},
+{
+"scenario": null,
+"file": "144714_log.json",
+"true": 4241450,
+"ref": [
+751550,
+2689800
+],
+"revealed_range": [
+752150,
+5989800
+],
+"ev": 3284912,
+"p10": 1581050,
+"p90": 5509100,
+"ess": 4614,
+"relax": 3,
+"secs": 0.3,
+"ev_noref": 3285821,
+"nclues": 3,
+"nexact": 0,
+"full_cats": [
+"工业物资",
+"珠宝饰品"
+],
+"full_qs": [],
+"ntext": 7
+},
+{
+"scenario": null,
+"file": "145015_log.json",
+"true": 10101800,
+"ref": [
+7035300,
+15079300
+],
+"revealed_range": [
+2800950,
+17462250
+],
+"ev": 7426031,
+"p10": 7035300,
+"p90": 8445300,
+"ess": 3339,
+"relax": 3,
+"secs": 0.26,
+"ev_noref": 6642868,
+"nclues": 5,
+"nexact": 0,
+"full_cats": [
+"工业物资",
+"收藏纪念",
+"珠宝饰品"
+],
+"full_qs": [],
+"ntext": 14
+},
+{
+"scenario": null,
+"file": "145927_log.json",
+"true": 3144900,
+"ref": [
+2452577,
+11867950
+],
+"revealed_range": [
+1537150,
+15304750
+],
+"ev": 3465114,
+"p10": 2452577,
+"p90": 4729150,
+"ess": 509,
+"relax": 3,
+"secs": 0.27,
+"ev_noref": 3429282,
+"nclues": 7,
+"nexact": 4,
+"full_cats": [
+"工业物资",
+"战术装备",
+"日用服饰"
+],
+"full_qs": [],
+"ntext": 16
+},
+{
+"scenario": null,
+"file": "150522_log.json",
+"true": 4401300,
+"ref": [
+2830100,
+13311700
+],
+"revealed_range": [
+2642300,
+16594750
+],
+"ev": 5343336,
+"p10": 3915050,
+"p90": 6989050,
+"ess": 564,
+"relax": 3,
+"secs": 0.31,
+"ev_noref": 5343331,
+"nclues": 8,
+"nexact": 0,
+"full_cats": [
+"工业物资",
+"战术装备",
+"音像文件"
+],
+"full_qs": [],
+"ntext": 13
+},
+{
+"scenario": null,
+"file": "151036_log.json",
+"true": 6340950,
+"ref": [
+2388650,
+7400200
+],
+"revealed_range": [
+1870500,
+7345300
+],
+"ev": 3901025,
+"p10": 3036000,
+"p90": 4817550,
+"ess": 1780,
+"relax": 2,
+"secs": 0.3,
+"ev_noref": 3899342,
+"nclues": 3,
+"nexact": 1,
+"full_cats": [
+"日用服饰",
+"珠宝饰品"
+],
+"full_qs": [],
+"ntext": 7
+},
+{
+"scenario": null,
+"file": "151359_log.json",
+"true": 9317900,
+"ref": [
+4700850,
+15957150
+],
+"revealed_range": [
+4688850,
+15974600
+],
+"ev": 6121511,
+"p10": 5176050,
+"p90": 7136150,
+"ess": 1128,
+"relax": 1,
+"secs": 0.25,
+"ev_noref": 6121511,
+"nclues": 5,
+"nexact": 1,
+"full_cats": [
+"收藏纪念",
+"日用服饰",
+"珠宝饰品"
+],
+"full_qs": [],
+"ntext": 14
+},
+{
+"scenario": null,
+"file": "151823_log.json",
+"true": 3867200,
+"ref": [
+2795000,
+7004100
+],
+"revealed_range": [
+2782000,
+7391400
+],
+"ev": 4051393,
+"p10": 3271700,
+"p90": 4995150,
+"ess": 1246,
+"relax": 0,
+"secs": 0.28,
+"ev_noref": 4051393,
+"nclues": 2,
+"nexact": 7,
+"full_cats": [
+"工业物资",
+"收藏纪念",
+"日用服饰",
+"珠宝饰品",
+"音像文件"
+],
+"full_qs": [],
+"ntext": 12
+},
+{
+"scenario": null,
+"file": "152319_log.json",
+"true": 4957050,
+"ref": [
+3986204,
+12214050
+],
+"revealed_range": [
+2871100,
+12214050
+],
+"ev": 5778747,
+"p10": 4628900,
+"p90": 7224250,
+"ess": 1215,
+"relax": 2,
+"secs": 0.32,
+"ev_noref": 5779338,
+"nclues": 5,
+"nexact": 0,
+"full_cats": [
+"战术装备",
+"收藏纪念",
+"珠宝饰品"
+],
+"full_qs": [],
+"ntext": 14
+},
+{
+"scenario": null,
+"file": "152822_log.json",
+"true": 5701650,
+"ref": [
+1691500,
+5124350
+],
+"revealed_range": [
+1691500,
+5124350
+],
+"ev": 4534153,
+"p10": 2589900,
+"p90": 7158050,
+"ess": 20000,
+"relax": 0,
+"secs": 0.27,
+"ev_noref": 4534153,
+"nclues": 0,
+"nexact": 3,
+"full_cats": [],
+"full_qs": [],
+"ntext": 2
+},
+{
+"scenario": null,
+"file": "153132_log.json",
+"true": 3642750,
+"ref": [
+1585600,
+7031250
+],
+"revealed_range": [
+1580400,
+8382250
+],
+"ev": 2447406,
+"p10": 1836850,
+"p90": 3220800,
+"ess": 1313,
+"relax": 0,
+"secs": 0.28,
+"ev_noref": 2447406,
+"nclues": 4,
+"nexact": 2,
+"full_cats": [
+"工业物资",
+"战术装备",
+"日用服饰"
+],
+"full_qs": [],
+"ntext": 14
+},
+{
+"scenario": null,
+"file": "153606_log.json",
+"true": 6584350,
+"ref": [
+5386,
+15089850
+],
+"revealed_range": [
+4360750,
+15089850
+],
+"ev": 6836624,
+"p10": 5935650,
+"p90": 7812900,
+"ess": 831,
+"relax": 2,
+"secs": 0.34,
+"ev_noref": 6836624,
+"nclues": 3,
+"nexact": 3,
+"full_cats": [
+"工业物资",
+"战术装备",
+"珠宝饰品",
+"音像文件"
+],
+"full_qs": [],
+"ntext": 14
+},
+{
+"scenario": null,
+"file": "154204_log.json",
+"true": 8703800,
+"ref": [
+4712300,
+18460400
+],
+"revealed_range": [
+4467900,
+13960400
+],
+"ev": 8721682,
+"p10": 6599650,
+"p90": 11220600,
+"ess": 19997,
+"relax": 0,
+"secs": 0.27,
+"ev_noref": 8719822,
+"nclues": 1,
+"nexact": 0,
+"full_cats": [
+"音像文件"
+],
+"full_qs": [],
+"ntext": 2
+},
+{
+"scenario": null,
+"file": "154553_log.json",
+"true": 11673950,
+"ref": [
+1970450,
+18515750
+],
+"revealed_range": [
+1607250,
+9048550
+],
+"ev": 6172446,
+"p10": 4042250,
+"p90": 9113900,
+"ess": 10927,
+"relax": 0,
+"secs": 0.27,
+"ev_noref": 6138330,
+"nclues": 3,
+"nexact": 0,
+"full_cats": [
+"战术装备",
+"收藏纪念"
+],
+"full_qs": [],
+"ntext": 8
+},
+{
+"scenario": null,
+"file": "154827_log.json",
+"true": 4358350,
+"ref": [
+3283300,
+9609300
+],
+"revealed_range": [
+2220800,
+11519550
+],
+"ev": 4092791,
+"p10": 3283300,
+"p90": 5081900,
+"ess": 1724,
+"relax": 4,
+"secs": 0.34,
+"ev_noref": 4062277,
+"nclues": 6,
+"nexact": 10,
+"full_cats": [
+"工业物资",
+"战术装备",
+"收藏纪念",
+"珠宝饰品",
+"音像文件"
+],
+"full_qs": [],
+"ntext": 14
+},
+{
+"scenario": null,
+"file": "155415_log.json",
+"true": 5079450,
+"ref": [
+2563500,
+5912200
+],
+"revealed_range": [
+2563500,
+8142200
+],
+"ev": 5474900,
+"p10": 3572400,
+"p90": 7933050,
+"ess": 19998,
+"relax": 0,
+"secs": 0.3,
+"ev_noref": 5475407,
+"nclues": 0,
+"nexact": 1,
+"full_cats": [
+"工业物资",
+"珠宝饰品",
+"音像文件"
+],
+"full_qs": [],
+"ntext": 6
+},
+{
+"scenario": null,
+"file": "155705_log.json",
+"true": 3319500,
+"ref": [
+3123650,
+4115600
+],
+"revealed_range": [
+3004300,
+4232350
+],
+"ev": 3447525,
+"p10": 3172350,
+"p90": 3888100,
+"ess": 430,
+"relax": 0,
+"secs": 0.25,
+"ev_noref": 3447525,
+"nclues": 3,
+"nexact": 5,
+"full_cats": [
+"工业物资",
+"日用服饰",
+"珠宝饰品"
+],
+"full_qs": [],
+"ntext": 14
+},
+{
+"scenario": null,
+"file": "160325_log.json",
+"true": 8884000,
+"ref": [
+3528250,
+16668100
+],
+"revealed_range": [
+3380750,
+16680100
+],
+"ev": 6098386,
+"p10": 4598350,
+"p90": 8027900,
+"ess": 1398,
+"relax": 0,
+"secs": 0.31,
+"ev_noref": 6098386,
+"nclues": 1,
+"nexact": 1,
+"full_cats": [
+"工业物资",
+"战术装备",
+"音像文件"
+],
+"full_qs": [],
+"ntext": 7
+},
+{
+"scenario": null,
+"file": "160629_log.json",
+"true": 10916200,
+"ref": [
+4326116,
+13411300
+],
+"revealed_range": [
+1256550,
+13512800
+],
+"ev": 5259163,
+"p10": 4326116,
+"p90": 6716800,
+"ess": 429,
+"relax": 2,
+"secs": 0.34,
+"ev_noref": 4932812,
+"nclues": 4,
+"nexact": 1,
+"full_cats": [
+"工业物资",
+"战术装备",
+"珠宝饰品",
+"音像文件"
+],
+"full_qs": [],
+"ntext": 11
+},
+{
+"scenario": null,
+"file": "161206_log.json",
+"true": 8818100,
+"ref": [
+1533729,
+11391450
+],
+"revealed_range": [
+1255350,
+11391450
+],
+"ev": 5713094,
+"p10": 2820950,
+"p90": 9613850,
+"ess": 663,
+"relax": 0,
+"secs": 0.29,
+"ev_noref": 5711167,
+"nclues": 1,
+"nexact": 0,
+"full_cats": [
+"工业物资",
+"珠宝饰品"
+],
+"full_qs": [],
+"ntext": 6
+},
+{
+"scenario": null,
+"file": "161538_log.json",
+"true": 5257650,
+"ref": [
+2965400,
+7599450
+],
+"revealed_range": [
+2841400,
+7743450
+],
+"ev": 3655649,
+"p10": 3331450,
+"p90": 4018550,
+"ess": 2760,
+"relax": 0,
+"secs": 0.28,
+"ev_noref": 3655649,
+"nclues": 3,
+"nexact": 3,
+"full_cats": [
+"日用服饰",
+"珠宝饰品",
+"音像文件"
+],
+"full_qs": [],
+"ntext": 14
+},
+{
+"scenario": null,
+"file": "162126_log.json",
+"true": 3872100,
+"ref": [
+2793034,
+7996050
+],
+"revealed_range": [
+2414150,
+11165650
+],
+"ev": 5129918,
+"p10": 3978100,
+"p90": 6554850,
+"ess": 2086,
+"relax": 2,
+"secs": 0.29,
+"ev_noref": 5129254,
+"nclues": 5,
+"nexact": 0,
+"full_cats": [
+"工业物资",
+"收藏纪念",
+"珠宝饰品",
+"音像文件"
+],
+"full_qs": [],
+"ntext": 12
+},
+{
+"scenario": null,
+"file": "164046_log.json",
+"true": 3951400,
+"ref": [
+3635450,
+7933850
+],
+"revealed_range": [
+2687000,
+9060150
+],
+"ev": 4207788,
+"p10": 3635450,
+"p90": 5099250,
+"ess": 1909,
+"relax": 2,
+"secs": 0.23,
+"ev_noref": 4170358,
+"nclues": 5,
+"nexact": 3,
+"full_cats": [
+"工业物资",
+"收藏纪念",
+"音像文件"
+],
+"full_qs": [],
+"ntext": 13
+},
+{
+"scenario": null,
+"file": "164603_log.json",
+"true": 4314500,
+"ref": [
+2324350,
+6683700
+],
+"revealed_range": [
+2186900,
+7931800
+],
+"ev": 4533157,
+"p10": 3114000,
+"p90": 6297500,
+"ess": 2842,
+"relax": 3,
+"secs": 0.25,
+"ev_noref": 4533155,
+"nclues": 4,
+"nexact": 3,
+"full_cats": [
+"工业物资",
+"战术装备",
+"珠宝饰品",
+"音像文件"
+],
+"full_qs": [],
+"ntext": 13
+},
+{
+"scenario": null,
+"file": "165140_log.json",
+"true": 3393100,
+"ref": [
+3140100,
+8431400
+],
+"revealed_range": [
+2776900,
+16260400
+],
+"ev": 3758507,
+"p10": 3158650,
+"p90": 4538050,
+"ess": 526,
+"relax": 4,
+"secs": 0.33,
+"ev_noref": 3753823,
+"nclues": 7,
+"nexact": 1,
+"full_cats": [
+"工业物资",
+"战术装备",
+"收藏纪念",
+"日用服饰"
+],
+"full_qs": [],
+"ntext": 14
+},
+{
+"scenario": null,
+"file": "173619_log.json",
+"true": 2280950,
+"ref": [
+3162450,
+11259900
+],
+"revealed_range": [
+2962450,
+8309900
+],
+"ev": 4613024,
+"p10": 3591300,
+"p90": 5668800,
+"ess": 726,
+"relax": 0,
+"secs": 0.25,
+"ev_noref": 4591750,
+"nclues": 3,
+"nexact": 1,
+"full_cats": [
+"工业物资",
+"收藏纪念",
+"日用服饰"
+],
+"full_qs": [],
+"ntext": 11
+},
+{
+"scenario": null,
+"file": "175941_log.json",
+"true": 4249050,
+"ref": [
+3995350,
+12608500
+],
+"revealed_range": [
+3303350,
+12608500
+],
+"ev": 4797732,
+"p10": 4215650,
+"p90": 5416850,
+"ess": 1071,
+"relax": 0,
+"secs": 0.26,
+"ev_noref": 4797411,
+"nclues": 4,
+"nexact": 0,
+"full_cats": [
+"战术装备",
+"收藏纪念",
+"音像文件"
+],
+"full_qs": [],
+"ntext": 12
+},
+{
+"scenario": null,
+"file": "180356_log.json",
+"true": 9966100,
+"ref": [
+6280700,
+16200250
+],
+"revealed_range": [
+4226300,
+16060250
+],
+"ev": 6697720,
+"p10": 6280700,
+"p90": 7676550,
+"ess": 13340,
+"relax": 3,
+"secs": 0.27,
+"ev_noref": 6226895,
+"nclues": 2,
+"nexact": 7,
+"full_cats": [],
+"full_qs": [],
+"ntext": 7
+},
+{
+"scenario": null,
+"file": "181553_log.json",
+"true": 11939700,
+"ref": [
+2712000,
+18392000
+],
+"revealed_range": [
+2433650,
+19653500
+],
+"ev": 5916819,
+"p10": 4056700,
+"p90": 8208250,
+"ess": 686,
+"relax": 1,
+"secs": 0.27,
+"ev_noref": 5916771,
+"nclues": 2,
+"nexact": 0,
+"full_cats": [
+"收藏纪念",
+"日用服饰",
+"珠宝饰品"
+],
+"full_qs": [],
+"ntext": 11
+},
+{
+"scenario": null,
+"file": "181942_log.json",
+"true": 7796700,
+"ref": [
+4962817,
+11862300
+],
+"revealed_range": [
+4630650,
+7862300
+],
+"ev": 6840588,
+"p10": 5924500,
+"p90": 7664000,
+"ess": 785,
+"relax": 0,
+"secs": 0.26,
+"ev_noref": 6836685,
+"nclues": 3,
+"nexact": 1,
+"full_cats": [
+"工业物资",
+"日用服饰",
+"音像文件"
+],
+"full_qs": [],
+"ntext": 10
+},
+{
+"scenario": null,
+"file": "182327_log.json",
+"true": 4430750,
+"ref": [
+864450,
+7663750
+],
+"revealed_range": [
+568450,
+7663750
+],
+"ev": 3607006,
+"p10": 1678000,
+"p90": 6117350,
+"ess": 446,
+"relax": 0,
+"secs": 0.28,
+"ev_noref": 3542053,
+"nclues": 1,
+"nexact": 0,
+"full_cats": [],
+"full_qs": [],
+"ntext": 3
+},
+{
+"scenario": null,
+"file": "202424_log.json",
+"true": 3600900,
+"ref": [
+1337350,
+3740850
+],
+"revealed_range": [
+1337350,
+3740850
+],
+"ev": 2977883,
+"p10": 2019500,
+"p90": 4361650,
+"ess": 491,
+"relax": 1,
+"secs": 0.21,
+"ev_noref": 2977883,
+"nclues": 1,
+"nexact": 1,
+"full_cats": [],
+"full_qs": [],
+"ntext": 2
+},
+{
+"scenario": null,
+"file": "202755_log.json",
+"true": 7838850,
+"ref": [
+1513650,
+5660900
+],
+"revealed_range": [
+1369400,
+1976200
+],
+"ev": 4040053,
+"p10": 2171700,
+"p90": 6762150,
+"ess": 1024,
+"relax": 2,
+"secs": 0.26,
+"ev_noref": 4039775,
+"nclues": 2,
+"nexact": 0,
+"full_cats": [],
+"full_qs": [],
+"ntext": 2
+},
+{
+"scenario": null,
+"file": "203031_log.json",
+"true": 4402200,
+"ref": [
+3253100,
+9756100
+],
+"revealed_range": [
+3112300,
+11956100
+],
+"ev": 4220388,
+"p10": 3462500,
+"p90": 5121300,
+"ess": 2435,
+"relax": 3,
+"secs": 0.3,
+"ev_noref": 4219705,
+"nclues": 4,
+"nexact": 1,
+"full_cats": [
+"战术装备",
+"收藏纪念",
+"珠宝饰品"
+],
+"full_qs": [
+"C"
+],
+"ntext": 15
+}
+]

@@ -4,6 +4,7 @@ from pathlib import Path
 import json
 import numpy as np
 from clue_rules import rule, GRADES
+from clue_value import final_payoff
 
 ROOT=Path(__file__).resolve().parent
 
@@ -82,10 +83,7 @@ def crossfit(x,y,weight):
 
 
 def payoff(pred,truth,thresholds,step):
-    # Buy vs pass at the same thresholds with the same unsold-seat share.
-    value=np.where(pred[:,None]>=thresholds,truth[:,None]-thresholds,
-                   .25*np.maximum(0,thresholds-step-truth[:,None]))
-    return value.mean(1)
+    return final_payoff(pred, truth, thresholds, step)
 
 
 @lru_cache(maxsize=24)

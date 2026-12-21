@@ -95,7 +95,13 @@ During the public clue auction, **Next bid** is the price read from the game. **
 
 A dash means no supported ceiling is available, for example sparse training support, a clue conflict or an unmodeled room. A zero means no positive price is justified. Redundant clues and clues for an already known total get zero. Learned ranking adjustments and prediction-error scores stay out of the ceiling.
 
-**Mechanics the rest of the overlay already relies on.** The wallet limits the final bid, entry and earlier clue costs are sunk, and the final bid moves on a fixed grid. **Unverified model assumptions.** Rival final bids are represented by fixed thresholds from comparable warehouse values. A loser receives one quarter of the positive premium above one step (audit F9). The before and after estimates are cross-fitted regressions on the room's synthetic bank. The model does not roll out later rounds, so it ignores the value of waiting for a later clue. See `clue_value.py`.
+**Mechanics the rest of the overlay already relies on.** The wallet limits the final bid, entry and earlier clue costs are sunk, and the final bid moves on a fixed grid. Each eligible loser receives one quarter of any overpayment, rounded down to whole coins before averaging. See the [settlement receipts](tools/settlement_dataset/README.md#loser-payout-audit-f9-read-from-the-receipts).
+
+**Model assumptions.** The solver assumes every loss qualifies. It uses fixed thresholds from comparable warehouse values as representative winning bids. The before and after estimates are cross-fitted regressions on the room's synthetic bank. The model does not roll out later rounds, so it ignores the value of waiting for a later clue. See `clue_value.py`.
 
 The **final warehouse bid** comes from the final bidding model, which uses the warehouse valuation, costs already incurred, the available bid steps, and the payoff from passing.
 
+
+## Solver regression
+
+See [the benchmark protocol and results](docs/improvement-plan/BENCHMARK.md) for the pinned match logs, verification rules and calibration split. Run `python benchmark.py ../auction-logs ../real.csv --check` to compare the current solver against recorded predictions. The live calculator uses raw intervals. The optional `--experimental-calibration` flag applies only to offline benchmark reports.

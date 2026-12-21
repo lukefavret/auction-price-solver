@@ -158,7 +158,8 @@ class ClueRankingTests(unittest.TestCase):
         session.turn = 2
         state = state_for([], [], 8, entry=ROOM, turn=2)
         # Two equally likely warehouses worth 0 or 1,000,000, one rival threshold
-        # of 80,000 and a clue that reveals which. EVOI is half the threshold.
+        # of 80,000 and a clue that reveals which. On the empty warehouse
+        # the clue converts an 80k loss to a 20k share. EVOI = 0.5 * 100k.
         truth = np.array([0., 1_000_000.])
         paths = ((1., np.full(2, 500_000.), truth, truth),)
         analytic = (np.ones(2), np.array([80_000.]), 500_000, np.zeros(2), paths, False)
@@ -171,7 +172,7 @@ class ClueRankingTests(unittest.TestCase):
                                                       return_value=(300_000, 40_000, sparse)):
                     row, = offers_for(frame, session, state, (0, 4_000_000))
                     self.assertGreater(row['gross'], 40_000)
-                    self.assertEqual(row.get('clue_bid_ceiling'), None if sparse else 39_900)
+                    self.assertEqual(row.get('clue_bid_ceiling'), None if sparse else 49_900)
                     conflict, = offers_for(dict(frame, clue_conflict=True), session, state, (0, 4_000_000))
                     self.assertNotIn('clue_bid_ceiling', conflict)
                     personal, = offers_for(dict(frame, stage='线索购买'), session, state, (0, 4_000_000))

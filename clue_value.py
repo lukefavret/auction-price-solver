@@ -16,14 +16,17 @@ Mechanics used here that the final-bid code already relies on: the wallet
 limits the final bid, entry and earlier purchases are sunk, and the final
 bid moves on a fixed grid.
 
-Model assumptions, kept explicit and unverified against settled play:
+Settlement receipts (tools/settlement_dataset, F9) support a whole-coin
+share of the positive overpayment for each eligible loser. Three seats
+had unexplained nets. The model assumes eligibility on every loss.
+
+Model assumptions:
 
 * Rival final bids are represented by fixed thresholds taken from the
   quantiles of comparable warehouse values (``calculator_model``), and they do
   not react to who holds the clue.
 * The player wins at a threshold when the estimate reaches it and the wallet
-  covers it; a loser receives ``compensation`` of the positive premium above
-  one grid step (0.25, audit item F9).
+  covers it. The same threshold represents the winning price on a loss.
 * The estimates before and after the clue are cross-fitted regressions on
   the room's synthetic bank, standing in for posterior means.
 
@@ -41,14 +44,24 @@ LOSER_COMPENSATION = .25
 DENIAL_BASIS = 'unmodeled: rival bids are exogenous thresholds in the payoff model'
 
 
+def loser_share(bid, truth, compensation=LOSER_COMPENSATION):
+    """Gross coins per eligible loser, rounded separately for each outcome."""
+    return np.floor(compensation * np.maximum(0, bid - truth))
+
+
 def final_payoff(estimate, truth, thresholds, step, budget=None, compensation=LOSER_COMPENSATION):
-    """Mean final-auction payoff over the representative thresholds."""
+    """Mean final-auction payoff over the representative thresholds.
+
+    Keep step for caller compatibility. The price grid has already been
+    applied to the thresholds and does not reduce the settlement premium.
+    """
     thresholds = np.asarray(thresholds, dtype=float)
     win = np.asarray(estimate, dtype=float)[:, None] >= thresholds
     if budget is not None:
         win &= thresholds <= budget
     truth = np.asarray(truth, dtype=float)[:, None]
-    value = np.where(win, truth-thresholds, compensation*np.maximum(0, thresholds-step-truth))
+    share = loser_share(thresholds, truth, compensation)
+    value = np.where(win, truth - thresholds, share)
     return value.mean(1)
 
 
