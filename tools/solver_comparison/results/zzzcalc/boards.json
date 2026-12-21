@@ -1,0 +1,13228 @@
+[
+{
+"file": "233817_log.json",
+"true": 3824100,
+"trueN": 111,
+"est_low": 1237019,
+"est_high": 9591000,
+"input": {
+"items": [
+{
+"position": 10,
+"rarity": "A",
+"type": "전술 장비",
+"w": 2,
+"h": 1
+},
+{
+"position": 12,
+"rarity": "A",
+"type": "전술 장비",
+"w": 1,
+"h": 2
+},
+{
+"position": 16,
+"rarity": "",
+"type": "보석 장신구"
+},
+{
+"position": 17,
+"rarity": "",
+"type": "공업 물자"
+},
+{
+"position": 22,
+"rarity": "C",
+"type": "전술 장비",
+"w": 2,
+"h": 1
+},
+{
+"position": 29,
+"rarity": "",
+"type": "보석 장신구"
+},
+{
+"position": 30,
+"rarity": "",
+"type": "공업 물자"
+},
+{
+"position": 36,
+"rarity": "B",
+"type": "전술 장비",
+"w": 3,
+"h": 2
+},
+{
+"position": 39,
+"rarity": "C",
+"type": "음향·영상 파일",
+"w": 3,
+"h": 2
+},
+{
+"position": 57,
+"rarity": "S",
+"type": "전술 장비",
+"w": 3,
+"h": 2
+},
+{
+"position": 68,
+"rarity": "S",
+"type": "전술 장비",
+"w": 1,
+"h": 2
+},
+{
+"position": 81,
+"rarity": "",
+"type": "보석 장신구"
+},
+{
+"position": 82,
+"rarity": "A",
+"type": "전술 장비",
+"w": 2,
+"h": 1
+},
+{
+"position": 91,
+"rarity": "A",
+"type": "전술 장비",
+"w": 2,
+"h": 1
+},
+{
+"position": 93,
+"rarity": "",
+"type": "공업 물자"
+},
+{
+"position": 94,
+"rarity": "A",
+"type": "전술 장비",
+"w": 1,
+"h": 2
+},
+{
+"position": 95,
+"rarity": "S",
+"type": "전술 장비",
+"w": 1,
+"h": 1
+},
+{
+"position": 97,
+"rarity": "B",
+"type": "전술 장비",
+"w": 2,
+"h": 2
+},
+{
+"position": 101,
+"rarity": "Z",
+"type": "전술 장비",
+"w": 2,
+"h": 1
+},
+{
+"position": 104,
+"rarity": "A",
+"type": "음향·영상 파일",
+"w": 1,
+"h": 1
+}
+],
+"clues": [
+{
+"kind": "avg",
+"value": 68006.25,
+"type": "공업 물자"
+},
+{
+"kind": "avg",
+"value": 14250.0,
+"type": "음향·영상 파일"
+},
+{
+"kind": "avg",
+"value": 86688.46,
+"cells": 2
+}
+],
+"highest": null,
+"revealedTypes": [
+"음향·영상 파일",
+"전술 장비"
+],
+"visibleColumns": 12,
+"seat": "bourgeois"
+},
+"unused": [],
+"nexact": 0,
+"fork": {
+"ev": 4768850,
+"p10": 1577050,
+"p90": 102662500,
+"source": ""
+},
+"gavel": {
+"ev": 3275143,
+"p10": 2025750,
+"p90": 4878700
+}
+},
+{
+"file": "001923_log.json",
+"true": 4998650,
+"trueN": 117,
+"est_low": 618200,
+"est_high": 3157150,
+"input": {
+"items": [
+{
+"position": 0,
+"rarity": "A",
+"type": "공업 물자",
+"w": 3,
+"h": 2
+},
+{
+"position": 6,
+"rarity": "A",
+"type": "공업 물자",
+"w": 3,
+"h": 2
+},
+{
+"position": 23,
+"rarity": "B",
+"type": "보석 장신구",
+"w": 1,
+"h": 2
+},
+{
+"position": 25,
+"rarity": "C",
+"type": "보석 장신구",
+"w": 2,
+"h": 2
+},
+{
+"position": 30,
+"rarity": "B",
+"type": "공업 물자",
+"w": 1,
+"h": 2
+},
+{
+"position": 39,
+"rarity": "A",
+"type": "공업 물자",
+"w": 3,
+"h": 2
+},
+{
+"position": 47,
+"rarity": "B",
+"type": "보석 장신구",
+"w": 1,
+"h": 2
+},
+{
+"position": 48,
+"rarity": "C",
+"type": "보석 장신구",
+"w": 2,
+"h": 1
+},
+{
+"position": 50,
+"rarity": "S",
+"type": "보석 장신구",
+"w": 1,
+"h": 2
+},
+{
+"position": 54,
+"rarity": "C",
+"type": "공업 물자",
+"w": 3,
+"h": 2
+},
+{
+"position": 57,
+"rarity": "A",
+"type": "공업 물자",
+"w": 1,
+"h": 2
+},
+{
+"position": 63,
+"rarity": "A",
+"type": "공업 물자",
+"w": 1,
+"h": 2
+},
+{
+"position": 74,
+"rarity": "A",
+"type": "보석 장신구",
+"w": 1,
+"h": 2
+},
+{
+"position": 79,
+"rarity": "C",
+"type": "보석 장신구",
+"w": 2,
+"h": 2
+},
+{
+"position": 84,
+"rarity": "B",
+"type": "공업 물자",
+"w": 2,
+"h": 3
+},
+{
+"position": 89,
+"rarity": "C",
+"type": "보석 장신구",
+"w": 1,
+"h": 2
+},
+{
+"position": 98,
+"rarity": "A",
+"type": "공업 물자",
+"w": 2,
+"h": 2
+},
+{
+"position": 102,
+"rarity": "A",
+"type": "공업 물자",
+"w": 1,
+"h": 1
+},
+{
+"position": 112,
+"rarity": "S",
+"type": "공업 물자",
+"w": 2,
+"h": 1
+},
+{
+"position": 114,
+"rarity": "A",
+"type": "공업 물자",
+"w": 1,
+"h": 1
+},
+{
+"position": 116,
+"rarity": "C",
+"type": "공업 물자",
+"w": 1,
+"h": 1
+}
+],
+"clues": [
+{
+"kind": "count",
+"value": 8,
+"rarity": "B"
+}
+],
+"highest": null,
+"revealedTypes": [],
+"visibleColumns": 12,
+"seat": "bourgeois"
+},
+"unused": [
+"随机1件最高品质藏品的价值为280，000"
+],
+"nexact": 0,
+"fork": {
+"ev": 4834699,
+"p10": 3572691,
+"p90": 6235647,
+"source": "本盘组合推演"
+},
+"gavel": {
+"ev": 2502641,
+"p10": 1256650,
+"p90": 4328400
+}
+},
+{
+"file": "002215_log.json",
+"true": 3293450,
+"trueN": 90,
+"est_low": 1929832,
+"est_high": 16310950,
+"input": {
+"items": [
+{
+"position": 0,
+"rarity": "C",
+"type": "",
+"w": 2,
+"h": 1
+},
+{
+"position": 2,
+"rarity": "",
+"type": "기념 소장",
+"w": 1,
+"h": 2
+},
+{
+"position": 3,
+"rarity": "C",
+"type": "",
+"w": 1,
+"h": 1
+},
+{
+"position": 6,
+"rarity": "A",
+"type": "공업 물자",
+"w": 2,
+"h": 2
+},
+{
+"position": 8,
+"rarity": "A",
+"type": "의류·생활용품",
+"w": 1,
+"h": 2
+},
+{
+"position": 9,
+"rarity": "C",
+"type": "보석 장신구",
+"w": 2,
+"h": 2
+},
+{
+"position": 12,
+"rarity": "A",
+"type": "보석 장신구",
+"w": 2,
+"h": 1
+},
+{
+"position": 15,
+"rarity": "A",
+"type": "전술 장비",
+"w": 1,
+"h": 2,
+"itemId": 106
+},
+{
+"position": 24,
+"rarity": "B",
+"type": "전술 장비",
+"w": 2,
+"h": 2,
+"itemId": 275
+},
+{
+"position": 30,
+"rarity": "A",
+"type": "공업 물자",
+"w": 2,
+"h": 3
+},
+{
+"position": 32,
+"rarity": "S",
+"type": "의류·생활용품",
+"w": 1,
+"h": 2
+},
+{
+"position": 33,
+"rarity": "",
+"type": "기념 소장",
+"w": 2,
+"h": 2
+},
+{
+"position": 35,
+"rarity": "A",
+"type": "공업 물자",
+"w": 1,
+"h": 1
+},
+{
+"position": 39,
+"rarity": "C",
+"type": "의류·생활용품",
+"w": 3,
+"h": 3
+},
+{
+"position": 47,
+"rarity": "S",
+"type": "보석 장신구",
+"w": 1,
+"h": 2
+},
+{
+"position": 48,
+"rarity": "A",
+"type": "의류·생활용품",
+"w": 3,
+"h": 3
+},
+{
+"position": 56,
+"rarity": "A",
+"type": "공업 물자",
+"w": 1,
+"h": 1
+},
+{
+"position": 57,
+"rarity": "B",
+"type": "의류·생활용품",
+"w": 2,
+"h": 1
+},
+{
+"position": 66,
+"rarity": "",
+"type": "기념 소장",
+"w": 3,
+"h": 2
+},
+{
+"position": 71,
+"rarity": "B",
+"type": "보석 장신구",
+"w": 1,
+"h": 2
+},
+{
+"position": 75,
+"rarity": "A",
+"type": "의류·생활용품",
+"w": 3,
+"h": 2
+},
+{
+"position": 84,
+"rarity": "A",
+"type": "전술 장비",
+"w": 2,
+"h": 1,
+"itemId": 149
+}
+],
+"clues": [
+{
+"kind": "count",
+"value": 12,
+"rarity": "A"
+},
+{
+"kind": "avg",
+"value": 98518.18,
+"cells": 2
+},
+{
+"kind": "count",
+"value": 28
+},
+{
+"kind": "sum",
+"value": 985000,
+"type": "기념 소장"
+}
+],
+"highest": "S",
+"revealedTypes": [
+"보석 장신구",
+"의류·생활용품"
+],
+"visibleColumns": 12,
+"seat": "bourgeois"
+},
+"unused": [],
+"nexact": 3,
+"fork": {
+"ev": 3033550,
+"p10": 2030650,
+"p90": 11977200,
+"source": ""
+},
+"gavel": {
+"ev": 2458420,
+"p10": 2080900,
+"p90": 2914150
+}
+},
+{
+"file": "002725_log.json",
+"true": 4819600,
+"trueN": 95,
+"est_low": 2081500,
+"est_high": 9526550,
+"input": {
+"items": [
+{
+"position": 3,
+"rarity": "C",
+"type": "보석 장신구",
+"w": 2,
+"h": 2
+},
+{
+"position": 5,
+"rarity": "B",
+"type": "보석 장신구",
+"w": 1,
+"h": 1
+},
+{
+"position": 7,
+"rarity": "",
+"type": "기념 소장",
+"w": 2,
+"h": 2
+},
+{
+"position": 9,
+"rarity": "Z",
+"type": "음향·영상 파일"
+},
+{
+"position": 14,
+"rarity": "A",
+"type": "보석 장신구",
+"w": 1,
+"h": 1
+},
+{
+"position": 17,
+"rarity": "",
+"type": "의류·생활용품",
+"w": 1,
+"h": 1
+},
+{
+"position": 24,
+"rarity": "S",
+"type": "공업 물자",
+"w": 2,
+"h": 3
+},
+{
+"position": 26,
+"rarity": "A",
+"type": "공업 물자",
+"w": 1,
+"h": 1
+},
+{
+"position": 27,
+"rarity": "",
+"type": "기념 소장",
+"w": 4,
+"h": 3
+},
+{
+"position": 31,
+"rarity": "A",
+"type": "공업 물자",
+"w": 2,
+"h": 3
+},
+{
+"position": 33,
+"rarity": "A",
+"type": "음향·영상 파일"
+},
+{
+"position": 38,
+"rarity": "B",
+"type": "보석 장신구",
+"w": 1,
+"h": 1
+},
+{
+"position": 45,
+"rarity": "A",
+"type": "공업 물자",
+"w": 2,
+"h": 2
+},
+{
+"position": 60,
+"rarity": "B",
+"type": "전술 장비"
+},
+{
+"position": 61,
+"rarity": "S",
+"type": "공업 물자",
+"w": 2,
+"h": 3
+},
+{
+"position": 63,
+"rarity": "B",
+"type": "공업 물자",
+"w": 1,
+"h": 2
+},
+{
+"position": 64,
+"rarity": "S",
+"type": "공업 물자",
+"w": 2,
+"h": 3
+},
+{
+"position": 67,
+"rarity": "",
+"type": "의류·생활용품",
+"w": 3,
+"h": 3
+},
+{
+"position": 70,
+"rarity": "B",
+"type": "보석 장신구",
+"w": 2,
+"h": 1
+},
+{
+"position": 83,
+"rarity": "C",
+"type": "공업 물자",
+"w": 1,
+"h": 1
+},
+{
+"position": 87,
+"rarity": "C",
+"type": "",
+"w": 1,
+"h": 1
+}
+],
+"clues": [],
+"highest": null,
+"revealedTypes": [
+"공업 물자",
+"기념 소장",
+"보석 장신구"
+],
+"visibleColumns": 12,
+"seat": "bourgeois"
+},
+"unused": [],
+"nexact": 0,
+"fork": {
+"ev": 5818315,
+"p10": 3983908,
+"p90": 7490246,
+"source": "可行摆放粗估"
+},
+"gavel": {
+"ev": 4710345,
+"p10": 3086250,
+"p90": 6936250
+}
+},
+{
+"file": "003014_log.json",
+"true": 11561500,
+"trueN": 110,
+"est_low": null,
+"est_high": null,
+"input": {
+"items": [
+{
+"position": 0,
+"rarity": "A",
+"type": "공업 물자"
+},
+{
+"position": 2,
+"rarity": "A",
+"type": "공업 물자",
+"w": 1,
+"h": 1,
+"itemId": 272
+},
+{
+"position": 3,
+"rarity": "A",
+"type": "",
+"w": 1,
+"h": 1
+},
+{
+"position": 4,
+"rarity": "",
+"type": "의류·생활용품",
+"w": 1,
+"h": 1
+},
+{
+"position": 5,
+"rarity": "B",
+"type": "전술 장비",
+"w": 2,
+"h": 1
+},
+{
+"position": 7,
+"rarity": "A",
+"type": "기념 소장",
+"w": 2,
+"h": 2
+},
+{
+"position": 9,
+"rarity": "A",
+"type": "전술 장비",
+"w": 2,
+"h": 3
+},
+{
+"position": 12,
+"rarity": "B",
+"type": "의류·생활용품"
+},
+{
+"position": 15,
+"rarity": "A",
+"type": "전술 장비",
+"w": 2,
+"h": 2
+},
+{
+"position": 17,
+"rarity": "C",
+"type": "보석 장신구",
+"w": 2,
+"h": 1
+},
+{
+"position": 23,
+"rarity": "A",
+"type": "공업 물자"
+},
+{
+"position": 29,
+"rarity": "S",
+"type": "공업 물자"
+},
+{
+"position": 31,
+"rarity": "A",
+"type": "전술 장비",
+"w": 2,
+"h": 1
+},
+{
+"position": 39,
+"rarity": "C",
+"type": "",
+"w": 1,
+"h": 1
+},
+{
+"position": 40,
+"rarity": "",
+"type": "기념 소장",
+"w": 3,
+"h": 2
+},
+{
+"position": 43,
+"rarity": "B",
+"type": "보석 장신구",
+"w": 2,
+"h": 1
+},
+{
+"position": 45,
+"rarity": "A",
+"type": "음향·영상 파일",
+"w": 1,
+"h": 1
+},
+{
+"position": 46,
+"rarity": "S",
+"type": "보석 장신구",
+"w": 1,
+"h": 1
+},
+{
+"position": 47,
+"rarity": "B",
+"type": "전술 장비",
+"w": 1,
+"h": 1
+},
+{
+"position": 48,
+"rarity": "S",
+"type": "기념 소장",
+"w": 4,
+"h": 3
+},
+{
+"position": 58,
+"rarity": "S",
+"type": "기념 소장",
+"w": 2,
+"h": 3
+},
+{
+"position": 64,
+"rarity": "A",
+"type": "공업 물자"
+},
+{
+"position": 65,
+"rarity": "A",
+"type": "공업 물자"
+},
+{
+"position": 76,
+"rarity": "S",
+"type": "기념 소장",
+"w": 3,
+"h": 3
+},
+{
+"position": 79,
+"rarity": "S",
+"type": "기념 소장",
+"w": 2,
+"h": 1
+},
+{
+"position": 81,
+"rarity": "A",
+"type": "보석 장신구",
+"w": 1,
+"h": 1
+},
+{
+"position": 84,
+"rarity": "A",
+"type": "공업 물자"
+},
+{
+"position": 85,
+"rarity": "",
+"type": "기념 소장",
+"w": 1,
+"h": 2
+},
+{
+"position": 86,
+"rarity": "",
+"type": "기념 소장",
+"w": 1,
+"h": 1
+},
+{
+"position": 87,
+"rarity": "C",
+"type": "전술 장비",
+"w": 1,
+"h": 2
+},
+{
+"position": 91,
+"rarity": "A",
+"type": "음향·영상 파일",
+"w": 2,
+"h": 1
+},
+{
+"position": 93,
+"rarity": "",
+"type": "기념 소장",
+"w": 1,
+"h": 2
+},
+{
+"position": 94,
+"rarity": "A",
+"type": "공업 물자"
+},
+{
+"position": 96,
+"rarity": "S",
+"type": "기념 소장",
+"w": 1,
+"h": 1
+},
+{
+"position": 98,
+"rarity": "B",
+"type": "공업 물자"
+},
+{
+"position": 103,
+"rarity": "A",
+"type": "음향·영상 파일",
+"w": 1,
+"h": 1
+},
+{
+"position": 104,
+"rarity": "A",
+"type": "공업 물자"
+},
+{
+"position": 106,
+"rarity": "S",
+"type": "기념 소장",
+"w": 1,
+"h": 1
+},
+{
+"position": 107,
+"rarity": "S",
+"type": ""
+},
+{
+"position": 108,
+"rarity": "B",
+"type": "보석 장신구",
+"w": 1,
+"h": 1
+},
+{
+"position": 109,
+"rarity": "A",
+"type": "공업 물자"
+}
+],
+"clues": [
+{
+"kind": "area",
+"value": 16,
+"rarity": "B"
+}
+],
+"highest": "S",
+"revealedTypes": [
+"공업 물자",
+"기념 소장",
+"보석 장신구",
+"음향·영상 파일",
+"전술 장비"
+],
+"visibleColumns": 12,
+"seat": "bourgeois"
+},
+"unused": [],
+"nexact": 1,
+"fork": {
+"ev": 8978713,
+"p10": 7462680,
+"p90": 10533890,
+"source": "可行摆放粗估"
+},
+"gavel": {
+"ev": 6416476,
+"p10": 5375800,
+"p90": 7652050
+}
+},
+{
+"file": "004404_log.json",
+"true": 4896300,
+"trueN": 109,
+"est_low": 1636300,
+"est_high": 12371650,
+"input": {
+"items": [
+{
+"position": 0,
+"rarity": "C",
+"type": "",
+"w": 2,
+"h": 1
+},
+{
+"position": 2,
+"rarity": "",
+"type": "음향·영상 파일",
+"w": 1,
+"h": 2
+},
+{
+"position": 3,
+"rarity": "",
+"type": "음향·영상 파일",
+"w": 2,
+"h": 1
+},
+{
+"position": 5,
+"rarity": "C",
+"type": "의류·생활용품",
+"w": 3,
+"h": 3
+},
+{
+"position": 8,
+"rarity": "A",
+"type": "",
+"w": 2,
+"h": 2
+},
+{
+"position": 10,
+"rarity": "A",
+"type": "음향·영상 파일",
+"w": 1,
+"h": 1,
+"itemId": 249
+},
+{
+"position": 11,
+"rarity": "C",
+"type": "전술 장비",
+"w": 1,
+"h": 2,
+"itemId": 344
+},
+{
+"position": 12,
+"rarity": "S",
+"type": "보석 장신구",
+"w": 2,
+"h": 2
+},
+{
+"position": 15,
+"rarity": "A",
+"type": "",
+"w": 1,
+"h": 1
+},
+{
+"position": 16,
+"rarity": "",
+"type": "음향·영상 파일",
+"w": 1,
+"h": 2
+},
+{
+"position": 22,
+"rarity": "S",
+"type": "의류·생활용품",
+"w": 1,
+"h": 2,
+"itemId": 179
+},
+{
+"position": 26,
+"rarity": "B",
+"type": "의류·생활용품",
+"w": 2,
+"h": 1
+},
+{
+"position": 32,
+"rarity": "A",
+"type": "공업 물자"
+},
+{
+"position": 35,
+"rarity": "S",
+"type": "기념 소장",
+"w": 1,
+"h": 2
+},
+{
+"position": 36,
+"rarity": "S",
+"type": "의류·생활용품",
+"w": 1,
+"h": 2
+},
+{
+"position": 37,
+"rarity": "C",
+"type": "의류·생활용품",
+"w": 2,
+"h": 1
+},
+{
+"position": 39,
+"rarity": "A",
+"type": "공업 물자"
+},
+{
+"position": 42,
+"rarity": "B",
+"type": "보석 장신구",
+"w": 2,
+"h": 1
+},
+{
+"position": 46,
+"rarity": "A",
+"type": "기념 소장",
+"w": 1,
+"h": 2
+},
+{
+"position": 54,
+"rarity": "S",
+"type": "보석 장신구",
+"w": 1,
+"h": 1
+},
+{
+"position": 55,
+"rarity": "S",
+"type": "보석 장신구",
+"w": 1,
+"h": 2
+},
+{
+"position": 59,
+"rarity": "A",
+"type": "의류·생활용품",
+"w": 1,
+"h": 1
+},
+{
+"position": 60,
+"rarity": "S",
+"type": "음향·영상 파일",
+"w": 1,
+"h": 1,
+"itemId": 108
+},
+{
+"position": 66,
+"rarity": "A",
+"type": "기념 소장",
+"w": 1,
+"h": 2
+},
+{
+"position": 68,
+"rarity": "S",
+"type": "보석 장신구",
+"w": 2,
+"h": 2
+},
+{
+"position": 70,
+"rarity": "A",
+"type": "음향·영상 파일",
+"w": 1,
+"h": 1,
+"itemId": 249
+},
+{
+"position": 71,
+"rarity": "A",
+"type": "보석 장신구",
+"w": 1,
+"h": 1
+},
+{
+"position": 72,
+"rarity": "",
+"type": "전술 장비",
+"w": 1,
+"h": 1
+},
+{
+"position": 77,
+"rarity": "S",
+"type": "의류·생활용품",
+"w": 1,
+"h": 1
+},
+{
+"position": 79,
+"rarity": "A",
+"type": "보석 장신구",
+"w": 1,
+"h": 2
+},
+{
+"position": 82,
+"rarity": "B",
+"type": "의류·생활용품",
+"w": 2,
+"h": 1
+},
+{
+"position": 84,
+"rarity": "S",
+"type": "기념 소장",
+"w": 1,
+"h": 2
+},
+{
+"position": 85,
+"rarity": "A",
+"type": "보석 장신구",
+"w": 2,
+"h": 2
+},
+{
+"position": 89,
+"rarity": "C",
+"type": "의류·생활용품",
+"w": 2,
+"h": 1
+},
+{
+"position": 92,
+"rarity": "",
+"type": "전술 장비",
+"w": 1,
+"h": 2
+},
+{
+"position": 93,
+"rarity": "C",
+"type": "보석 장신구",
+"w": 2,
+"h": 2
+},
+{
+"position": 95,
+"rarity": "",
+"type": "공업 물자",
+"w": 1,
+"h": 1
+},
+{
+"position": 101,
+"rarity": "B",
+"type": "전술 장비",
+"w": 1,
+"h": 1,
+"itemId": 298
+},
+{
+"position": 102,
+"rarity": "B",
+"type": "의류·생활용품",
+"w": 1,
+"h": 1
+},
+{
+"position": 103,
+"rarity": "",
+"type": "공업 물자",
+"w": 1,
+"h": 1
+},
+{
+"position": 108,
+"rarity": "C",
+"type": "보석 장신구",
+"w": 1,
+"h": 1
+}
+],
+"clues": [
+{
+"kind": "avg",
+"value": 47243.33,
+"cells": 1
+},
+{
+"kind": "count",
+"value": 13,
+"rarity": "S"
+}
+],
+"highest": null,
+"revealedTypes": [
+"기념 소장",
+"보석 장신구",
+"의류·생활용품"
+],
+"visibleColumns": 12,
+"seat": "bourgeois"
+},
+"unused": [],
+"nexact": 6,
+"fork": {
+"ev": 3897199,
+"p10": 2847411,
+"p90": 5168067,
+"source": "可行摆放粗估"
+},
+"gavel": {
+"ev": 3853159,
+"p10": 2492450,
+"p90": 5512100
+}
+},
+{
+"file": "004829_log.json",
+"true": 5235100,
+"trueN": 108,
+"est_low": 3439450,
+"est_high": 6965600,
+"input": {
+"items": [
+{
+"position": 0,
+"rarity": "A",
+"type": "보석 장신구",
+"w": 1,
+"h": 1
+},
+{
+"position": 3,
+"rarity": "C",
+"type": "보석 장신구",
+"w": 2,
+"h": 2
+},
+{
+"position": 7,
+"rarity": "A",
+"type": "기념 소장"
+},
+{
+"position": 10,
+"rarity": "S",
+"type": "기념 소장",
+"w": 1,
+"h": 1,
+"itemId": 171
+},
+{
+"position": 12,
+"rarity": "B",
+"type": "전술 장비",
+"w": 1,
+"h": 1
+},
+{
+"position": 22,
+"rarity": "Z",
+"type": "보석 장신구",
+"w": 1,
+"h": 2,
+"itemId": 44
+},
+{
+"position": 24,
+"rarity": "S",
+"type": "음향·영상 파일",
+"w": 1,
+"h": 1
+},
+{
+"position": 27,
+"rarity": "A",
+"type": "음향·영상 파일",
+"w": 2,
+"h": 1
+},
+{
+"position": 32,
+"rarity": "S",
+"type": "음향·영상 파일",
+"w": 1,
+"h": 1
+},
+{
+"position": 35,
+"rarity": "S",
+"type": "전술 장비",
+"w": 1,
+"h": 2
+},
+{
+"position": 36,
+"rarity": "A",
+"type": "전술 장비",
+"w": 2,
+"h": 3
+},
+{
+"position": 38,
+"rarity": "A",
+"type": "의류·생활용품"
+},
+{
+"position": 44,
+"rarity": "A",
+"type": "공업 물자"
+},
+{
+"position": 46,
+"rarity": "S",
+"type": "보석 장신구",
+"w": 1,
+"h": 1
+},
+{
+"position": 55,
+"rarity": "S",
+"type": "보석 장신구",
+"w": 1,
+"h": 2
+},
+{
+"position": 58,
+"rarity": "A",
+"type": "전술 장비",
+"w": 1,
+"h": 2
+},
+{
+"position": 62,
+"rarity": "C",
+"type": "보석 장신구",
+"w": 1,
+"h": 1
+},
+{
+"position": 63,
+"rarity": "C",
+"type": "보석 장신구",
+"w": 2,
+"h": 2
+},
+{
+"position": 72,
+"rarity": "S",
+"type": "전술 장비",
+"w": 2,
+"h": 1
+},
+{
+"position": 74,
+"rarity": "B",
+"type": "보석 장신구",
+"w": 1,
+"h": 1
+},
+{
+"position": 79,
+"rarity": "B",
+"type": "보석 장신구",
+"w": 2,
+"h": 1
+},
+{
+"position": 81,
+"rarity": "S",
+"type": "공업 물자",
+"w": 2,
+"h": 1,
+"itemId": 79
+},
+{
+"position": 83,
+"rarity": "A",
+"type": "보석 장신구",
+"w": 1,
+"h": 1
+},
+{
+"position": 84,
+"rarity": "A",
+"type": "",
+"w": 2,
+"h": 1
+},
+{
+"position": 86,
+"rarity": "S",
+"type": "보석 장신구",
+"w": 2,
+"h": 1
+},
+{
+"position": 88,
+"rarity": "A",
+"type": "보석 장신구",
+"w": 2,
+"h": 1
+},
+{
+"position": 90,
+"rarity": "S",
+"type": "보석 장신구",
+"w": 1,
+"h": 2
+},
+{
+"position": 91,
+"rarity": "A",
+"type": "공업 물자"
+},
+{
+"position": 95,
+"rarity": "S",
+"type": "보석 장신구",
+"w": 1,
+"h": 2
+},
+{
+"position": 97,
+"rarity": "C",
+"type": "전술 장비",
+"w": 2,
+"h": 1
+},
+{
+"position": 100,
+"rarity": "B",
+"type": "보석 장신구",
+"w": 2,
+"h": 1
+},
+{
+"position": 106,
+"rarity": "C",
+"type": "보석 장신구",
+"w": 1,
+"h": 1
+}
+],
+"clues": [],
+"highest": null,
+"revealedTypes": [
+"보석 장신구",
+"음향·영상 파일",
+"전술 장비"
+],
+"visibleColumns": 12,
+"seat": "bourgeois"
+},
+"unused": [],
+"nexact": 3,
+"fork": {
+"ev": 6277357,
+"p10": 5133288,
+"p90": 7578187,
+"source": "可行摆放粗估"
+},
+"gavel": {
+"ev": 5945375,
+"p10": 4221900,
+"p90": 8396050
+}
+},
+{
+"file": "005950_log.json",
+"true": 3645950,
+"trueN": 99,
+"est_low": 2439739,
+"est_high": 7082800,
+"input": {
+"items": [
+{
+"position": 0,
+"rarity": "S",
+"type": "전술 장비",
+"w": 2,
+"h": 1
+},
+{
+"position": 2,
+"rarity": "C",
+"type": "공업 물자",
+"w": 3,
+"h": 2
+},
+{
+"position": 5,
+"rarity": "A",
+"type": "공업 물자",
+"w": 3,
+"h": 3
+},
+{
+"position": 8,
+"rarity": "C",
+"type": "공업 물자"
+},
+{
+"position": 12,
+"rarity": "S",
+"type": "기념 소장",
+"w": 2,
+"h": 2
+},
+{
+"position": 20,
+"rarity": "A",
+"type": "기념 소장",
+"w": 1,
+"h": 2
+},
+{
+"position": 26,
+"rarity": "A",
+"type": "전술 장비",
+"w": 2,
+"h": 1
+},
+{
+"position": 28,
+"rarity": "A",
+"type": "전술 장비",
+"w": 1,
+"h": 2
+},
+{
+"position": 33,
+"rarity": "",
+"type": "의류·생활용품"
+},
+{
+"position": 36,
+"rarity": "",
+"type": "공업 물자"
+},
+{
+"position": 38,
+"rarity": "A",
+"type": "보석 장신구",
+"w": 2,
+"h": 1
+},
+{
+"position": 44,
+"rarity": "A",
+"type": "보석 장신구",
+"w": 1,
+"h": 2,
+"itemId": 234
+},
+{
+"position": 50,
+"rarity": "S",
+"type": "의류·생활용품",
+"w": 3,
+"h": 3
+},
+{
+"position": 65,
+"rarity": "A",
+"type": "전술 장비",
+"w": 2,
+"h": 3
+},
+{
+"position": 67,
+"rarity": "A",
+"type": "전술 장비",
+"w": 2,
+"h": 3
+},
+{
+"position": 69,
+"rarity": "S",
+"type": "전술 장비",
+"w": 2,
+"h": 1
+},
+{
+"position": 71,
+"rarity": "C",
+"type": "전술 장비",
+"w": 1,
+"h": 2
+},
+{
+"position": 72,
+"rarity": "A",
+"type": "공업 물자",
+"w": 2,
+"h": 3
+},
+{
+"position": 86,
+"rarity": "A",
+"type": "전술 장비",
+"w": 2,
+"h": 1
+},
+{
+"position": 88,
+"rarity": "",
+"type": "의류·생활용품"
+},
+{
+"position": 95,
+"rarity": "",
+"type": "음향·영상 파일",
+"w": 1,
+"h": 1
+}
+],
+"clues": [
+{
+"kind": "avg",
+"value": 393000.0,
+"type": "기념 소장"
+},
+{
+"kind": "avg",
+"value": 137627.78,
+"type": "공업 물자"
+},
+{
+"kind": "avg",
+"value": 155412.5,
+"cells": 1
+},
+{
+"kind": "avg",
+"value": 102722.22,
+"cells": 2
+}
+],
+"highest": null,
+"revealedTypes": [
+"기념 소장",
+"보석 장신구",
+"음향·영상 파일",
+"전술 장비"
+],
+"visibleColumns": 12,
+"seat": "bourgeois"
+},
+"unused": [],
+"nexact": 1,
+"fork": {
+"ev": 3944850,
+"p10": 2990250,
+"p90": 11750100,
+"source": ""
+},
+"gavel": {
+"ev": 3526463,
+"p10": 2439739,
+"p90": 4764650
+}
+},
+{
+"file": "105102_log.json",
+"true": 10468900,
+"trueN": 108,
+"est_low": 535800,
+"est_high": 6959250,
+"input": {
+"items": [
+{
+"position": 6,
+"rarity": "B",
+"type": "공업 물자",
+"w": 2,
+"h": 1
+},
+{
+"position": 8,
+"rarity": "A",
+"type": ""
+},
+{
+"position": 25,
+"rarity": "B",
+"type": "공업 물자",
+"w": 1,
+"h": 1
+},
+{
+"position": 43,
+"rarity": "S",
+"type": "의류·생활용품",
+"w": 1,
+"h": 1
+},
+{
+"position": 47,
+"rarity": "B",
+"type": "공업 물자",
+"w": 1,
+"h": 2
+},
+{
+"position": 48,
+"rarity": "A",
+"type": "의류·생활용품",
+"w": 1,
+"h": 1
+},
+{
+"position": 56,
+"rarity": "S",
+"type": "공업 물자",
+"w": 2,
+"h": 3
+},
+{
+"position": 60,
+"rarity": "A",
+"type": "공업 물자",
+"w": 2,
+"h": 2
+},
+{
+"position": 62,
+"rarity": "A",
+"type": "보석 장신구"
+},
+{
+"position": 63,
+"rarity": "A",
+"type": "공업 물자",
+"w": 2,
+"h": 2
+},
+{
+"position": 78,
+"rarity": "A",
+"type": "공업 물자",
+"w": 2,
+"h": 1
+},
+{
+"position": 85,
+"rarity": "B",
+"type": "의류·생활용품",
+"w": 1,
+"h": 2
+},
+{
+"position": 87,
+"rarity": "A",
+"type": "공업 물자",
+"w": 2,
+"h": 1
+},
+{
+"position": 100,
+"rarity": "A",
+"type": "공업 물자",
+"w": 2,
+"h": 1
+},
+{
+"position": 106,
+"rarity": "S",
+"type": "전술 장비"
+}
+],
+"clues": [
+{
+"kind": "sum",
+"value": 142750,
+"type": "의류·생활용품"
+},
+{
+"kind": "area",
+"value": 48,
+"rarity": "S"
+}
+],
+"highest": "Z",
+"revealedTypes": [
+"공업 물자",
+"의류·생활용품"
+],
+"visibleColumns": 12,
+"seat": "bourgeois"
+},
+"unused": [],
+"nexact": 0,
+"fork": {
+"ev": 8222782,
+"p10": 5732979,
+"p90": 11288150,
+"source": "可行摆放粗估"
+},
+"gavel": {
+"ev": 5414083,
+"p10": 2965950,
+"p90": 8295000
+}
+},
+{
+"file": "105417_log.json",
+"true": 4505100,
+"trueN": 93,
+"est_low": 1922500,
+"est_high": 16130250,
+"input": {
+"items": [
+{
+"position": 0,
+"rarity": "A",
+"type": "의류·생활용품",
+"w": 3,
+"h": 2
+},
+{
+"position": 3,
+"rarity": "A",
+"type": "의류·생활용품"
+},
+{
+"position": 4,
+"rarity": "A",
+"type": "전술 장비",
+"w": 1,
+"h": 1
+},
+{
+"position": 5,
+"rarity": "S",
+"type": "공업 물자",
+"w": 2,
+"h": 3
+},
+{
+"position": 7,
+"rarity": "A",
+"type": "공업 물자",
+"w": 3,
+"h": 2
+},
+{
+"position": 10,
+"rarity": "",
+"type": "보석 장신구"
+},
+{
+"position": 11,
+"rarity": "S",
+"type": "전술 장비",
+"w": 1,
+"h": 1
+},
+{
+"position": 16,
+"rarity": "A",
+"type": "보석 장신구"
+},
+{
+"position": 23,
+"rarity": "B",
+"type": "전술 장비",
+"w": 1,
+"h": 2
+},
+{
+"position": 24,
+"rarity": "",
+"type": "기념 소장"
+},
+{
+"position": 27,
+"rarity": "S",
+"type": "음향·영상 파일",
+"w": 2,
+"h": 3
+},
+{
+"position": 31,
+"rarity": "",
+"type": "의류·생활용품"
+},
+{
+"position": 32,
+"rarity": "",
+"type": "의류·생활용품",
+"w": 1,
+"h": 1
+},
+{
+"position": 33,
+"rarity": "S",
+"type": "공업 물자",
+"w": 2,
+"h": 3
+},
+{
+"position": 41,
+"rarity": "A",
+"type": "공업 물자",
+"w": 1,
+"h": 1
+},
+{
+"position": 42,
+"rarity": "A",
+"type": "공업 물자",
+"w": 1,
+"h": 2
+},
+{
+"position": 47,
+"rarity": "S",
+"type": "기념 소장",
+"w": 1,
+"h": 2
+},
+{
+"position": 53,
+"rarity": "S",
+"type": "의류·생활용품"
+},
+{
+"position": 55,
+"rarity": "",
+"type": "보석 장신구"
+},
+{
+"position": 63,
+"rarity": "C",
+"type": "음향·영상 파일",
+"w": 3,
+"h": 2
+},
+{
+"position": 66,
+"rarity": "S",
+"type": "전술 장비",
+"w": 1,
+"h": 1
+},
+{
+"position": 68,
+"rarity": "B",
+"type": "음향·영상 파일",
+"w": 2,
+"h": 2
+},
+{
+"position": 70,
+"rarity": "C",
+"type": "보석 장신구",
+"w": 2,
+"h": 2
+},
+{
+"position": 72,
+"rarity": "",
+"type": "의류·생활용품",
+"w": 2,
+"h": 2
+},
+{
+"position": 74,
+"rarity": "C",
+"type": "의류·생활용품",
+"w": 1,
+"h": 2
+},
+{
+"position": 78,
+"rarity": "",
+"type": "보석 장신구",
+"w": 2,
+"h": 1
+},
+{
+"position": 87,
+"rarity": "C",
+"type": "공업 물자",
+"w": 2,
+"h": 1
+},
+{
+"position": 89,
+"rarity": "",
+"type": "의류·생활용품"
+},
+{
+"position": 90,
+"rarity": "",
+"type": "보석 장신구"
+},
+{
+"position": 91,
+"rarity": "",
+"type": "보석 장신구"
+}
+],
+"clues": [
+{
+"kind": "avg",
+"value": 434016.67,
+"type": "음향·영상 파일"
+},
+{
+"kind": "avg",
+"value": 1266.67,
+"cells": 4
+}
+],
+"highest": null,
+"revealedTypes": [
+"공업 물자",
+"음향·영상 파일",
+"전술 장비"
+],
+"visibleColumns": 12,
+"seat": "bourgeois"
+},
+"unused": [
+"随机1件占格最多藏品的价值为1，200，000"
+],
+"nexact": 0,
+"fork": {
+"ev": 4844300,
+"p10": 3748241,
+"p90": 6203371,
+"source": "可行摆放粗估"
+},
+"gavel": {
+"ev": 4315180,
+"p10": 2583100,
+"p90": 6373350
+}
+},
+{
+"file": "105901_log.json",
+"true": 9719950,
+"trueN": 97,
+"est_low": 4996250,
+"est_high": 9842850,
+"input": {
+"items": [
+{
+"position": 0,
+"rarity": "Z",
+"type": "음향·영상 파일",
+"w": 3,
+"h": 4
+},
+{
+"position": 3,
+"rarity": "S",
+"type": "기념 소장",
+"w": 3,
+"h": 4
+},
+{
+"position": 8,
+"rarity": "S",
+"type": "기념 소장",
+"w": 1,
+"h": 2
+},
+{
+"position": 10,
+"rarity": "S",
+"type": "음향·영상 파일",
+"w": 1,
+"h": 2
+},
+{
+"position": 32,
+"rarity": "A",
+"type": "전술 장비"
+},
+{
+"position": 35,
+"rarity": "A",
+"type": "의류·생활용품"
+},
+{
+"position": 48,
+"rarity": "A",
+"type": "공업 물자"
+},
+{
+"position": 51,
+"rarity": "S",
+"type": "음향·영상 파일",
+"w": 2,
+"h": 3
+},
+{
+"position": 53,
+"rarity": "C",
+"type": "",
+"w": 1,
+"h": 2
+},
+{
+"position": 59,
+"rarity": "A",
+"type": "기념 소장",
+"w": 1,
+"h": 2
+},
+{
+"position": 66,
+"rarity": "A",
+"type": "음향·영상 파일",
+"w": 1,
+"h": 1
+},
+{
+"position": 82,
+"rarity": "Z",
+"type": "",
+"w": 1,
+"h": 1
+},
+{
+"position": 85,
+"rarity": "A",
+"type": "",
+"w": 1,
+"h": 1
+},
+{
+"position": 87,
+"rarity": "S",
+"type": "전술 장비"
+},
+{
+"position": 93,
+"rarity": "C",
+"type": "전술 장비"
+},
+{
+"position": 96,
+"rarity": "B",
+"type": "",
+"w": 1,
+"h": 1
+}
+],
+"clues": [
+{
+"kind": "area",
+"value": 28,
+"rarity": "S"
+}
+],
+"highest": null,
+"revealedTypes": [
+"기념 소장",
+"음향·영상 파일"
+],
+"visibleColumns": 12,
+"seat": "bourgeois"
+},
+"unused": [],
+"nexact": 0,
+"fork": {
+"ev": 8649416,
+"p10": 7139738,
+"p90": 10384432,
+"source": "本盘组合推演"
+},
+"gavel": {
+"ev": 7838669,
+"p10": 6146450,
+"p90": 10241050
+}
+},
+{
+"file": "110127_log.json",
+"true": 7662600,
+"trueN": 102,
+"est_low": 1078100,
+"est_high": 11771750,
+"input": {
+"items": [
+{
+"position": 2,
+"rarity": "S",
+"type": "의류·생활용품",
+"w": 1,
+"h": 1
+},
+{
+"position": 8,
+"rarity": "S",
+"type": "",
+"w": 4,
+"h": 3
+},
+{
+"position": 24,
+"rarity": "C",
+"type": "의류·생활용품",
+"w": 1,
+"h": 2
+},
+{
+"position": 25,
+"rarity": "A",
+"type": "의류·생활용품",
+"w": 3,
+"h": 2
+},
+{
+"position": 28,
+"rarity": "S",
+"type": "의류·생활용품",
+"w": 2,
+"h": 1
+},
+{
+"position": 40,
+"rarity": "A",
+"type": "의류·생활용품",
+"w": 2,
+"h": 2
+},
+{
+"position": 44,
+"rarity": "",
+"type": "",
+"w": 1,
+"h": 1
+},
+{
+"position": 45,
+"rarity": "B",
+"type": "의류·생활용품",
+"w": 1,
+"h": 1
+},
+{
+"position": 46,
+"rarity": "A",
+"type": "의류·생활용품",
+"w": 2,
+"h": 1
+},
+{
+"position": 56,
+"rarity": "A",
+"type": "음향·영상 파일",
+"w": 1,
+"h": 1
+},
+{
+"position": 59,
+"rarity": "S",
+"type": "의류·생활용품",
+"w": 1,
+"h": 2
+},
+{
+"position": 66,
+"rarity": "",
+"type": "",
+"w": 1,
+"h": 2
+},
+{
+"position": 67,
+"rarity": "",
+"type": "",
+"w": 2,
+"h": 3
+},
+{
+"position": 74,
+"rarity": "S",
+"type": "음향·영상 파일",
+"w": 1,
+"h": 1
+},
+{
+"position": 89,
+"rarity": "",
+"type": "",
+"w": 2,
+"h": 1
+},
+{
+"position": 97,
+"rarity": "",
+"type": "",
+"w": 1,
+"h": 1
+}
+],
+"clues": [],
+"highest": null,
+"revealedTypes": [],
+"visibleColumns": 12,
+"seat": "bourgeois"
+},
+"unused": [],
+"nexact": 0,
+"fork": {
+"ev": 6996919,
+"p10": 4859372,
+"p90": 9421962,
+"source": "本盘组合推演"
+},
+"gavel": {
+"ev": 4722739,
+"p10": 2195000,
+"p90": 8047700
+}
+},
+{
+"file": "124335_log.json",
+"true": 3131350,
+"trueN": 94,
+"est_low": 2801800,
+"est_high": 3707500,
+"input": {
+"items": [
+{
+"position": 0,
+"rarity": "A",
+"type": "의류·생활용품",
+"w": 2,
+"h": 2
+},
+{
+"position": 2,
+"rarity": "A",
+"type": "기념 소장",
+"w": 2,
+"h": 2,
+"itemId": 74
+},
+{
+"position": 4,
+"rarity": "",
+"type": "기념 소장",
+"w": 3,
+"h": 4
+},
+{
+"position": 7,
+"rarity": "B",
+"type": "의류·생활용품",
+"w": 3,
+"h": 3,
+"itemId": 300
+},
+{
+"position": 10,
+"rarity": "C",
+"type": "의류·생활용품",
+"w": 2,
+"h": 1
+},
+{
+"position": 22,
+"rarity": "C",
+"type": "보석 장신구",
+"w": 2,
+"h": 2
+},
+{
+"position": 24,
+"rarity": "S",
+"type": "공업 물자",
+"w": 2,
+"h": 3,
+"itemId": 186
+},
+{
+"position": 26,
+"rarity": "S",
+"type": "보석 장신구",
+"w": 2,
+"h": 1
+},
+{
+"position": 38,
+"rarity": "B",
+"type": "보석 장신구",
+"w": 2,
+"h": 1
+},
+{
+"position": 43,
+"rarity": "A",
+"type": "의류·생활용품",
+"w": 3,
+"h": 3
+},
+{
+"position": 46,
+"rarity": "",
+"type": "",
+"w": 2,
+"h": 3
+},
+{
+"position": 50,
+"rarity": "C",
+"type": "의류·생활용품",
+"w": 3,
+"h": 3
+},
+{
+"position": 53,
+"rarity": "S",
+"type": "공업 물자",
+"w": 2,
+"h": 3,
+"itemId": 186
+},
+{
+"position": 60,
+"rarity": "A",
+"type": "공업 물자",
+"w": 2,
+"h": 3,
+"itemId": 206
+},
+{
+"position": 79,
+"rarity": "C",
+"type": "공업 물자"
+},
+{
+"position": 81,
+"rarity": "C",
+"type": "의류·생활용품",
+"w": 1,
+"h": 2,
+"itemId": 351
+},
+{
+"position": 82,
+"rarity": "A",
+"type": "",
+"w": 2,
+"h": 1
+},
+{
+"position": 86,
+"rarity": "S",
+"type": "전술 장비",
+"w": 1,
+"h": 1
+},
+{
+"position": 87,
+"rarity": "S",
+"type": "보석 장신구",
+"w": 1,
+"h": 1,
+"itemId": 176
+},
+{
+"position": 88,
+"rarity": "B",
+"type": "의류·생활용품",
+"w": 2,
+"h": 1
+},
+{
+"position": 90,
+"rarity": "C",
+"type": "보석 장신구",
+"w": 1,
+"h": 1
+},
+{
+"position": 91,
+"rarity": "B",
+"type": "의류·생활용품",
+"w": 1,
+"h": 1
+},
+{
+"position": 92,
+"rarity": "B",
+"type": "전술 장비",
+"w": 1,
+"h": 1
+}
+],
+"clues": [
+{
+"kind": "sum",
+"value": 895500,
+"type": "공업 물자"
+},
+{
+"kind": "avg",
+"value": 226833.33,
+"rarity": "A"
+},
+{
+"kind": "avg",
+"value": 84964.29,
+"cells": 2
+},
+{
+"kind": "area",
+"value": 28,
+"rarity": "S"
+}
+],
+"highest": "S",
+"revealedTypes": [
+"보석 장신구",
+"의류·생활용품",
+"전술 장비"
+],
+"visibleColumns": 12,
+"seat": "bourgeois"
+},
+"unused": [
+"随机1件最高品质藏品的价值为110，000"
+],
+"nexact": 7,
+"fork": {
+"ev": 3153204,
+"p10": 2821800,
+"p90": 3567086,
+"source": "本盘组合推演"
+},
+"gavel": {
+"ev": 3196338,
+"p10": 2801800,
+"p90": 3636600
+}
+},
+{
+"file": "124822_log.json",
+"true": 8698600,
+"trueN": 118,
+"est_low": 3787150,
+"est_high": 11418600,
+"input": {
+"items": [
+{
+"position": 5,
+"rarity": "",
+"type": "의류·생활용품"
+},
+{
+"position": 8,
+"rarity": "",
+"type": "공업 물자"
+},
+{
+"position": 11,
+"rarity": "",
+"type": "의류·생활용품"
+},
+{
+"position": 31,
+"rarity": "A",
+"type": "음향·영상 파일",
+"w": 2,
+"h": 1
+},
+{
+"position": 33,
+"rarity": "A",
+"type": "전술 장비",
+"w": 2,
+"h": 3
+},
+{
+"position": 36,
+"rarity": "A",
+"type": "보석 장신구",
+"w": 1,
+"h": 1,
+"itemId": 222
+},
+{
+"position": 47,
+"rarity": "C",
+"type": "전술 장비",
+"w": 1,
+"h": 2
+},
+{
+"position": 48,
+"rarity": "Z",
+"type": "음향·영상 파일",
+"w": 3,
+"h": 4
+},
+{
+"position": 54,
+"rarity": "S",
+"type": "",
+"w": 1,
+"h": 1
+},
+{
+"position": 69,
+"rarity": "B",
+"type": "전술 장비",
+"w": 2,
+"h": 1
+},
+{
+"position": 71,
+"rarity": "A",
+"type": "공업 물자",
+"w": 1,
+"h": 1,
+"itemId": 204
+},
+{
+"position": 79,
+"rarity": "Z",
+"type": "음향·영상 파일",
+"w": 4,
+"h": 3
+},
+{
+"position": 95,
+"rarity": "C",
+"type": "전술 장비",
+"w": 1,
+"h": 2
+},
+{
+"position": 96,
+"rarity": "S",
+"type": "전술 장비",
+"w": 3,
+"h": 2
+},
+{
+"position": 101,
+"rarity": "Z",
+"type": "전술 장비",
+"w": 1,
+"h": 2
+},
+{
+"position": 114,
+"rarity": "",
+"type": "공업 물자"
+},
+{
+"position": 116,
+"rarity": "Z",
+"type": "전술 장비",
+"w": 2,
+"h": 1
+}
+],
+"clues": [],
+"highest": null,
+"revealedTypes": [
+"음향·영상 파일",
+"전술 장비"
+],
+"visibleColumns": 12,
+"seat": "bourgeois"
+},
+"unused": [
+"随机1件最高品质藏品的占格数为12格，",
+"随机1件最高品质藏品的占格数为12格。"
+],
+"nexact": 2,
+"fork": {
+"ev": 10418072,
+"p10": 8519900,
+"p90": 12346100,
+"source": "可行摆放粗估"
+},
+"gavel": {
+"ev": 7113777,
+"p10": 4811750,
+"p90": 10014500
+}
+},
+{
+"file": "125143_log.json",
+"true": 3694700,
+"trueN": 91,
+"est_low": 426250,
+"est_high": 6800300,
+"input": {
+"items": [
+{
+"position": 1,
+"rarity": "",
+"type": "",
+"w": 3,
+"h": 3
+},
+{
+"position": 4,
+"rarity": "S",
+"type": "",
+"w": 1,
+"h": 1
+},
+{
+"position": 5,
+"rarity": "S",
+"type": "",
+"w": 1,
+"h": 1
+},
+{
+"position": 8,
+"rarity": "B",
+"type": "공업 물자",
+"w": 2,
+"h": 1
+},
+{
+"position": 16,
+"rarity": "S",
+"type": "음향·영상 파일",
+"w": 2,
+"h": 1
+},
+{
+"position": 20,
+"rarity": "B",
+"type": "공업 물자",
+"w": 2,
+"h": 3
+},
+{
+"position": 24,
+"rarity": "A",
+"type": "공업 물자",
+"w": 1,
+"h": 2
+},
+{
+"position": 34,
+"rarity": "A",
+"type": "공업 물자",
+"w": 2,
+"h": 3
+},
+{
+"position": 37,
+"rarity": "A",
+"type": "",
+"w": 3,
+"h": 2
+},
+{
+"position": 52,
+"rarity": "A",
+"type": "의류·생활용품",
+"w": 3,
+"h": 3
+},
+{
+"position": 55,
+"rarity": "B",
+"type": "공업 물자",
+"w": 2,
+"h": 3
+},
+{
+"position": 57,
+"rarity": "C",
+"type": "공업 물자",
+"w": 1,
+"h": 1
+},
+{
+"position": 62,
+"rarity": "A",
+"type": "공업 물자",
+"w": 1,
+"h": 2
+},
+{
+"position": 69,
+"rarity": "S",
+"type": "음향·영상 파일",
+"w": 2,
+"h": 1
+},
+{
+"position": 84,
+"rarity": "C",
+"type": "",
+"w": 1,
+"h": 1
+}
+],
+"clues": [
+{
+"kind": "avg",
+"value": 65359.09,
+"type": "의류·생활용품"
+}
+],
+"highest": null,
+"revealedTypes": [
+"공업 물자",
+"음향·영상 파일"
+],
+"visibleColumns": 12,
+"seat": "bourgeois"
+},
+"unused": [],
+"nexact": 0,
+"fork": {
+"ev": 4830794,
+"p10": 4660478,
+"p90": 4830800,
+"source": "本盘组合推演"
+},
+"gavel": {
+"ev": 3498698,
+"p10": 1920850,
+"p90": 5493200
+}
+},
+{
+"file": "125405_log.json",
+"true": 9623900,
+"trueN": 91,
+"est_low": 3254058,
+"est_high": 8648900,
+"input": {
+"items": [
+{
+"position": 2,
+"rarity": "C",
+"type": "의류·생활용품",
+"w": 2,
+"h": 1
+},
+{
+"position": 4,
+"rarity": "S",
+"type": "기념 소장",
+"w": 4,
+"h": 3
+},
+{
+"position": 10,
+"rarity": "A",
+"type": "기념 소장",
+"w": 1,
+"h": 2
+},
+{
+"position": 11,
+"rarity": "A",
+"type": "의류·생활용품",
+"w": 1,
+"h": 2
+},
+{
+"position": 26,
+"rarity": "Z",
+"type": "의류·생활용품",
+"w": 1,
+"h": 1
+},
+{
+"position": 27,
+"rarity": "A",
+"type": "의류·생활용품",
+"w": 1,
+"h": 2
+},
+{
+"position": 36,
+"rarity": "B",
+"type": "전술 장비"
+},
+{
+"position": 47,
+"rarity": "A",
+"type": "기념 소장",
+"w": 1,
+"h": 2
+},
+{
+"position": 51,
+"rarity": "Z",
+"type": "의류·생활용품",
+"w": 1,
+"h": 1
+},
+{
+"position": 56,
+"rarity": "A",
+"type": "의류·생활용품",
+"w": 1,
+"h": 1
+},
+{
+"position": 57,
+"rarity": "S",
+"type": "의류·생활용품",
+"w": 1,
+"h": 2
+},
+{
+"position": 58,
+"rarity": "S",
+"type": "의류·생활용품",
+"w": 1,
+"h": 1
+},
+{
+"position": 60,
+"rarity": "A",
+"type": "공업 물자"
+},
+{
+"position": 63,
+"rarity": "S",
+"type": "기념 소장",
+"w": 1,
+"h": 1
+},
+{
+"position": 64,
+"rarity": "S",
+"type": "기념 소장",
+"w": 1,
+"h": 2
+},
+{
+"position": 68,
+"rarity": "A",
+"type": "의류·생활용품",
+"w": 1,
+"h": 2
+},
+{
+"position": 88,
+"rarity": "A",
+"type": "음향·영상 파일",
+"w": 1,
+"h": 1
+},
+{
+"position": 89,
+"rarity": "S",
+"type": "기념 소장",
+"w": 2,
+"h": 1
+}
+],
+"clues": [
+{
+"kind": "avg",
+"value": 200000.0,
+"cells": 4
+},
+{
+"kind": "avg",
+"value": 397792.86,
+"cells": 1
+}
+],
+"highest": null,
+"revealedTypes": [
+"기념 소장",
+"의류·생활용품"
+],
+"visibleColumns": 12,
+"seat": "bourgeois"
+},
+"unused": [],
+"nexact": 0,
+"fork": {
+"ev": 6628500,
+"p10": 3855300,
+"p90": 66366950,
+"source": ""
+},
+"gavel": {
+"ev": 6734430,
+"p10": 4342400,
+"p90": 9806450
+}
+},
+{
+"file": "130353_log.json",
+"true": 4786750,
+"trueN": 100,
+"est_low": 3821150,
+"est_high": 9715550,
+"input": {
+"items": [
+{
+"position": 0,
+"rarity": "C",
+"type": "공업 물자",
+"w": 1,
+"h": 1
+},
+{
+"position": 1,
+"rarity": "A",
+"type": "공업 물자",
+"w": 2,
+"h": 1
+},
+{
+"position": 3,
+"rarity": "A",
+"type": "공업 물자",
+"w": 1,
+"h": 1
+},
+{
+"position": 4,
+"rarity": "C",
+"type": "의류·생활용품",
+"w": 3,
+"h": 3
+},
+{
+"position": 7,
+"rarity": "C",
+"type": "보석 장신구",
+"w": 2,
+"h": 2,
+"itemId": 330
+},
+{
+"position": 9,
+"rarity": "S",
+"type": "의류·생활용품",
+"w": 3,
+"h": 3
+},
+{
+"position": 12,
+"rarity": "S",
+"type": "보석 장신구",
+"w": 2,
+"h": 2,
+"itemId": 174
+},
+{
+"position": 14,
+"rarity": "S",
+"type": "보석 장신구",
+"w": 2,
+"h": 1,
+"itemId": 175
+},
+{
+"position": 26,
+"rarity": "S",
+"type": "",
+"w": 1,
+"h": 2
+},
+{
+"position": 27,
+"rarity": "S",
+"type": "",
+"w": 1,
+"h": 2
+},
+{
+"position": 31,
+"rarity": "A",
+"type": "공업 물자",
+"w": 2,
+"h": 3
+},
+{
+"position": 36,
+"rarity": "C",
+"type": "보석 장신구",
+"w": 1,
+"h": 2,
+"itemId": 343
+},
+{
+"position": 37,
+"rarity": "S",
+"type": "의류·생활용품",
+"w": 1,
+"h": 1
+},
+{
+"position": 40,
+"rarity": "A",
+"type": "공업 물자",
+"w": 2,
+"h": 1
+},
+{
+"position": 42,
+"rarity": "A",
+"type": "공업 물자",
+"w": 1,
+"h": 1
+},
+{
+"position": 45,
+"rarity": "A",
+"type": "공업 물자",
+"w": 2,
+"h": 3
+},
+{
+"position": 47,
+"rarity": "Z",
+"type": "음향·영상 파일",
+"w": 1,
+"h": 2
+},
+{
+"position": 49,
+"rarity": "B",
+"type": "보석 장신구",
+"w": 1,
+"h": 2,
+"itemId": 313
+},
+{
+"position": 50,
+"rarity": "A",
+"type": "전술 장비",
+"w": 2,
+"h": 1
+},
+{
+"position": 52,
+"rarity": "S",
+"type": "의류·생활용품",
+"w": 1,
+"h": 1
+},
+{
+"position": 53,
+"rarity": "B",
+"type": "의류·생활용품",
+"w": 2,
+"h": 2,
+"itemId": 308
+},
+{
+"position": 60,
+"rarity": "A",
+"type": "공업 물자",
+"w": 1,
+"h": 2
+},
+{
+"position": 62,
+"rarity": "C",
+"type": "공업 물자",
+"w": 3,
+"h": 2
+},
+{
+"position": 67,
+"rarity": "S",
+"type": "공업 물자",
+"w": 2,
+"h": 1
+},
+{
+"position": 71,
+"rarity": "S",
+"type": "의류·생활용품",
+"w": 1,
+"h": 2
+},
+{
+"position": 73,
+"rarity": "C",
+"type": "의류·생활용품",
+"w": 1,
+"h": 1,
+"itemId": 355
+},
+{
+"position": 77,
+"rarity": "C",
+"type": "전술 장비",
+"w": 1,
+"h": 2
+},
+{
+"position": 78,
+"rarity": "S",
+"type": "전술 장비",
+"w": 2,
+"h": 2
+},
+{
+"position": 80,
+"rarity": "Z",
+"type": "전술 장비",
+"w": 1,
+"h": 2
+},
+{
+"position": 81,
+"rarity": "S",
+"type": "보석 장신구",
+"w": 2,
+"h": 2,
+"itemId": 161
+},
+{
+"position": 84,
+"rarity": "S",
+"type": "전술 장비",
+"w": 1,
+"h": 1
+},
+{
+"position": 85,
+"rarity": "B",
+"type": "의류·생활용품",
+"w": 1,
+"h": 1,
+"itemId": 302
+},
+{
+"position": 86,
+"rarity": "B",
+"type": "의류·생활용품",
+"w": 1,
+"h": 1
+},
+{
+"position": 87,
+"rarity": "B",
+"type": "공업 물자",
+"w": 2,
+"h": 1
+},
+{
+"position": 95,
+"rarity": "B",
+"type": "보석 장신구",
+"w": 1,
+"h": 1,
+"itemId": 314
+},
+{
+"position": 96,
+"rarity": "B",
+"type": "보석 장신구",
+"w": 2,
+"h": 1,
+"itemId": 312
+},
+{
+"position": 98,
+"rarity": "C",
+"type": "보석 장신구",
+"w": 2,
+"h": 1,
+"itemId": 339
+}
+],
+"clues": [
+{
+"kind": "avg",
+"value": 119686.36,
+"type": "공업 물자"
+},
+{
+"kind": "avg",
+"value": 37745.0,
+"cells": 1
+},
+{
+"kind": "sum",
+"value": 401450,
+"type": "의류·생활용품"
+}
+],
+"highest": null,
+"revealedTypes": [
+"공업 물자",
+"보석 장신구",
+"의류·생활용품",
+"전술 장비"
+],
+"visibleColumns": 12,
+"seat": "bourgeois"
+},
+"unused": [
+"显示所有B级藏品的轮廓。"
+],
+"nexact": 12,
+"fork": {
+"ev": 4218688,
+"p10": 4015825,
+"p90": 4720417,
+"source": "本盘组合推演"
+},
+"gavel": {
+"ev": 4219310,
+"p10": 3821150,
+"p90": 4880350
+}
+},
+{
+"file": "131007_log.json",
+"true": 4988800,
+"trueN": 100,
+"est_low": 506867,
+"est_high": 2723850,
+"input": {
+"items": [
+{
+"position": 2,
+"rarity": "A",
+"type": "공업 물자",
+"w": 1,
+"h": 1
+},
+{
+"position": 5,
+"rarity": "A",
+"type": "공업 물자",
+"w": 1,
+"h": 1
+},
+{
+"position": 11,
+"rarity": "C",
+"type": "공업 물자",
+"w": 1,
+"h": 1
+},
+{
+"position": 12,
+"rarity": "A",
+"type": "전술 장비",
+"w": 2,
+"h": 3
+},
+{
+"position": 14,
+"rarity": "B",
+"type": "공업 물자",
+"w": 1,
+"h": 2
+},
+{
+"position": 15,
+"rarity": "C",
+"type": "공업 물자",
+"w": 3,
+"h": 2
+},
+{
+"position": 38,
+"rarity": "B",
+"type": "공업 물자",
+"w": 2,
+"h": 3
+},
+{
+"position": 46,
+"rarity": "C",
+"type": "전술 장비",
+"w": 2,
+"h": 1
+},
+{
+"position": 48,
+"rarity": "",
+"type": "음향·영상 파일",
+"w": 2,
+"h": 1
+},
+{
+"position": 57,
+"rarity": "S",
+"type": "공업 물자",
+"w": 2,
+"h": 3
+},
+{
+"position": 60,
+"rarity": "A",
+"type": "공업 물자",
+"w": 1,
+"h": 2
+},
+{
+"position": 74,
+"rarity": "C",
+"type": "보석 장신구",
+"w": 2,
+"h": 2,
+"itemId": 330
+},
+{
+"position": 85,
+"rarity": "Z",
+"type": "전술 장비",
+"w": 1,
+"h": 2
+},
+{
+"position": 98,
+"rarity": "B",
+"type": "전술 장비",
+"w": 1,
+"h": 1
+},
+{
+"position": 99,
+"rarity": "B",
+"type": "전술 장비",
+"w": 1,
+"h": 1
+}
+],
+"clues": [
+{
+"kind": "count",
+"value": 6,
+"rarity": "B"
+},
+{
+"kind": "avg",
+"value": 8766.67,
+"cells": 4
+}
+],
+"highest": null,
+"revealedTypes": [
+"공업 물자",
+"전술 장비"
+],
+"visibleColumns": 12,
+"seat": "bourgeois"
+},
+"unused": [],
+"nexact": 1,
+"fork": {
+"ev": 6764609,
+"p10": 4494147,
+"p90": 9393737,
+"source": "可行摆放粗估"
+},
+"gavel": {
+"ev": 3885734,
+"p10": 1305950,
+"p90": 7555150
+}
+},
+{
+"file": "131306_log.json",
+"true": 4658900,
+"trueN": 108,
+"est_low": 2373625,
+"est_high": 3885300,
+"input": {
+"items": [
+{
+"position": 1,
+"rarity": "A",
+"type": "전술 장비",
+"w": 2,
+"h": 3
+},
+{
+"position": 3,
+"rarity": "A",
+"type": "전술 장비",
+"w": 2,
+"h": 3
+},
+{
+"position": 8,
+"rarity": "B",
+"type": "의류·생활용품",
+"w": 3,
+"h": 3
+},
+{
+"position": 11,
+"rarity": "A",
+"type": "보석 장신구",
+"w": 1,
+"h": 2
+},
+{
+"position": 24,
+"rarity": "S",
+"type": "전술 장비",
+"w": 1,
+"h": 2
+},
+{
+"position": 37,
+"rarity": "A",
+"type": "공업 물자",
+"w": 3,
+"h": 3
+},
+{
+"position": 40,
+"rarity": "A",
+"type": "공업 물자",
+"w": 3,
+"h": 3
+},
+{
+"position": 43,
+"rarity": "A",
+"type": "전술 장비",
+"w": 2,
+"h": 1
+},
+{
+"position": 48,
+"rarity": "A",
+"type": "보석 장신구",
+"w": 1,
+"h": 1
+},
+{
+"position": 56,
+"rarity": "A",
+"type": "전술 장비",
+"w": 1,
+"h": 1
+},
+{
+"position": 60,
+"rarity": "B",
+"type": "공업 물자",
+"w": 1,
+"h": 2,
+"itemId": 323
+},
+{
+"position": 73,
+"rarity": "B",
+"type": "전술 장비",
+"w": 3,
+"h": 2
+},
+{
+"position": 76,
+"rarity": "B",
+"type": "보석 장신구",
+"w": 2,
+"h": 1
+},
+{
+"position": 78,
+"rarity": "S",
+"type": "보석 장신구",
+"w": 1,
+"h": 2
+},
+{
+"position": 79,
+"rarity": "C",
+"type": "보석 장신구",
+"w": 1,
+"h": 1
+},
+{
+"position": 83,
+"rarity": "A",
+"type": "보석 장신구",
+"w": 1,
+"h": 1
+},
+{
+"position": 84,
+"rarity": "B",
+"type": "공업 물자",
+"w": 1,
+"h": 1
+},
+{
+"position": 88,
+"rarity": "C",
+"type": "공업 물자",
+"w": 1,
+"h": 1
+},
+{
+"position": 89,
+"rarity": "B",
+"type": "의류·생활용품",
+"w": 1,
+"h": 1,
+"itemId": 302
+},
+{
+"position": 91,
+"rarity": "A",
+"type": "기념 소장",
+"w": 1,
+"h": 2,
+"itemId": 90
+},
+{
+"position": 93,
+"rarity": "A",
+"type": "전술 장비",
+"w": 1,
+"h": 2
+},
+{
+"position": 95,
+"rarity": "B",
+"type": "보석 장신구",
+"w": 1,
+"h": 2
+},
+{
+"position": 96,
+"rarity": "C",
+"type": "보석 장신구",
+"w": 2,
+"h": 1
+},
+{
+"position": 98,
+"rarity": "C",
+"type": "보석 장신구",
+"w": 2,
+"h": 1
+},
+{
+"position": 100,
+"rarity": "C",
+"type": "공업 물자",
+"w": 1,
+"h": 1
+},
+{
+"position": 101,
+"rarity": "B",
+"type": "공업 물자",
+"w": 2,
+"h": 1
+}
+],
+"clues": [
+{
+"kind": "avg",
+"value": 376250.0,
+"rarity": "S"
+},
+{
+"kind": "avg",
+"value": 74838.89,
+"type": "의류·생활용품"
+},
+{
+"kind": "avg",
+"value": 158518.75,
+"cells": 2
+},
+{
+"kind": "avg",
+"value": 1500000.0,
+"type": "음향·영상 파일"
+}
+],
+"highest": null,
+"revealedTypes": [
+"공업 물자",
+"보석 장신구",
+"전술 장비"
+],
+"visibleColumns": 12,
+"seat": "bourgeois"
+},
+"unused": [],
+"nexact": 3,
+"fork": {
+"ev": 5405000,
+"p10": 3464950,
+"p90": 32264350,
+"source": ""
+},
+"gavel": {
+"ev": 4605140,
+"p10": 2527800,
+"p90": 6966600
+}
+},
+{
+"file": "131734_log.json",
+"true": 8708650,
+"trueN": 113,
+"est_low": 4438250,
+"est_high": 9855750,
+"input": {
+"items": [
+{
+"position": 6,
+"rarity": "A",
+"type": "전술 장비",
+"w": 2,
+"h": 3
+},
+{
+"position": 8,
+"rarity": "S",
+"type": "음향·영상 파일",
+"w": 2,
+"h": 3
+},
+{
+"position": 36,
+"rarity": "A",
+"type": "전술 장비",
+"w": 1,
+"h": 1
+},
+{
+"position": 40,
+"rarity": "A",
+"type": "전술 장비",
+"w": 1,
+"h": 2
+},
+{
+"position": 46,
+"rarity": "B",
+"type": "전술 장비",
+"w": 1,
+"h": 1
+},
+{
+"position": 48,
+"rarity": "A",
+"type": "전술 장비",
+"w": 1,
+"h": 1
+},
+{
+"position": 57,
+"rarity": "B",
+"type": "전술 장비",
+"w": 3,
+"h": 2
+},
+{
+"position": 64,
+"rarity": "S",
+"type": "음향·영상 파일",
+"w": 1,
+"h": 1
+},
+{
+"position": 75,
+"rarity": "Z",
+"type": "음향·영상 파일",
+"w": 1,
+"h": 2
+},
+{
+"position": 84,
+"rarity": "",
+"type": "기념 소장",
+"w": 2,
+"h": 3
+},
+{
+"position": 86,
+"rarity": "S",
+"type": "전술 장비",
+"w": 1,
+"h": 1
+},
+{
+"position": 93,
+"rarity": "S",
+"type": "전술 장비",
+"w": 2,
+"h": 1
+},
+{
+"position": 95,
+"rarity": "",
+"type": "기념 소장",
+"w": 1,
+"h": 2
+},
+{
+"position": 98,
+"rarity": "",
+"type": "기념 소장",
+"w": 2,
+"h": 2
+},
+{
+"position": 105,
+"rarity": "S",
+"type": "음향·영상 파일",
+"w": 1,
+"h": 1
+}
+],
+"clues": [
+{
+"kind": "sum",
+"value": 25500,
+"rarity": "B"
+}
+],
+"highest": null,
+"revealedTypes": [],
+"visibleColumns": 12,
+"seat": "bourgeois"
+},
+"unused": [
+"随机1件占格最多藏品的价值为400。"
+],
+"nexact": 0,
+"fork": {
+"ev": 11573080,
+"p10": 8959776,
+"p90": 14352299,
+"source": "本盘组合推演"
+},
+"gavel": {
+"ev": 8729256,
+"p10": 6139050,
+"p90": 12430150
+}
+},
+{
+"file": "132051_log.json",
+"true": 9393350,
+"trueN": 111,
+"est_low": 2197475,
+"est_high": 14545650,
+"input": {
+"items": [
+{
+"position": 0,
+"rarity": "B",
+"type": "의류·생활용품",
+"w": 3,
+"h": 3
+},
+{
+"position": 8,
+"rarity": "A",
+"type": "공업 물자",
+"w": 2,
+"h": 2
+},
+{
+"position": 10,
+"rarity": "S",
+"type": "의류·생활용품",
+"w": 1,
+"h": 1
+},
+{
+"position": 22,
+"rarity": "",
+"type": "",
+"w": 2,
+"h": 2
+},
+{
+"position": 27,
+"rarity": "",
+"type": "",
+"w": 1,
+"h": 1
+},
+{
+"position": 31,
+"rarity": "B",
+"type": "의류·생활용품",
+"w": 3,
+"h": 3
+},
+{
+"position": 38,
+"rarity": "",
+"type": "",
+"w": 2,
+"h": 3
+},
+{
+"position": 46,
+"rarity": "S",
+"type": "의류·생활용품",
+"w": 2,
+"h": 1
+},
+{
+"position": 52,
+"rarity": "A",
+"type": "의류·생활용품",
+"w": 3,
+"h": 3
+},
+{
+"position": 67,
+"rarity": "A",
+"type": "의류·생활용품",
+"w": 2,
+"h": 1
+},
+{
+"position": 69,
+"rarity": "B",
+"type": "공업 물자",
+"w": 2,
+"h": 3
+},
+{
+"position": 79,
+"rarity": "A",
+"type": "공업 물자",
+"w": 1,
+"h": 1
+},
+{
+"position": 80,
+"rarity": "A",
+"type": "공업 물자",
+"w": 1,
+"h": 1
+},
+{
+"position": 83,
+"rarity": "A",
+"type": "공업 물자",
+"w": 1,
+"h": 2
+},
+{
+"position": 86,
+"rarity": "",
+"type": "",
+"w": 1,
+"h": 2
+},
+{
+"position": 89,
+"rarity": "",
+"type": "",
+"w": 1,
+"h": 1
+},
+{
+"position": 99,
+"rarity": "A",
+"type": "공업 물자",
+"w": 1,
+"h": 1
+},
+{
+"position": 101,
+"rarity": "C",
+"type": "공업 물자",
+"w": 1,
+"h": 1
+},
+{
+"position": 106,
+"rarity": "C",
+"type": "공업 물자",
+"w": 2,
+"h": 1
+},
+{
+"position": 110,
+"rarity": "C",
+"type": "의류·생활용품",
+"w": 1,
+"h": 1
+}
+],
+"clues": [
+{
+"kind": "avg",
+"value": 152750.0,
+"cells": 1
+},
+{
+"kind": "avg",
+"value": 184815.0,
+"cells": 2
+}
+],
+"highest": null,
+"revealedTypes": [
+"공업 물자",
+"의류·생활용품"
+],
+"visibleColumns": 12,
+"seat": "bourgeois"
+},
+"unused": [],
+"nexact": 0,
+"fork": {
+"ev": 9364638,
+"p10": 7851013,
+"p90": 10944859,
+"source": "可行摆放粗估"
+},
+"gavel": {
+"ev": 6116375,
+"p10": 4037850,
+"p90": 8634850
+}
+},
+{
+"file": "134147_log.json",
+"true": 11347300,
+"trueN": 107,
+"est_low": 2902900,
+"est_high": 15923800,
+"input": {
+"items": [
+{
+"position": 0,
+"rarity": "C",
+"type": "보석 장신구",
+"w": 1,
+"h": 2
+},
+{
+"position": 1,
+"rarity": "C",
+"type": "의류·생활용품",
+"w": 3,
+"h": 3,
+"itemId": 353
+},
+{
+"position": 7,
+"rarity": "Z",
+"type": "음향·영상 파일",
+"w": 4,
+"h": 3
+},
+{
+"position": 11,
+"rarity": "S",
+"type": "기념 소장",
+"w": 1,
+"h": 1
+},
+{
+"position": 23,
+"rarity": "A",
+"type": "",
+"w": 1,
+"h": 1
+},
+{
+"position": 24,
+"rarity": "C",
+"type": "의류·생활용품",
+"w": 1,
+"h": 2,
+"itemId": 342
+},
+{
+"position": 28,
+"rarity": "A",
+"type": "전술 장비",
+"w": 2,
+"h": 3
+},
+{
+"position": 35,
+"rarity": "B",
+"type": "보석 장신구",
+"w": 1,
+"h": 1,
+"itemId": 314
+},
+{
+"position": 37,
+"rarity": "B",
+"type": "공업 물자",
+"w": 2,
+"h": 3
+},
+{
+"position": 39,
+"rarity": "A",
+"type": "음향·영상 파일",
+"w": 1,
+"h": 1
+},
+{
+"position": 48,
+"rarity": "A",
+"type": "보석 장신구",
+"w": 1,
+"h": 1
+},
+{
+"position": 51,
+"rarity": "A",
+"type": "공업 물자",
+"w": 1,
+"h": 1
+},
+{
+"position": 60,
+"rarity": "",
+"type": "기념 소장",
+"w": 1,
+"h": 1
+},
+{
+"position": 64,
+"rarity": "",
+"type": "기념 소장",
+"w": 2,
+"h": 2
+},
+{
+"position": 70,
+"rarity": "A",
+"type": "",
+"w": 1,
+"h": 2
+},
+{
+"position": 71,
+"rarity": "S",
+"type": "",
+"w": 1,
+"h": 2
+},
+{
+"position": 72,
+"rarity": "S",
+"type": "보석 장신구",
+"w": 2,
+"h": 2
+},
+{
+"position": 74,
+"rarity": "",
+"type": "기념 소장",
+"w": 1,
+"h": 2
+},
+{
+"position": 78,
+"rarity": "A",
+"type": "공업 물자",
+"w": 1,
+"h": 1
+},
+{
+"position": 79,
+"rarity": "A",
+"type": "공업 물자",
+"w": 1,
+"h": 2
+},
+{
+"position": 80,
+"rarity": "A",
+"type": "공업 물자",
+"w": 1,
+"h": 2
+},
+{
+"position": 81,
+"rarity": "S",
+"type": "기념 소장",
+"w": 1,
+"h": 1
+},
+{
+"position": 90,
+"rarity": "B",
+"type": "보석 장신구",
+"w": 1,
+"h": 1
+},
+{
+"position": 93,
+"rarity": "A",
+"type": "공업 물자",
+"w": 2,
+"h": 1
+},
+{
+"position": 95,
+"rarity": "A",
+"type": "공업 물자",
+"w": 1,
+"h": 1
+},
+{
+"position": 96,
+"rarity": "S",
+"type": "기념 소장",
+"w": 2,
+"h": 1,
+"itemId": 86
+},
+{
+"position": 104,
+"rarity": "",
+"type": "기념 소장",
+"w": 1,
+"h": 1
+},
+{
+"position": 105,
+"rarity": "B",
+"type": "공업 물자",
+"w": 2,
+"h": 1
+}
+],
+"clues": [
+{
+"kind": "sum",
+"value": 77250,
+"type": "의류·생활용품"
+}
+],
+"highest": null,
+"revealedTypes": [
+"공업 물자",
+"기념 소장",
+"보석 장신구",
+"음향·영상 파일"
+],
+"visibleColumns": 12,
+"seat": "bourgeois"
+},
+"unused": [],
+"nexact": 4,
+"fork": {
+"ev": 6986131,
+"p10": 5389075,
+"p90": 8661405,
+"source": "可行摆放粗估"
+},
+"gavel": {
+"ev": 5367355,
+"p10": 3932850,
+"p90": 7025050
+}
+},
+{
+"file": "134600_log.json",
+"true": 9568850,
+"trueN": 90,
+"est_low": 4681000,
+"est_high": 10626000,
+"input": {
+"items": [
+{
+"position": 0,
+"rarity": "S",
+"type": "전술 장비"
+},
+{
+"position": 3,
+"rarity": "S",
+"type": "기념 소장",
+"w": 3,
+"h": 2
+},
+{
+"position": 9,
+"rarity": "S",
+"type": "음향·영상 파일",
+"w": 2,
+"h": 2,
+"itemId": 8
+},
+{
+"position": 26,
+"rarity": "A",
+"type": "공업 물자"
+},
+{
+"position": 28,
+"rarity": "A",
+"type": "의류·생활용품",
+"w": 2,
+"h": 2
+},
+{
+"position": 33,
+"rarity": "S",
+"type": "의류·생활용품",
+"w": 2,
+"h": 1
+},
+{
+"position": 35,
+"rarity": "S",
+"type": "의류·생활용품",
+"w": 1,
+"h": 1
+},
+{
+"position": 36,
+"rarity": "A",
+"type": "전술 장비"
+},
+{
+"position": 45,
+"rarity": "A",
+"type": "공업 물자"
+},
+{
+"position": 53,
+"rarity": "S",
+"type": "기념 소장",
+"w": 2,
+"h": 2
+},
+{
+"position": 55,
+"rarity": "A",
+"type": "의류·생활용품",
+"w": 1,
+"h": 1
+},
+{
+"position": 60,
+"rarity": "A",
+"type": "기념 소장",
+"w": 1,
+"h": 2
+},
+{
+"position": 61,
+"rarity": "A",
+"type": "의류·생활용품",
+"w": 1,
+"h": 1
+},
+{
+"position": 63,
+"rarity": "A",
+"type": "기념 소장",
+"w": 1,
+"h": 2
+},
+{
+"position": 64,
+"rarity": "S",
+"type": "기념 소장",
+"w": 1,
+"h": 1
+},
+{
+"position": 76,
+"rarity": "Z",
+"type": "의류·생활용품",
+"w": 2,
+"h": 1
+},
+{
+"position": 80,
+"rarity": "Z",
+"type": "의류·생활용품",
+"w": 1,
+"h": 1
+}
+],
+"clues": [
+{
+"kind": "area",
+"value": 36,
+"rarity": "A"
+}
+],
+"highest": null,
+"revealedTypes": [
+"기념 소장",
+"의류·생활용품"
+],
+"visibleColumns": 12,
+"seat": "bourgeois"
+},
+"unused": [],
+"nexact": 1,
+"fork": {
+"ev": 8700029,
+"p10": 6858410,
+"p90": 10484310,
+"source": "可行摆放粗估"
+},
+"gavel": {
+"ev": 8746305,
+"p10": 6301350,
+"p90": 12194600
+}
+},
+{
+"file": "135305_log.json",
+"true": 4693900,
+"trueN": 106,
+"est_low": 790850,
+"est_high": 7411950,
+"input": {
+"items": [
+{
+"position": 0,
+"rarity": "B",
+"type": "의류·생활용품",
+"w": 1,
+"h": 1
+},
+{
+"position": 4,
+"rarity": "A",
+"type": "의류·생활용품",
+"w": 2,
+"h": 1
+},
+{
+"position": 8,
+"rarity": "A",
+"type": "공업 물자",
+"w": 1,
+"h": 2
+},
+{
+"position": 11,
+"rarity": "A",
+"type": "의류·생활용품",
+"w": 1,
+"h": 1
+},
+{
+"position": 12,
+"rarity": "S",
+"type": "의류·생활용품",
+"w": 1,
+"h": 2
+},
+{
+"position": 16,
+"rarity": "A",
+"type": "공업 물자",
+"w": 3,
+"h": 2
+},
+{
+"position": 19,
+"rarity": "S",
+"type": "의류·생활용품",
+"w": 1,
+"h": 2
+},
+{
+"position": 21,
+"rarity": "C",
+"type": "공업 물자",
+"w": 2,
+"h": 1
+},
+{
+"position": 23,
+"rarity": "A",
+"type": "",
+"w": 1,
+"h": 1
+},
+{
+"position": 25,
+"rarity": "S",
+"type": "의류·생활용품",
+"w": 3,
+"h": 3
+},
+{
+"position": 32,
+"rarity": "S",
+"type": "",
+"w": 2,
+"h": 2
+},
+{
+"position": 34,
+"rarity": "B",
+"type": "공업 물자",
+"w": 2,
+"h": 3
+},
+{
+"position": 36,
+"rarity": "B",
+"type": "",
+"w": 1,
+"h": 2
+},
+{
+"position": 40,
+"rarity": "A",
+"type": "",
+"w": 1,
+"h": 2
+},
+{
+"position": 43,
+"rarity": "A",
+"type": "",
+"w": 1,
+"h": 2
+},
+{
+"position": 60,
+"rarity": "S",
+"type": "공업 물자",
+"w": 2,
+"h": 1
+},
+{
+"position": 62,
+"rarity": "",
+"type": "보석 장신구"
+},
+{
+"position": 65,
+"rarity": "A",
+"type": "의류·생활용품",
+"w": 1,
+"h": 2
+},
+{
+"position": 68,
+"rarity": "A",
+"type": "",
+"w": 1,
+"h": 2
+},
+{
+"position": 69,
+"rarity": "A",
+"type": "공업 물자",
+"w": 3,
+"h": 3
+},
+{
+"position": 72,
+"rarity": "A",
+"type": "의류·생활용품",
+"w": 1,
+"h": 2
+},
+{
+"position": 73,
+"rarity": "S",
+"type": "공업 물자",
+"w": 2,
+"h": 3
+},
+{
+"position": 87,
+"rarity": "A",
+"type": "공업 물자",
+"w": 1,
+"h": 2
+},
+{
+"position": 89,
+"rarity": "C",
+"type": "의류·생활용품",
+"w": 1,
+"h": 2
+},
+{
+"position": 90,
+"rarity": "C",
+"type": "공업 물자",
+"w": 1,
+"h": 1
+},
+{
+"position": 91,
+"rarity": "B",
+"type": "의류·생활용품",
+"w": 1,
+"h": 2
+},
+{
+"position": 96,
+"rarity": "C",
+"type": "공업 물자",
+"w": 1,
+"h": 1
+},
+{
+"position": 100,
+"rarity": "B",
+"type": "공업 물자",
+"w": 1,
+"h": 1
+},
+{
+"position": 102,
+"rarity": "C",
+"type": "공업 물자",
+"w": 1,
+"h": 1
+},
+{
+"position": 104,
+"rarity": "C",
+"type": "공업 물자",
+"w": 2,
+"h": 1
+}
+],
+"clues": [
+{
+"kind": "area",
+"value": 34,
+"rarity": "S"
+}
+],
+"highest": null,
+"revealedTypes": [],
+"visibleColumns": 12,
+"seat": "bourgeois"
+},
+"unused": [],
+"nexact": 0,
+"fork": {
+"ev": 4329456,
+"p10": 2713648,
+"p90": 6213998,
+"source": "本盘组合推演"
+},
+"gavel": {
+"ev": 2750104,
+"p10": 1566250,
+"p90": 4291950
+}
+},
+{
+"file": "135633_log.json",
+"true": 6277850,
+"trueN": 96,
+"est_low": 1859850,
+"est_high": 9569850,
+"input": {
+"items": [
+{
+"position": 0,
+"rarity": "A",
+"type": "의류·생활용품",
+"w": 3,
+"h": 2
+},
+{
+"position": 5,
+"rarity": "A",
+"type": "전술 장비",
+"w": 2,
+"h": 3
+},
+{
+"position": 16,
+"rarity": "A",
+"type": "의류·생활용품",
+"w": 1,
+"h": 2
+},
+{
+"position": 23,
+"rarity": "A",
+"type": "전술 장비",
+"w": 1,
+"h": 2
+},
+{
+"position": 27,
+"rarity": "S",
+"type": "의류·생활용품",
+"w": 1,
+"h": 1
+},
+{
+"position": 39,
+"rarity": "A",
+"type": "전술 장비",
+"w": 2,
+"h": 3
+},
+{
+"position": 48,
+"rarity": "S",
+"type": "전술 장비",
+"w": 2,
+"h": 2
+},
+{
+"position": 56,
+"rarity": "",
+"type": "기념 소장",
+"w": 2,
+"h": 2
+},
+{
+"position": 58,
+"rarity": "B",
+"type": "전술 장비",
+"w": 1,
+"h": 1
+},
+{
+"position": 70,
+"rarity": "C",
+"type": "의류·생활용품",
+"w": 2,
+"h": 1
+},
+{
+"position": 72,
+"rarity": "S",
+"type": "전술 장비",
+"w": 1,
+"h": 1
+},
+{
+"position": 73,
+"rarity": "B",
+"type": "의류·생활용품",
+"w": 2,
+"h": 2
+},
+{
+"position": 77,
+"rarity": "A",
+"type": "의류·생활용품",
+"w": 1,
+"h": 2
+},
+{
+"position": 78,
+"rarity": "S",
+"type": "전술 장비",
+"w": 1,
+"h": 2
+},
+{
+"position": 79,
+"rarity": "B",
+"type": "전술 장비",
+"w": 3,
+"h": 2
+},
+{
+"position": 82,
+"rarity": "C",
+"type": "의류·생활용품",
+"w": 1,
+"h": 2
+},
+{
+"position": 83,
+"rarity": "",
+"type": "보석 장신구",
+"w": 1,
+"h": 1
+},
+{
+"position": 95,
+"rarity": "B",
+"type": "전술 장비",
+"w": 1,
+"h": 1
+}
+],
+"clues": [
+{
+"kind": "area",
+"value": 19,
+"rarity": "S"
+},
+{
+"kind": "avg",
+"value": 326250.0,
+"cells": 6
+},
+{
+"kind": "area",
+"value": 12,
+"rarity": "Z"
+}
+],
+"highest": null,
+"revealedTypes": [
+"의류·생활용품",
+"전술 장비"
+],
+"visibleColumns": 12,
+"seat": "bourgeois"
+},
+"unused": [],
+"nexact": 0,
+"fork": {
+"ev": 5858775,
+"p10": 4627127,
+"p90": 7601165,
+"source": "可行摆放粗估"
+},
+"gavel": {
+"ev": 6399602,
+"p10": 4462250,
+"p90": 8644650
+}
+},
+{
+"file": "135910_log.json",
+"true": 8367900,
+"trueN": 109,
+"est_low": 2871350,
+"est_high": 14038450,
+"input": {
+"items": [
+{
+"position": 0,
+"rarity": "",
+"type": "기념 소장",
+"w": 3,
+"h": 2
+},
+{
+"position": 3,
+"rarity": "A",
+"type": "공업 물자",
+"w": 2,
+"h": 2
+},
+{
+"position": 5,
+"rarity": "",
+"type": "기념 소장",
+"w": 2,
+"h": 2
+},
+{
+"position": 7,
+"rarity": "B",
+"type": "의류·생활용품",
+"w": 2,
+"h": 1
+},
+{
+"position": 10,
+"rarity": "C",
+"type": "보석 장신구",
+"w": 1,
+"h": 2
+},
+{
+"position": 19,
+"rarity": "A",
+"type": "의류·생활용품",
+"w": 2,
+"h": 2
+},
+{
+"position": 21,
+"rarity": "",
+"type": "기념 소장",
+"w": 1,
+"h": 2
+},
+{
+"position": 25,
+"rarity": "B",
+"type": "의류·생활용품",
+"w": 3,
+"h": 3
+},
+{
+"position": 28,
+"rarity": "C",
+"type": "의류·생활용품",
+"w": 1,
+"h": 2
+},
+{
+"position": 30,
+"rarity": "A",
+"type": "의류·생활용품",
+"w": 1,
+"h": 1
+},
+{
+"position": 34,
+"rarity": "",
+"type": "기념 소장",
+"w": 2,
+"h": 2
+},
+{
+"position": 42,
+"rarity": "",
+"type": "기념 소장",
+"w": 2,
+"h": 2
+},
+{
+"position": 48,
+"rarity": "C",
+"type": "의류·생활용품",
+"w": 1,
+"h": 1
+},
+{
+"position": 52,
+"rarity": "S",
+"type": "보석 장신구",
+"w": 2,
+"h": 2
+},
+{
+"position": 58,
+"rarity": "C",
+"type": "의류·생활용품",
+"w": 1,
+"h": 2
+},
+{
+"position": 59,
+"rarity": "C",
+"type": "의류·생활용품",
+"w": 1,
+"h": 1
+},
+{
+"position": 60,
+"rarity": "",
+"type": "기념 소장",
+"w": 3,
+"h": 3
+},
+{
+"position": 63,
+"rarity": "A",
+"type": "의류·생활용품",
+"w": 1,
+"h": 1
+},
+{
+"position": 66,
+"rarity": "",
+"type": "기념 소장",
+"w": 2,
+"h": 2
+},
+{
+"position": 68,
+"rarity": "A",
+"type": "의류·생활용품",
+"w": 2,
+"h": 1
+},
+{
+"position": 71,
+"rarity": "C",
+"type": "보석 장신구",
+"w": 1,
+"h": 1
+},
+{
+"position": 75,
+"rarity": "A",
+"type": "공업 물자",
+"w": 2,
+"h": 1
+},
+{
+"position": 80,
+"rarity": "A",
+"type": "의류·생활용품",
+"w": 1,
+"h": 1
+},
+{
+"position": 81,
+"rarity": "B",
+"type": "전술 장비",
+"w": 2,
+"h": 2
+},
+{
+"position": 87,
+"rarity": "Z",
+"type": "의류·생활용품",
+"w": 1,
+"h": 1
+},
+{
+"position": 88,
+"rarity": "B",
+"type": "의류·생활용품",
+"w": 1,
+"h": 1
+},
+{
+"position": 92,
+"rarity": "A",
+"type": "보석 장신구",
+"w": 1,
+"h": 2
+},
+{
+"position": 96,
+"rarity": "S",
+"type": "전술 장비",
+"w": 1,
+"h": 2
+},
+{
+"position": 97,
+"rarity": "C",
+"type": "전술 장비",
+"w": 2,
+"h": 1
+},
+{
+"position": 100,
+"rarity": "B",
+"type": "의류·생활용품",
+"w": 2,
+"h": 1
+},
+{
+"position": 102,
+"rarity": "C",
+"type": "보석 장신구",
+"w": 2,
+"h": 1
+},
+{
+"position": 105,
+"rarity": "C",
+"type": "의류·생활용품",
+"w": 2,
+"h": 1
+},
+{
+"position": 107,
+"rarity": "C",
+"type": "공업 물자",
+"w": 1,
+"h": 1
+}
+],
+"clues": [],
+"highest": null,
+"revealedTypes": [],
+"visibleColumns": 12,
+"seat": "bourgeois"
+},
+"unused": [
+"随机1件最高品质藏品的占格数为2格。"
+],
+"nexact": 0,
+"fork": {
+"ev": 9448024,
+"p10": 7382942,
+"p90": 11565139,
+"source": "本盘组合推演"
+},
+"gavel": {
+"ev": 7582804,
+"p10": 5854300,
+"p90": 9513550
+}
+},
+{
+"file": "140133_log.json",
+"true": 4985600,
+"trueN": 104,
+"est_low": 2837100,
+"est_high": 5697100,
+"input": {
+"items": [
+{
+"position": 2,
+"rarity": "S",
+"type": "기념 소장",
+"w": 1,
+"h": 2
+},
+{
+"position": 5,
+"rarity": "C",
+"type": "보석 장신구",
+"w": 2,
+"h": 2
+},
+{
+"position": 7,
+"rarity": "S",
+"type": "보석 장신구",
+"w": 1,
+"h": 1
+},
+{
+"position": 8,
+"rarity": "A",
+"type": "음향·영상 파일",
+"w": 2,
+"h": 1
+},
+{
+"position": 10,
+"rarity": "A",
+"type": "전술 장비"
+},
+{
+"position": 24,
+"rarity": "",
+"type": "",
+"w": 1,
+"h": 1
+},
+{
+"position": 25,
+"rarity": "A",
+"type": "공업 물자",
+"w": 2,
+"h": 3
+},
+{
+"position": 29,
+"rarity": "A",
+"type": "공업 물자"
+},
+{
+"position": 36,
+"rarity": "S",
+"type": "보석 장신구",
+"w": 1,
+"h": 1
+},
+{
+"position": 46,
+"rarity": "S",
+"type": "기념 소장",
+"w": 2,
+"h": 1
+},
+{
+"position": 48,
+"rarity": "B",
+"type": "의류·생활용품"
+},
+{
+"position": 55,
+"rarity": "A",
+"type": "음향·영상 파일",
+"w": 1,
+"h": 1
+},
+{
+"position": 56,
+"rarity": "A",
+"type": "전술 장비"
+},
+{
+"position": 58,
+"rarity": "C",
+"type": "보석 장신구",
+"w": 2,
+"h": 2
+},
+{
+"position": 67,
+"rarity": "C",
+"type": "보석 장신구",
+"w": 1,
+"h": 1
+},
+{
+"position": 68,
+"rarity": "S",
+"type": "전술 장비"
+},
+{
+"position": 76,
+"rarity": "A",
+"type": "기념 소장",
+"w": 1,
+"h": 2
+},
+{
+"position": 79,
+"rarity": "B",
+"type": "전술 장비"
+},
+{
+"position": 81,
+"rarity": "A",
+"type": "보석 장신구",
+"w": 1,
+"h": 1
+},
+{
+"position": 87,
+"rarity": "A",
+"type": "",
+"w": 1,
+"h": 1
+},
+{
+"position": 92,
+"rarity": "A",
+"type": "공업 물자"
+},
+{
+"position": 94,
+"rarity": "A",
+"type": "전술 장비",
+"w": 2,
+"h": 1
+},
+{
+"position": 98,
+"rarity": "S",
+"type": "기념 소장",
+"w": 2,
+"h": 1
+},
+{
+"position": 100,
+"rarity": "S",
+"type": "음향·영상 파일",
+"w": 1,
+"h": 1
+},
+{
+"position": 101,
+"rarity": "C",
+"type": "보석 장신구",
+"w": 1,
+"h": 1
+},
+{
+"position": 103,
+"rarity": "S",
+"type": "기념 소장",
+"w": 1,
+"h": 1
+}
+],
+"clues": [
+{
+"kind": "avg",
+"value": 321000.0,
+"type": "기념 소장"
+},
+{
+"kind": "area",
+"value": 1,
+"rarity": "Z"
+},
+{
+"kind": "sum",
+"value": 361050,
+"type": "공업 물자"
+}
+],
+"highest": null,
+"revealedTypes": [],
+"visibleColumns": 12,
+"seat": "bourgeois"
+},
+"unused": [
+"随机1件占格最多藏品的价值为25，000"
+],
+"nexact": 0,
+"fork": {
+"ev": 6618388,
+"p10": 6303079,
+"p90": 6955715,
+"source": "本盘组合推演"
+},
+"gavel": {
+"ev": 4193611,
+"p10": 2837100,
+"p90": 5982350
+}
+},
+{
+"file": "140656_log.json",
+"true": 6745700,
+"trueN": 117,
+"est_low": 2434917,
+"est_high": 17253750,
+"input": {
+"items": [
+{
+"position": 0,
+"rarity": "",
+"type": "의류·생활용품"
+},
+{
+"position": 3,
+"rarity": "S",
+"type": "기념 소장",
+"w": 4,
+"h": 3
+},
+{
+"position": 24,
+"rarity": "",
+"type": "",
+"w": 3,
+"h": 2
+},
+{
+"position": 39,
+"rarity": "S",
+"type": "전술 장비",
+"w": 2,
+"h": 2
+},
+{
+"position": 41,
+"rarity": "S",
+"type": "기념 소장",
+"w": 1,
+"h": 1
+},
+{
+"position": 42,
+"rarity": "",
+"type": "",
+"w": 2,
+"h": 1
+},
+{
+"position": 44,
+"rarity": "",
+"type": "",
+"w": 1,
+"h": 1
+},
+{
+"position": 50,
+"rarity": "A",
+"type": "전술 장비",
+"w": 1,
+"h": 1
+},
+{
+"position": 60,
+"rarity": "B",
+"type": "전술 장비",
+"w": 3,
+"h": 2
+},
+{
+"position": 63,
+"rarity": "",
+"type": "음향·영상 파일"
+},
+{
+"position": 87,
+"rarity": "",
+"type": "의류·생활용품"
+},
+{
+"position": 92,
+"rarity": "A",
+"type": "기념 소장",
+"w": 1,
+"h": 2
+},
+{
+"position": 101,
+"rarity": "S",
+"type": "전술 장비",
+"w": 1,
+"h": 1
+},
+{
+"position": 116,
+"rarity": "B",
+"type": "전술 장비",
+"w": 1,
+"h": 1
+}
+],
+"clues": [
+{
+"kind": "avg",
+"value": 586666.67,
+"rarity": "S"
+}
+],
+"highest": null,
+"revealedTypes": [],
+"visibleColumns": 12,
+"seat": "bourgeois"
+},
+"unused": [],
+"nexact": 0,
+"fork": {
+"ev": 9818100,
+"p10": 9818104,
+"p90": 9876477,
+"source": "本盘组合推演"
+},
+"gavel": {
+"ev": 5829001,
+"p10": 3098500,
+"p90": 9458350
+}
+},
+{
+"file": "140954_log.json",
+"true": 5435100,
+"trueN": 104,
+"est_low": 1270050,
+"est_high": 10305850,
+"input": {
+"items": [
+{
+"position": 3,
+"rarity": "B",
+"type": "전술 장비"
+},
+{
+"position": 6,
+"rarity": "A",
+"type": "기념 소장",
+"w": 2,
+"h": 2
+},
+{
+"position": 8,
+"rarity": "",
+"type": "기념 소장",
+"w": 2,
+"h": 2
+},
+{
+"position": 10,
+"rarity": "A",
+"type": "공업 물자",
+"w": 2,
+"h": 2
+},
+{
+"position": 30,
+"rarity": "",
+"type": "의류·생활용품",
+"w": 2,
+"h": 2
+},
+{
+"position": 32,
+"rarity": "C",
+"type": "공업 물자",
+"w": 3,
+"h": 2
+},
+{
+"position": 51,
+"rarity": "",
+"type": "기념 소장",
+"w": 3,
+"h": 3
+},
+{
+"position": 54,
+"rarity": "A",
+"type": "공업 물자",
+"w": 2,
+"h": 3
+},
+{
+"position": 56,
+"rarity": "A",
+"type": "보석 장신구",
+"w": 1,
+"h": 1
+},
+{
+"position": 57,
+"rarity": "",
+"type": "의류·생활용품",
+"w": 3,
+"h": 3
+},
+{
+"position": 72,
+"rarity": "",
+"type": "기념 소장",
+"w": 2,
+"h": 1
+},
+{
+"position": 80,
+"rarity": "B",
+"type": "공업 물자",
+"w": 1,
+"h": 2
+},
+{
+"position": 84,
+"rarity": "",
+"type": "전술 장비",
+"w": 2,
+"h": 1
+},
+{
+"position": 93,
+"rarity": "",
+"type": "기념 소장",
+"w": 1,
+"h": 1
+},
+{
+"position": 94,
+"rarity": "",
+"type": "전술 장비",
+"w": 2,
+"h": 1
+},
+{
+"position": 96,
+"rarity": "B",
+"type": "공업 물자",
+"w": 1,
+"h": 1
+},
+{
+"position": 97,
+"rarity": "B",
+"type": "보석 장신구",
+"w": 2,
+"h": 1
+},
+{
+"position": 102,
+"rarity": "B",
+"type": "보석 장신구",
+"w": 1,
+"h": 1
+}
+],
+"clues": [],
+"highest": null,
+"revealedTypes": [],
+"visibleColumns": 12,
+"seat": "bourgeois"
+},
+"unused": [],
+"nexact": 0,
+"fork": {
+"ev": 6728111,
+"p10": 4766455,
+"p90": 8880466,
+"source": "本盘组合推演"
+},
+"gavel": {
+"ev": 4706036,
+"p10": 2638750,
+"p90": 7389450
+}
+},
+{
+"file": "141253_log.json",
+"true": 4887850,
+"trueN": 97,
+"est_low": 2841700,
+"est_high": 11573700,
+"input": {
+"items": [
+{
+"position": 0,
+"rarity": "S",
+"type": "보석 장신구",
+"w": 2,
+"h": 2
+},
+{
+"position": 2,
+"rarity": "S",
+"type": "기념 소장",
+"w": 4,
+"h": 3
+},
+{
+"position": 6,
+"rarity": "A",
+"type": "공업 물자",
+"w": 1,
+"h": 1
+},
+{
+"position": 7,
+"rarity": "",
+"type": "의류·생활용품",
+"w": 1,
+"h": 1
+},
+{
+"position": 8,
+"rarity": "Z",
+"type": "보석 장신구",
+"w": 1,
+"h": 1
+},
+{
+"position": 9,
+"rarity": "A",
+"type": "의류·생활용품"
+},
+{
+"position": 24,
+"rarity": "S",
+"type": "기념 소장",
+"w": 2,
+"h": 1
+},
+{
+"position": 36,
+"rarity": "S",
+"type": "전술 장비",
+"w": 3,
+"h": 2
+},
+{
+"position": 39,
+"rarity": "A",
+"type": "보석 장신구",
+"w": 1,
+"h": 2
+},
+{
+"position": 40,
+"rarity": "S",
+"type": "보석 장신구",
+"w": 1,
+"h": 2
+},
+{
+"position": 41,
+"rarity": "C",
+"type": "보석 장신구",
+"w": 1,
+"h": 2
+},
+{
+"position": 42,
+"rarity": "S",
+"type": "기념 소장",
+"w": 4,
+"h": 3
+},
+{
+"position": 46,
+"rarity": "",
+"type": "전술 장비",
+"w": 2,
+"h": 1
+},
+{
+"position": 58,
+"rarity": "B",
+"type": "공업 물자",
+"w": 2,
+"h": 3
+},
+{
+"position": 60,
+"rarity": "",
+"type": "음향·영상 파일",
+"w": 1,
+"h": 2
+},
+{
+"position": 61,
+"rarity": "S",
+"type": "공업 물자",
+"w": 2,
+"h": 3
+},
+{
+"position": 63,
+"rarity": "S",
+"type": "전술 장비"
+},
+{
+"position": 78,
+"rarity": "C",
+"type": "보석 장신구",
+"w": 2,
+"h": 2
+},
+{
+"position": 80,
+"rarity": "S",
+"type": "보석 장신구",
+"w": 1,
+"h": 1
+},
+{
+"position": 81,
+"rarity": "A",
+"type": "보석 장신구",
+"w": 1,
+"h": 1
+},
+{
+"position": 84,
+"rarity": "C",
+"type": "보석 장신구",
+"w": 1,
+"h": 2
+},
+{
+"position": 87,
+"rarity": "",
+"type": "의류·생활용품",
+"w": 1,
+"h": 1
+},
+{
+"position": 88,
+"rarity": "C",
+"type": "공업 물자",
+"w": 1,
+"h": 1
+},
+{
+"position": 89,
+"rarity": "B",
+"type": "의류·생활용품",
+"w": 1,
+"h": 1,
+"itemId": 302
+},
+{
+"position": 92,
+"rarity": "C",
+"type": "공업 물자",
+"w": 1,
+"h": 1
+},
+{
+"position": 93,
+"rarity": "B",
+"type": "의류·생활용품"
+},
+{
+"position": 95,
+"rarity": "C",
+"type": "의류·생활용품",
+"w": 1,
+"h": 1
+}
+],
+"clues": [
+{
+"kind": "area",
+"value": 53,
+"rarity": "S"
+},
+{
+"kind": "area",
+"value": 10,
+"rarity": "B"
+}
+],
+"highest": null,
+"revealedTypes": [
+"기념 소장",
+"보석 장신구"
+],
+"visibleColumns": 12,
+"seat": "bourgeois"
+},
+"unused": [],
+"nexact": 1,
+"fork": {
+"ev": 6350213,
+"p10": 4036354,
+"p90": 7682592,
+"source": "本盘组合推演"
+},
+"gavel": {
+"ev": 5613888,
+"p10": 4010800,
+"p90": 7599700
+}
+},
+{
+"file": "142250_log.json",
+"true": 11002100,
+"trueN": 115,
+"est_low": 8102850,
+"est_high": 29022100,
+"input": {
+"items": [
+{
+"position": 0,
+"rarity": "A",
+"type": "전술 장비",
+"w": 1,
+"h": 2
+},
+{
+"position": 1,
+"rarity": "A",
+"type": "보석 장신구",
+"w": 2,
+"h": 1
+},
+{
+"position": 3,
+"rarity": "Z",
+"type": "",
+"w": 3,
+"h": 2
+},
+{
+"position": 6,
+"rarity": "A",
+"type": "보석 장신구",
+"w": 2,
+"h": 2
+},
+{
+"position": 8,
+"rarity": "A",
+"type": "",
+"w": 3,
+"h": 2
+},
+{
+"position": 11,
+"rarity": "C",
+"type": "공업 물자",
+"w": 1,
+"h": 1
+},
+{
+"position": 13,
+"rarity": "",
+"type": "의류·생활용품"
+},
+{
+"position": 23,
+"rarity": "",
+"type": "전술 장비"
+},
+{
+"position": 24,
+"rarity": "S",
+"type": "의류·생활용품",
+"w": 1,
+"h": 2
+},
+{
+"position": 25,
+"rarity": "Z",
+"type": "의류·생활용품",
+"w": 2,
+"h": 1,
+"itemId": 39
+},
+{
+"position": 28,
+"rarity": "A",
+"type": "",
+"w": 2,
+"h": 1
+},
+{
+"position": 30,
+"rarity": "A",
+"type": "",
+"w": 3,
+"h": 3
+},
+{
+"position": 33,
+"rarity": "B",
+"type": "",
+"w": 1,
+"h": 1
+},
+{
+"position": 34,
+"rarity": "A",
+"type": "공업 물자",
+"w": 1,
+"h": 1
+},
+{
+"position": 37,
+"rarity": "",
+"type": "음향·영상 파일"
+},
+{
+"position": 40,
+"rarity": "A",
+"type": "",
+"w": 1,
+"h": 1
+},
+{
+"position": 41,
+"rarity": "A",
+"type": "공업 물자",
+"w": 1,
+"h": 1
+},
+{
+"position": 47,
+"rarity": "A",
+"type": "보석 장신구",
+"w": 1,
+"h": 2
+},
+{
+"position": 48,
+"rarity": "",
+"type": "음향·영상 파일"
+},
+{
+"position": 50,
+"rarity": "A",
+"type": "보석 장신구",
+"w": 1,
+"h": 1
+},
+{
+"position": 51,
+"rarity": "A",
+"type": "",
+"w": 1,
+"h": 2
+},
+{
+"position": 52,
+"rarity": "Z",
+"type": "보석 장신구",
+"w": 1,
+"h": 2
+},
+{
+"position": 53,
+"rarity": "S",
+"type": "기념 소장",
+"w": 1,
+"h": 2
+},
+{
+"position": 62,
+"rarity": "A",
+"type": "공업 물자",
+"w": 1,
+"h": 2
+},
+{
+"position": 66,
+"rarity": "A",
+"type": "공업 물자",
+"w": 1,
+"h": 1
+},
+{
+"position": 70,
+"rarity": "B",
+"type": "공업 물자",
+"w": 1,
+"h": 1
+},
+{
+"position": 71,
+"rarity": "",
+"type": "의류·생활용품"
+},
+{
+"position": 72,
+"rarity": "C",
+"type": "",
+"w": 2,
+"h": 1
+},
+{
+"position": 75,
+"rarity": "B",
+"type": "공업 물자",
+"w": 2,
+"h": 1
+},
+{
+"position": 82,
+"rarity": "Z",
+"type": "",
+"w": 1,
+"h": 2
+},
+{
+"position": 84,
+"rarity": "A",
+"type": "공업 물자",
+"w": 2,
+"h": 1
+},
+{
+"position": 95,
+"rarity": "S",
+"type": "기념 소장",
+"w": 1,
+"h": 2
+},
+{
+"position": 96,
+"rarity": "S",
+"type": "기념 소장",
+"w": 2,
+"h": 1
+},
+{
+"position": 103,
+"rarity": "S",
+"type": "기념 소장",
+"w": 1,
+"h": 1
+},
+{
+"position": 104,
+"rarity": "A",
+"type": "공업 물자",
+"w": 2,
+"h": 1
+},
+{
+"position": 106,
+"rarity": "S",
+"type": "기념 소장",
+"w": 1,
+"h": 1
+},
+{
+"position": 109,
+"rarity": "",
+"type": "전술 장비"
+},
+{
+"position": 113,
+"rarity": "C",
+"type": "의류·생활용품",
+"w": 1,
+"h": 1
+}
+],
+"clues": [
+{
+"kind": "avg",
+"value": 848000.0,
+"type": "기념 소장"
+},
+{
+"kind": "sum",
+"value": 1528600,
+"type": "의류·생활용품"
+},
+{
+"kind": "area",
+"value": 4,
+"rarity": "B"
+}
+],
+"highest": null,
+"revealedTypes": [
+"공업 물자",
+"기념 소장",
+"보석 장신구"
+],
+"visibleColumns": 12,
+"seat": "bourgeois"
+},
+"unused": [
+"显示所有乙级藏品的轮廓。"
+],
+"nexact": 1,
+"fork": {
+"ev": 12965900,
+"p10": 8191200,
+"p90": 45951000,
+"source": ""
+},
+"gavel": {
+"ev": 8779216,
+"p10": 8102850,
+"p90": 10429200
+}
+},
+{
+"file": "143613_log.json",
+"true": 4221750,
+"trueN": 104,
+"est_low": 2459050,
+"est_high": 15961000,
+"input": {
+"items": [
+{
+"position": 0,
+"rarity": "B",
+"type": "전술 장비",
+"w": 2,
+"h": 2
+},
+{
+"position": 2,
+"rarity": "A",
+"type": "공업 물자",
+"w": 1,
+"h": 1
+},
+{
+"position": 5,
+"rarity": "A",
+"type": "전술 장비",
+"w": 2,
+"h": 1
+},
+{
+"position": 8,
+"rarity": "S",
+"type": "기념 소장",
+"w": 2,
+"h": 1
+},
+{
+"position": 14,
+"rarity": "A",
+"type": "의류·생활용품",
+"w": 1,
+"h": 2
+},
+{
+"position": 17,
+"rarity": "A",
+"type": "전술 장비",
+"w": 2,
+"h": 3
+},
+{
+"position": 24,
+"rarity": "S",
+"type": "전술 장비",
+"w": 1,
+"h": 1
+},
+{
+"position": 31,
+"rarity": "S",
+"type": "전술 장비",
+"w": 3,
+"h": 2
+},
+{
+"position": 36,
+"rarity": "A",
+"type": "전술 장비",
+"w": 1,
+"h": 1
+},
+{
+"position": 37,
+"rarity": "A",
+"type": "전술 장비",
+"w": 2,
+"h": 3
+},
+{
+"position": 39,
+"rarity": "Z",
+"type": "기념 소장",
+"w": 2,
+"h": 2
+},
+{
+"position": 48,
+"rarity": "",
+"type": "",
+"w": 1,
+"h": 1
+},
+{
+"position": 56,
+"rarity": "",
+"type": "",
+"w": 2,
+"h": 3
+},
+{
+"position": 58,
+"rarity": "A",
+"type": "의류·생활용품",
+"w": 2,
+"h": 2
+},
+{
+"position": 73,
+"rarity": "S",
+"type": "전술 장비",
+"w": 2,
+"h": 1
+},
+{
+"position": 83,
+"rarity": "",
+"type": "",
+"w": 1,
+"h": 2
+},
+{
+"position": 84,
+"rarity": "B",
+"type": "전술 장비",
+"w": 3,
+"h": 2
+},
+{
+"position": 87,
+"rarity": "A",
+"type": "전술 장비",
+"w": 2,
+"h": 2
+},
+{
+"position": 89,
+"rarity": "S",
+"type": "음향·영상 파일",
+"w": 1,
+"h": 1
+},
+{
+"position": 90,
+"rarity": "A",
+"type": "전술 장비",
+"w": 1,
+"h": 2
+},
+{
+"position": 91,
+"rarity": "S",
+"type": "기념 소장",
+"w": 1,
+"h": 2
+},
+{
+"position": 92,
+"rarity": "",
+"type": "",
+"w": 1,
+"h": 1
+},
+{
+"position": 93,
+"rarity": "A",
+"type": "공업 물자",
+"w": 1,
+"h": 1
+},
+{
+"position": 101,
+"rarity": "A",
+"type": "전술 장비",
+"w": 1,
+"h": 1
+}
+],
+"clues": [
+{
+"kind": "area",
+"value": 28,
+"rarity": "S"
+}
+],
+"highest": null,
+"revealedTypes": [
+"기념 소장",
+"전술 장비"
+],
+"visibleColumns": 12,
+"seat": "bourgeois"
+},
+"unused": [],
+"nexact": 0,
+"fork": {
+"ev": 6640806,
+"p10": 5493250,
+"p90": 10205900,
+"source": "本盘组合推演"
+},
+"gavel": {
+"ev": 5922234,
+"p10": 3848850,
+"p90": 8803250
+}
+},
+{
+"file": "143859_log.json",
+"true": 6273450,
+"trueN": 109,
+"est_low": 3389450,
+"est_high": 14338200,
+"input": {
+"items": [
+{
+"position": 0,
+"rarity": "A",
+"type": "공업 물자",
+"w": 1,
+"h": 2
+},
+{
+"position": 1,
+"rarity": "B",
+"type": "의류·생활용품",
+"w": 3,
+"h": 3
+},
+{
+"position": 4,
+"rarity": "",
+"type": "보석 장신구"
+},
+{
+"position": 6,
+"rarity": "",
+"type": "기념 소장"
+},
+{
+"position": 9,
+"rarity": "C",
+"type": "전술 장비",
+"w": 2,
+"h": 1
+},
+{
+"position": 11,
+"rarity": "B",
+"type": "전술 장비",
+"w": 1,
+"h": 1
+},
+{
+"position": 21,
+"rarity": "A",
+"type": "전술 장비",
+"w": 2,
+"h": 2
+},
+{
+"position": 23,
+"rarity": "A",
+"type": "의류·생활용품",
+"w": 1,
+"h": 2,
+"itemId": 245
+},
+{
+"position": 24,
+"rarity": "S",
+"type": "음향·영상 파일",
+"w": 1,
+"h": 2,
+"itemId": 107
+},
+{
+"position": 28,
+"rarity": "Z",
+"type": "기념 소장",
+"w": 1,
+"h": 2,
+"itemId": 28
+},
+{
+"position": 29,
+"rarity": "A",
+"type": "전술 장비",
+"w": 1,
+"h": 2
+},
+{
+"position": 37,
+"rarity": "A",
+"type": "의류·생활용품",
+"w": 2,
+"h": 1
+},
+{
+"position": 39,
+"rarity": "S",
+"type": "음향·영상 파일",
+"w": 1,
+"h": 2,
+"itemId": 107
+},
+{
+"position": 45,
+"rarity": "A",
+"type": "의류·생활용품",
+"w": 3,
+"h": 2
+},
+{
+"position": 48,
+"rarity": "S",
+"type": "의류·생활용품",
+"w": 2,
+"h": 1,
+"itemId": 188
+},
+{
+"position": 50,
+"rarity": "",
+"type": "보석 장신구"
+},
+{
+"position": 52,
+"rarity": "A",
+"type": "의류·생활용품",
+"w": 3,
+"h": 3
+},
+{
+"position": 55,
+"rarity": "S",
+"type": "공업 물자",
+"w": 2,
+"h": 3
+},
+{
+"position": 60,
+"rarity": "S",
+"type": "보석 장신구"
+},
+{
+"position": 61,
+"rarity": "A",
+"type": "공업 물자",
+"w": 2,
+"h": 1
+},
+{
+"position": 63,
+"rarity": "S",
+"type": "음향·영상 파일",
+"w": 1,
+"h": 2
+},
+{
+"position": 69,
+"rarity": "S",
+"type": "전술 장비",
+"w": 3,
+"h": 2
+},
+{
+"position": 72,
+"rarity": "S",
+"type": "전술 장비",
+"w": 3,
+"h": 2
+},
+{
+"position": 87,
+"rarity": "C",
+"type": "의류·생활용품",
+"w": 1,
+"h": 1
+},
+{
+"position": 88,
+"rarity": "S",
+"type": "보석 장신구"
+},
+{
+"position": 89,
+"rarity": "Z",
+"type": "전술 장비",
+"w": 1,
+"h": 2
+},
+{
+"position": 90,
+"rarity": "C",
+"type": "공업 물자",
+"w": 3,
+"h": 2
+},
+{
+"position": 93,
+"rarity": "C",
+"type": "보석 장신구",
+"w": 2,
+"h": 2,
+"itemId": 330
+},
+{
+"position": 95,
+"rarity": "C",
+"type": "의류·생활용품",
+"w": 1,
+"h": 1
+},
+{
+"position": 96,
+"rarity": "S",
+"type": "전술 장비",
+"w": 1,
+"h": 2
+},
+{
+"position": 97,
+"rarity": "",
+"type": ""
+},
+{
+"position": 99,
+"rarity": "A",
+"type": "의류·생활용품",
+"w": 1,
+"h": 1
+},
+{
+"position": 107,
+"rarity": "S",
+"type": "기념 소장",
+"w": 1,
+"h": 1
+}
+],
+"clues": [
+{
+"kind": "count",
+"value": 3,
+"rarity": "B"
+},
+{
+"kind": "count",
+"value": 6,
+"rarity": "C"
+},
+{
+"kind": "avg",
+"value": 27305.56,
+"type": "의류·생활용품"
+}
+],
+"highest": "Z",
+"revealedTypes": [
+"공업 물자",
+"의류·생활용품",
+"전술 장비"
+],
+"visibleColumns": 12,
+"seat": "bourgeois"
+},
+"unused": [],
+"nexact": 6,
+"fork": {
+"ev": 6538608,
+"p10": 5177865,
+"p90": 7904110,
+"source": "可行摆放粗估"
+},
+"gavel": {
+"ev": 5530381,
+"p10": 3992100,
+"p90": 7452450
+}
+},
+{
+"file": "144403_log.json",
+"true": 5995500,
+"trueN": 111,
+"est_low": 3461700,
+"est_high": 8390250,
+"input": {
+"items": [
+{
+"position": 5,
+"rarity": "S",
+"type": "음향·영상 파일",
+"w": 1,
+"h": 1
+},
+{
+"position": 10,
+"rarity": "S",
+"type": "보석 장신구",
+"w": 1,
+"h": 1
+},
+{
+"position": 11,
+"rarity": "S",
+"type": "보석 장신구",
+"w": 1,
+"h": 2
+},
+{
+"position": 14,
+"rarity": "S",
+"type": "보석 장신구",
+"w": 1,
+"h": 1
+},
+{
+"position": 17,
+"rarity": "S",
+"type": "음향·영상 파일",
+"w": 2,
+"h": 3
+},
+{
+"position": 26,
+"rarity": "A",
+"type": "음향·영상 파일",
+"w": 1,
+"h": 1
+},
+{
+"position": 36,
+"rarity": "",
+"type": "공업 물자"
+},
+{
+"position": 37,
+"rarity": "S",
+"type": "보석 장신구",
+"w": 2,
+"h": 2
+},
+{
+"position": 44,
+"rarity": "Z",
+"type": "음향·영상 파일",
+"w": 3,
+"h": 4
+},
+{
+"position": 47,
+"rarity": "C",
+"type": "보석 장신구",
+"w": 1,
+"h": 1
+},
+{
+"position": 53,
+"rarity": "",
+"type": "의류·생활용품"
+},
+{
+"position": 54,
+"rarity": "C",
+"type": "보석 장신구",
+"w": 2,
+"h": 1
+},
+{
+"position": 59,
+"rarity": "C",
+"type": "공업 물자",
+"w": 1,
+"h": 1
+},
+{
+"position": 66,
+"rarity": "C",
+"type": "보석 장신구",
+"w": 2,
+"h": 2
+},
+{
+"position": 71,
+"rarity": "A",
+"type": "보석 장신구",
+"w": 1,
+"h": 1
+},
+{
+"position": 84,
+"rarity": "",
+"type": "공업 물자"
+},
+{
+"position": 88,
+"rarity": "",
+"type": "기념 소장"
+},
+{
+"position": 92,
+"rarity": "A",
+"type": "보석 장신구",
+"w": 2,
+"h": 2
+}
+],
+"clues": [],
+"highest": null,
+"revealedTypes": [],
+"visibleColumns": 12,
+"seat": "bourgeois"
+},
+"unused": [],
+"nexact": 0,
+"fork": {
+"ev": 9382447,
+"p10": 7150097,
+"p90": 11783537,
+"source": "本盘组合推演"
+},
+"gavel": {
+"ev": 6755513,
+"p10": 4546600,
+"p90": 9671150
+}
+},
+{
+"file": "144714_log.json",
+"true": 4241450,
+"trueN": 103,
+"est_low": 751550,
+"est_high": 2689800,
+"input": {
+"items": [
+{
+"position": 0,
+"rarity": "S",
+"type": "공업 물자",
+"w": 2,
+"h": 3
+},
+{
+"position": 2,
+"rarity": "B",
+"type": "공업 물자",
+"w": 2,
+"h": 3
+},
+{
+"position": 11,
+"rarity": "B",
+"type": "공업 물자",
+"w": 1,
+"h": 1
+},
+{
+"position": 23,
+"rarity": "C",
+"type": "공업 물자",
+"w": 1,
+"h": 1
+},
+{
+"position": 35,
+"rarity": "C",
+"type": "보석 장신구",
+"w": 1,
+"h": 2
+},
+{
+"position": 36,
+"rarity": "",
+"type": "",
+"w": 2,
+"h": 1
+},
+{
+"position": 41,
+"rarity": "A",
+"type": "보석 장신구",
+"w": 2,
+"h": 2
+},
+{
+"position": 44,
+"rarity": "A",
+"type": "공업 물자",
+"w": 3,
+"h": 2
+},
+{
+"position": 48,
+"rarity": "B",
+"type": "공업 물자",
+"w": 1,
+"h": 1
+},
+{
+"position": 55,
+"rarity": "S",
+"type": "보석 장신구",
+"w": 1,
+"h": 2
+},
+{
+"position": 59,
+"rarity": "A",
+"type": "음향·영상 파일",
+"w": 1,
+"h": 1
+},
+{
+"position": 65,
+"rarity": "S",
+"type": "보석 장신구",
+"w": 1,
+"h": 1
+},
+{
+"position": 66,
+"rarity": "A",
+"type": "보석 장신구",
+"w": 1,
+"h": 1
+},
+{
+"position": 69,
+"rarity": "S",
+"type": "보석 장신구",
+"w": 1,
+"h": 2
+},
+{
+"position": 70,
+"rarity": "A",
+"type": "공업 물자",
+"w": 2,
+"h": 3
+},
+{
+"position": 73,
+"rarity": "",
+"type": "",
+"w": 3,
+"h": 3
+},
+{
+"position": 76,
+"rarity": "B",
+"type": "공업 물자",
+"w": 2,
+"h": 2
+},
+{
+"position": 78,
+"rarity": "A",
+"type": "공업 물자",
+"w": 2,
+"h": 1
+},
+{
+"position": 90,
+"rarity": "A",
+"type": "공업 물자",
+"w": 2,
+"h": 1
+},
+{
+"position": 92,
+"rarity": "A",
+"type": "공업 물자",
+"w": 1,
+"h": 1
+},
+{
+"position": 96,
+"rarity": "A",
+"type": "공업 물자",
+"w": 1,
+"h": 1
+},
+{
+"position": 100,
+"rarity": "B",
+"type": "공업 물자",
+"w": 2,
+"h": 1
+}
+],
+"clues": [
+{
+"kind": "area",
+"value": 31,
+"rarity": "S"
+},
+{
+"kind": "sum",
+"value": 27050,
+"rarity": "B"
+},
+{
+"kind": "count",
+"value": 9,
+"rarity": "B"
+}
+],
+"highest": null,
+"revealedTypes": [
+"공업 물자",
+"보석 장신구"
+],
+"visibleColumns": 12,
+"seat": "bourgeois"
+},
+"unused": [],
+"nexact": 0,
+"fork": {
+"ev": 4508839,
+"p10": 2439486,
+"p90": 6971574,
+"source": "可行摆放粗估"
+},
+"gavel": {
+"ev": 3284912,
+"p10": 1581050,
+"p90": 5509100
+}
+},
+{
+"file": "145015_log.json",
+"true": 10101800,
+"trueN": 92,
+"est_low": 7035300,
+"est_high": 15079300,
+"input": {
+"items": [
+{
+"position": 3,
+"rarity": "S",
+"type": "공업 물자",
+"w": 2,
+"h": 3
+},
+{
+"position": 5,
+"rarity": "B",
+"type": "공업 물자",
+"w": 2,
+"h": 3
+},
+{
+"position": 7,
+"rarity": "",
+"type": "",
+"w": 2,
+"h": 1
+},
+{
+"position": 11,
+"rarity": "",
+"type": "",
+"w": 1,
+"h": 1
+},
+{
+"position": 19,
+"rarity": "C",
+"type": "보석 장신구",
+"w": 1,
+"h": 1
+},
+{
+"position": 20,
+"rarity": "B",
+"type": "공업 물자",
+"w": 2,
+"h": 3
+},
+{
+"position": 22,
+"rarity": "Z",
+"type": "의류·생활용품"
+},
+{
+"position": 31,
+"rarity": "",
+"type": "전술 장비",
+"w": 1,
+"h": 1
+},
+{
+"position": 34,
+"rarity": "A",
+"type": "",
+"w": 1,
+"h": 1
+},
+{
+"position": 35,
+"rarity": "S",
+"type": "기념 소장",
+"w": 1,
+"h": 2
+},
+{
+"position": 36,
+"rarity": "B",
+"type": "보석 장신구",
+"w": 1,
+"h": 2
+},
+{
+"position": 37,
+"rarity": "S",
+"type": "음향·영상 파일",
+"w": 2,
+"h": 2
+},
+{
+"position": 39,
+"rarity": "A",
+"type": "공업 물자",
+"w": 2,
+"h": 3
+},
+{
+"position": 41,
+"rarity": "S",
+"type": "",
+"w": 2,
+"h": 3
+},
+{
+"position": 43,
+"rarity": "",
+"type": "전술 장비"
+},
+{
+"position": 46,
+"rarity": "C",
+"type": "보석 장신구",
+"w": 1,
+"h": 2
+},
+{
+"position": 56,
+"rarity": "A",
+"type": "공업 물자",
+"w": 2,
+"h": 3
+},
+{
+"position": 59,
+"rarity": "A",
+"type": "공업 물자",
+"w": 1,
+"h": 2
+},
+{
+"position": 60,
+"rarity": "A",
+"type": "공업 물자",
+"w": 2,
+"h": 1
+},
+{
+"position": 70,
+"rarity": "A",
+"type": "의류·생활용품"
+},
+{
+"position": 72,
+"rarity": "A",
+"type": "보석 장신구",
+"w": 1,
+"h": 2
+},
+{
+"position": 73,
+"rarity": "",
+"type": "전술 장비",
+"w": 2,
+"h": 1
+},
+{
+"position": 75,
+"rarity": "A",
+"type": "공업 물자",
+"w": 2,
+"h": 1
+},
+{
+"position": 77,
+"rarity": "C",
+"type": "전술 장비"
+},
+{
+"position": 78,
+"rarity": "A",
+"type": "공업 물자",
+"w": 1,
+"h": 2
+},
+{
+"position": 82,
+"rarity": "S",
+"type": "기념 소장",
+"w": 1,
+"h": 1
+},
+{
+"position": 83,
+"rarity": "A",
+"type": "공업 물자",
+"w": 1,
+"h": 1
+},
+{
+"position": 85,
+"rarity": "A",
+"type": "보석 장신구",
+"w": 2,
+"h": 1
+},
+{
+"position": 87,
+"rarity": "A",
+"type": "공업 물자",
+"w": 2,
+"h": 1
+},
+{
+"position": 91,
+"rarity": "S",
+"type": "기념 소장",
+"w": 1,
+"h": 1
+}
+],
+"clues": [
+{
+"kind": "avg",
+"value": 750125.0,
+"type": "음향·영상 파일"
+},
+{
+"kind": "avg",
+"value": 261959.09,
+"type": "공업 물자"
+},
+{
+"kind": "avg",
+"value": 610857.14,
+"rarity": "S"
+},
+{
+"kind": "sum",
+"value": 3000500,
+"type": "음향·영상 파일"
+},
+{
+"kind": "count",
+"value": 3,
+"rarity": "C"
+}
+],
+"highest": null,
+"revealedTypes": [
+"공업 물자",
+"기념 소장",
+"보석 장신구"
+],
+"visibleColumns": 12,
+"seat": "bourgeois"
+},
+"unused": [],
+"nexact": 0,
+"fork": {
+"ev": 9289100,
+"p10": 7813000,
+"p90": 63390900,
+"source": ""
+},
+"gavel": {
+"ev": 7426031,
+"p10": 7035300,
+"p90": 8445300
+}
+},
+{
+"file": "145927_log.json",
+"true": 3144900,
+"trueN": 93,
+"est_low": 2452577,
+"est_high": 11867950,
+"input": {
+"items": [
+{
+"position": 0,
+"rarity": "B",
+"type": "공업 물자",
+"w": 2,
+"h": 1
+},
+{
+"position": 2,
+"rarity": "A",
+"type": "전술 장비",
+"w": 1,
+"h": 1
+},
+{
+"position": 3,
+"rarity": "B",
+"type": "전술 장비",
+"w": 3,
+"h": 2
+},
+{
+"position": 6,
+"rarity": "",
+"type": "기념 소장"
+},
+{
+"position": 8,
+"rarity": "A",
+"type": "공업 물자",
+"w": 2,
+"h": 1
+},
+{
+"position": 10,
+"rarity": "S",
+"type": "기념 소장",
+"w": 2,
+"h": 1
+},
+{
+"position": 12,
+"rarity": "",
+"type": "",
+"w": 3,
+"h": 2
+},
+{
+"position": 20,
+"rarity": "S",
+"type": "의류·생활용품",
+"w": 2,
+"h": 2
+},
+{
+"position": 22,
+"rarity": "S",
+"type": "기념 소장"
+},
+{
+"position": 23,
+"rarity": "A",
+"type": "공업 물자",
+"w": 1,
+"h": 1
+},
+{
+"position": 27,
+"rarity": "B",
+"type": "공업 물자",
+"w": 2,
+"h": 1
+},
+{
+"position": 29,
+"rarity": "A",
+"type": "공업 물자",
+"w": 2,
+"h": 2
+},
+{
+"position": 31,
+"rarity": "S",
+"type": "전술 장비",
+"w": 1,
+"h": 2
+},
+{
+"position": 35,
+"rarity": "B",
+"type": "전술 장비",
+"w": 1,
+"h": 2
+},
+{
+"position": 36,
+"rarity": "A",
+"type": "공업 물자",
+"w": 3,
+"h": 3
+},
+{
+"position": 44,
+"rarity": "B",
+"type": "전술 장비",
+"w": 3,
+"h": 2
+},
+{
+"position": 53,
+"rarity": "B",
+"type": "공업 물자",
+"w": 2,
+"h": 3
+},
+{
+"position": 63,
+"rarity": "A",
+"type": "전술 장비",
+"w": 1,
+"h": 2,
+"itemId": 106
+},
+{
+"position": 64,
+"rarity": "Z",
+"type": "전술 장비",
+"w": 1,
+"h": 2,
+"itemId": 117
+},
+{
+"position": 67,
+"rarity": "B",
+"type": "공업 물자",
+"w": 2,
+"h": 3
+},
+{
+"position": 69,
+"rarity": "C",
+"type": "의류·생활용품",
+"w": 2,
+"h": 1
+},
+{
+"position": 71,
+"rarity": "A",
+"type": "기념 소장",
+"w": 1,
+"h": 2,
+"itemId": 90
+},
+{
+"position": 72,
+"rarity": "S",
+"type": "의류·생활용품",
+"w": 1,
+"h": 2
+},
+{
+"position": 73,
+"rarity": "C",
+"type": "의류·생활용품",
+"w": 2,
+"h": 1
+},
+{
+"position": 81,
+"rarity": "A",
+"type": "전술 장비",
+"w": 1,
+"h": 1
+},
+{
+"position": 82,
+"rarity": "",
+"type": "보석 장신구",
+"w": 1,
+"h": 1
+},
+{
+"position": 85,
+"rarity": "S",
+"type": "전술 장비",
+"w": 2,
+"h": 1
+},
+{
+"position": 87,
+"rarity": "A",
+"type": "공업 물자",
+"w": 2,
+"h": 1
+},
+{
+"position": 89,
+"rarity": "B",
+"type": "의류·생활용품",
+"w": 2,
+"h": 1
+}
+],
+"clues": [
+{
+"kind": "avg",
+"value": 28358.33,
+"cells": 1
+},
+{
+"kind": "avg",
+"value": 111647.22,
+"cells": 2
+},
+{
+"kind": "avg",
+"value": 300666.67,
+"cells": 4
+},
+{
+"kind": "avg",
+"value": 13022.22,
+"type": "공업 물자"
+},
+{
+"kind": "avg",
+"value": 7820.0,
+"cells": 6
+}
+],
+"highest": null,
+"revealedTypes": [
+"공업 물자",
+"의류·생활용품",
+"전술 장비"
+],
+"visibleColumns": 12,
+"seat": "bourgeois"
+},
+"unused": [],
+"nexact": 3,
+"fork": {
+"ev": 3144900,
+"p10": 3144900,
+"p90": 3144900,
+"source": "可行摆放粗估"
+},
+"gavel": {
+"ev": 3465114,
+"p10": 2452577,
+"p90": 4729150
+}
+},
+{
+"file": "150522_log.json",
+"true": 4401300,
+"trueN": 98,
+"est_low": 2830100,
+"est_high": 13311700,
+"input": {
+"items": [
+{
+"position": 0,
+"rarity": "",
+"type": "기념 소장"
+},
+{
+"position": 2,
+"rarity": "B",
+"type": "공업 물자",
+"w": 2,
+"h": 1
+},
+{
+"position": 4,
+"rarity": "",
+"type": "의류·생활용품"
+},
+{
+"position": 7,
+"rarity": "S",
+"type": "기념 소장",
+"w": 3,
+"h": 3
+},
+{
+"position": 15,
+"rarity": "A",
+"type": "공업 물자",
+"w": 1,
+"h": 2
+},
+{
+"position": 22,
+"rarity": "",
+"type": "의류·생활용품"
+},
+{
+"position": 39,
+"rarity": "",
+"type": ""
+},
+{
+"position": 40,
+"rarity": "A",
+"type": "공업 물자",
+"w": 3,
+"h": 2
+},
+{
+"position": 43,
+"rarity": "A",
+"type": "공업 물자",
+"w": 3,
+"h": 3
+},
+{
+"position": 46,
+"rarity": "A",
+"type": "",
+"w": 2,
+"h": 2
+},
+{
+"position": 48,
+"rarity": "C",
+"type": "공업 물자",
+"w": 1,
+"h": 1
+},
+{
+"position": 49,
+"rarity": "B",
+"type": "전술 장비",
+"w": 2,
+"h": 2
+},
+{
+"position": 51,
+"rarity": "",
+"type": "의류·생활용품"
+},
+{
+"position": 60,
+"rarity": "S",
+"type": "전술 장비",
+"w": 1,
+"h": 2
+},
+{
+"position": 63,
+"rarity": "A",
+"type": "공업 물자",
+"w": 2,
+"h": 3
+},
+{
+"position": 65,
+"rarity": "A",
+"type": "공업 물자",
+"w": 2,
+"h": 3
+},
+{
+"position": 70,
+"rarity": "A",
+"type": "전술 장비",
+"w": 2,
+"h": 3
+},
+{
+"position": 73,
+"rarity": "S",
+"type": "음향·영상 파일",
+"w": 2,
+"h": 2
+},
+{
+"position": 79,
+"rarity": "Z",
+"type": "전술 장비",
+"w": 1,
+"h": 2
+},
+{
+"position": 96,
+"rarity": "A",
+"type": "전술 장비",
+"w": 2,
+"h": 1
+}
+],
+"clues": [
+{
+"kind": "area",
+"value": 25,
+"rarity": "S"
+},
+{
+"kind": "count",
+"value": 4,
+"rarity": "B"
+},
+{
+"kind": "avg",
+"value": 44785.71,
+"type": "공업 물자"
+},
+{
+"kind": "avg",
+"value": 87750.0,
+"cells": 6
+},
+{
+"kind": "avg",
+"value": 54400.0,
+"type": "보석 장신구"
+},
+{
+"kind": "sum",
+"value": 63600,
+"rarity": "B"
+},
+{
+"kind": "sum",
+"value": 163200,
+"type": "보석 장신구"
+},
+{
+"kind": "count",
+"value": 8,
+"rarity": "S"
+}
+],
+"highest": null,
+"revealedTypes": [
+"공업 물자",
+"음향·영상 파일",
+"전술 장비"
+],
+"visibleColumns": 12,
+"seat": "bourgeois"
+},
+"unused": [],
+"nexact": 0,
+"fork": {
+"ev": 4960955,
+"p10": 3791306,
+"p90": 6436567,
+"source": "可行摆放粗估"
+},
+"gavel": {
+"ev": 5343336,
+"p10": 3915050,
+"p90": 6989050
+}
+},
+{
+"file": "151036_log.json",
+"true": 6340950,
+"trueN": 99,
+"est_low": 2388650,
+"est_high": 7400200,
+"input": {
+"items": [
+{
+"position": 0,
+"rarity": "C",
+"type": "의류·생활용품",
+"w": 3,
+"h": 3
+},
+{
+"position": 3,
+"rarity": "A",
+"type": "공업 물자",
+"w": 1,
+"h": 1
+},
+{
+"position": 4,
+"rarity": "B",
+"type": "보석 장신구",
+"w": 1,
+"h": 1
+},
+{
+"position": 5,
+"rarity": "S",
+"type": "보석 장신구",
+"w": 1,
+"h": 1
+},
+{
+"position": 6,
+"rarity": "A",
+"type": "의류·생활용품",
+"w": 3,
+"h": 3
+},
+{
+"position": 9,
+"rarity": "A",
+"type": "공업 물자",
+"w": 3,
+"h": 3
+},
+{
+"position": 15,
+"rarity": "A",
+"type": "보석 장신구",
+"w": 2,
+"h": 1
+},
+{
+"position": 17,
+"rarity": "S",
+"type": "보석 장신구",
+"w": 1,
+"h": 2
+},
+{
+"position": 27,
+"rarity": "S",
+"type": "의류·생활용품",
+"w": 1,
+"h": 2
+},
+{
+"position": 36,
+"rarity": "A",
+"type": "공업 물자",
+"w": 2,
+"h": 1
+},
+{
+"position": 38,
+"rarity": "C",
+"type": "공업 물자",
+"w": 1,
+"h": 1
+},
+{
+"position": 41,
+"rarity": "S",
+"type": ""
+},
+{
+"position": 44,
+"rarity": "A",
+"type": "의류·생활용품",
+"w": 3,
+"h": 3
+},
+{
+"position": 47,
+"rarity": "Z",
+"type": "의류·생활용품",
+"w": 1,
+"h": 1
+},
+{
+"position": 48,
+"rarity": "A",
+"type": "의류·생활용품",
+"w": 1,
+"h": 1
+},
+{
+"position": 49,
+"rarity": "B",
+"type": "",
+"w": 1,
+"h": 1
+},
+{
+"position": 50,
+"rarity": "C",
+"type": "보석 장신구",
+"w": 1,
+"h": 1
+},
+{
+"position": 51,
+"rarity": "",
+"type": "기념 소장"
+},
+{
+"position": 65,
+"rarity": "S",
+"type": "의류·생활용품",
+"w": 2,
+"h": 2
+},
+{
+"position": 67,
+"rarity": "C",
+"type": "공업 물자",
+"w": 1,
+"h": 1
+},
+{
+"position": 71,
+"rarity": "A",
+"type": "보석 장신구",
+"w": 1,
+"h": 1
+},
+{
+"position": 74,
+"rarity": "B",
+"type": "공업 물자",
+"w": 1,
+"h": 1
+},
+{
+"position": 79,
+"rarity": "A",
+"type": "의류·생활용품",
+"w": 3,
+"h": 2
+},
+{
+"position": 82,
+"rarity": "S",
+"type": "보석 장신구",
+"w": 1,
+"h": 1
+},
+{
+"position": 83,
+"rarity": "A",
+"type": "의류·생활용품",
+"w": 1,
+"h": 2
+},
+{
+"position": 87,
+"rarity": "S",
+"type": "의류·생활용품",
+"w": 1,
+"h": 1
+},
+{
+"position": 88,
+"rarity": "B",
+"type": "공업 물자",
+"w": 1,
+"h": 1
+},
+{
+"position": 89,
+"rarity": "A",
+"type": "공업 물자",
+"w": 2,
+"h": 1
+},
+{
+"position": 97,
+"rarity": "S",
+"type": "보석 장신구",
+"w": 1,
+"h": 1,
+"itemId": 176
+}
+],
+"clues": [
+{
+"kind": "area",
+"value": 1,
+"rarity": "Z"
+},
+{
+"kind": "avg",
+"value": 149625.0,
+"cells": 2
+},
+{
+"kind": "sum",
+"value": 1282800,
+"type": "의류·생활용품"
+}
+],
+"highest": null,
+"revealedTypes": [
+"보석 장신구",
+"의류·생활용품"
+],
+"visibleColumns": 12,
+"seat": "bourgeois"
+},
+"unused": [],
+"nexact": 1,
+"fork": {
+"ev": 6544876,
+"p10": 5677370,
+"p90": 7700940,
+"source": "可行摆放粗估"
+},
+"gavel": {
+"ev": 3901025,
+"p10": 3036000,
+"p90": 4817550
+}
+},
+{
+"file": "151359_log.json",
+"true": 9317900,
+"trueN": 104,
+"est_low": 4700850,
+"est_high": 15957150,
+"input": {
+"items": [
+{
+"position": 0,
+"rarity": "",
+"type": "전술 장비",
+"w": 2,
+"h": 3
+},
+{
+"position": 2,
+"rarity": "A",
+"type": "보석 장신구",
+"w": 2,
+"h": 1
+},
+{
+"position": 4,
+"rarity": "A",
+"type": "의류·생활용품",
+"w": 2,
+"h": 1
+},
+{
+"position": 6,
+"rarity": "A",
+"type": "의류·생활용품",
+"w": 3,
+"h": 3
+},
+{
+"position": 9,
+"rarity": "S",
+"type": "의류·생활용품",
+"w": 3,
+"h": 3
+},
+{
+"position": 14,
+"rarity": "A",
+"type": "보석 장신구",
+"w": 2,
+"h": 1
+},
+{
+"position": 16,
+"rarity": "A",
+"type": "의류·생활용품",
+"w": 2,
+"h": 2
+},
+{
+"position": 26,
+"rarity": "B",
+"type": "보석 장신구",
+"w": 2,
+"h": 1
+},
+{
+"position": 36,
+"rarity": "A",
+"type": "공업 물자",
+"w": 3,
+"h": 2
+},
+{
+"position": 39,
+"rarity": "A",
+"type": "보석 장신구",
+"w": 2,
+"h": 2
+},
+{
+"position": 41,
+"rarity": "S",
+"type": "기념 소장",
+"w": 4,
+"h": 3
+},
+{
+"position": 45,
+"rarity": "",
+"type": "음향·영상 파일",
+"w": 2,
+"h": 3
+},
+{
+"position": 47,
+"rarity": "Z",
+"type": "전술 장비",
+"w": 1,
+"h": 2,
+"itemId": 45
+},
+{
+"position": 60,
+"rarity": "C",
+"type": "의류·생활용품",
+"w": 3,
+"h": 3
+},
+{
+"position": 75,
+"rarity": "",
+"type": "음향·영상 파일",
+"w": 2,
+"h": 3
+},
+{
+"position": 77,
+"rarity": "A",
+"type": "공업 물자"
+},
+{
+"position": 78,
+"rarity": "A",
+"type": "공업 물자"
+},
+{
+"position": 79,
+"rarity": "",
+"type": "공업 물자",
+"w": 1,
+"h": 2
+},
+{
+"position": 80,
+"rarity": "",
+"type": "공업 물자",
+"w": 1,
+"h": 1
+},
+{
+"position": 81,
+"rarity": "S",
+"type": "기념 소장",
+"w": 1,
+"h": 2
+},
+{
+"position": 83,
+"rarity": "A",
+"type": "기념 소장",
+"w": 1,
+"h": 2
+},
+{
+"position": 89,
+"rarity": "",
+"type": "전술 장비",
+"w": 2,
+"h": 2
+}
+],
+"clues": [
+{
+"kind": "avg",
+"value": 770000.0,
+"type": "음향·영상 파일"
+},
+{
+"kind": "avg",
+"value": 26812.5,
+"type": "보석 장신구"
+}
+],
+"highest": "Z",
+"revealedTypes": [
+"기념 소장",
+"보석 장신구",
+"의류·생활용품"
+],
+"visibleColumns": 12,
+"seat": "bourgeois"
+},
+"unused": [],
+"nexact": 1,
+"fork": {
+"ev": 6447556,
+"p10": 6447550,
+"p90": 7445875,
+"source": "本盘组合推演"
+},
+"gavel": {
+"ev": 6121511,
+"p10": 5176050,
+"p90": 7136150
+}
+},
+{
+"file": "152319_log.json",
+"true": 4957050,
+"trueN": 98,
+"est_low": 3986204,
+"est_high": 12214050,
+"input": {
+"items": [
+{
+"position": 2,
+"rarity": "B",
+"type": "공업 물자",
+"w": 2,
+"h": 3
+},
+{
+"position": 4,
+"rarity": "",
+"type": "의류·생활용품",
+"w": 1,
+"h": 2
+},
+{
+"position": 8,
+"rarity": "",
+"type": "공업 물자",
+"w": 2,
+"h": 3
+},
+{
+"position": 28,
+"rarity": "S",
+"type": "기념 소장",
+"w": 3,
+"h": 4
+},
+{
+"position": 31,
+"rarity": "B",
+"type": "공업 물자"
+},
+{
+"position": 34,
+"rarity": "A",
+"type": "보석 장신구",
+"w": 1,
+"h": 1
+},
+{
+"position": 35,
+"rarity": "S",
+"type": "보석 장신구",
+"w": 1,
+"h": 1
+},
+{
+"position": 36,
+"rarity": "A",
+"type": "기념 소장",
+"w": 1,
+"h": 2
+},
+{
+"position": 37,
+"rarity": "A",
+"type": "공업 물자",
+"w": 3,
+"h": 2
+},
+{
+"position": 44,
+"rarity": "S",
+"type": "전술 장비",
+"w": 3,
+"h": 2
+},
+{
+"position": 47,
+"rarity": "A",
+"type": "전술 장비",
+"w": 1,
+"h": 2
+},
+{
+"position": 55,
+"rarity": "A",
+"type": "보석 장신구",
+"w": 1,
+"h": 2
+},
+{
+"position": 60,
+"rarity": "S",
+"type": "보석 장신구",
+"w": 1,
+"h": 2
+},
+{
+"position": 61,
+"rarity": "S",
+"type": "",
+"w": 1,
+"h": 2
+},
+{
+"position": 62,
+"rarity": "B",
+"type": "전술 장비",
+"w": 1,
+"h": 2
+},
+{
+"position": 68,
+"rarity": "A",
+"type": "전술 장비",
+"w": 2,
+"h": 3
+},
+{
+"position": 70,
+"rarity": "",
+"type": "의류·생활용품",
+"w": 1,
+"h": 1
+},
+{
+"position": 71,
+"rarity": "Z",
+"type": "",
+"w": 1,
+"h": 2
+},
+{
+"position": 76,
+"rarity": "S",
+"type": "음향·영상 파일",
+"w": 1,
+"h": 1
+},
+{
+"position": 77,
+"rarity": "S",
+"type": "음향·영상 파일"
+},
+{
+"position": 78,
+"rarity": "S",
+"type": "전술 장비",
+"w": 1,
+"h": 2
+},
+{
+"position": 79,
+"rarity": "B",
+"type": "보석 장신구",
+"w": 1,
+"h": 1
+},
+{
+"position": 82,
+"rarity": "S",
+"type": "보석 장신구",
+"w": 1,
+"h": 1
+},
+{
+"position": 84,
+"rarity": "C",
+"type": "보석 장신구",
+"w": 1,
+"h": 1
+},
+{
+"position": 85,
+"rarity": "Z",
+"type": "전술 장비",
+"w": 2,
+"h": 1
+},
+{
+"position": 87,
+"rarity": "C",
+"type": "전술 장비",
+"w": 2,
+"h": 1
+},
+{
+"position": 89,
+"rarity": "C",
+"type": "보석 장신구",
+"w": 1,
+"h": 1
+},
+{
+"position": 91,
+"rarity": "A",
+"type": "보석 장신구",
+"w": 1,
+"h": 1
+},
+{
+"position": 94,
+"rarity": "S",
+"type": "공업 물자",
+"w": 2,
+"h": 1
+},
+{
+"position": 96,
+"rarity": "A",
+"type": "보석 장신구",
+"w": 2,
+"h": 1
+}
+],
+"clues": [
+{
+"kind": "area",
+"value": 30,
+"rarity": "S"
+},
+{
+"kind": "area",
+"value": 26,
+"rarity": "B"
+},
+{
+"kind": "avg",
+"value": 158773.33,
+"cells": 2
+}
+],
+"highest": null,
+"revealedTypes": [
+"기념 소장",
+"보석 장신구",
+"전술 장비"
+],
+"visibleColumns": 12,
+"seat": "bourgeois"
+},
+"unused": [
+"随机1件占格最多藏品的价值为980，000。"
+],
+"nexact": 0,
+"fork": {
+"ev": 6496631,
+"p10": 5082615,
+"p90": 9331195,
+"source": "可行摆放粗估"
+},
+"gavel": {
+"ev": 5778747,
+"p10": 4628900,
+"p90": 7224250
+}
+},
+{
+"file": "152822_log.json",
+"true": 5701650,
+"trueN": 102,
+"est_low": 1691500,
+"est_high": 5124350,
+"input": {
+"items": [
+{
+"position": 0,
+"rarity": "",
+"type": "기념 소장"
+},
+{
+"position": 5,
+"rarity": "C",
+"type": "의류·생활용품",
+"w": 3,
+"h": 3
+},
+{
+"position": 32,
+"rarity": "S",
+"type": "기념 소장",
+"w": 3,
+"h": 4
+},
+{
+"position": 35,
+"rarity": "C",
+"type": "보석 장신구",
+"w": 1,
+"h": 2,
+"itemId": 334
+},
+{
+"position": 40,
+"rarity": "S",
+"type": "의류·생활용품",
+"w": 1,
+"h": 2
+},
+{
+"position": 41,
+"rarity": "S",
+"type": "의류·생활용품",
+"w": 2,
+"h": 2
+},
+{
+"position": 43,
+"rarity": "S",
+"type": "전술 장비",
+"w": 1,
+"h": 1
+},
+{
+"position": 49,
+"rarity": "A",
+"type": "전술 장비",
+"w": 1,
+"h": 1
+},
+{
+"position": 50,
+"rarity": "C",
+"type": "의류·생활용품",
+"w": 2,
+"h": 1
+},
+{
+"position": 55,
+"rarity": "S",
+"type": "보석 장신구",
+"w": 1,
+"h": 1,
+"itemId": 176
+},
+{
+"position": 59,
+"rarity": "C",
+"type": "의류·생활용품",
+"w": 1,
+"h": 1
+},
+{
+"position": 60,
+"rarity": "C",
+"type": "전술 장비",
+"w": 2,
+"h": 1
+},
+{
+"position": 62,
+"rarity": "B",
+"type": "의류·생활용품",
+"w": 2,
+"h": 2
+},
+{
+"position": 64,
+"rarity": "A",
+"type": "의류·생활용품",
+"w": 3,
+"h": 2
+},
+{
+"position": 71,
+"rarity": "B",
+"type": "전술 장비",
+"w": 1,
+"h": 1
+},
+{
+"position": 73,
+"rarity": "S",
+"type": "전술 장비",
+"w": 1,
+"h": 1
+},
+{
+"position": 80,
+"rarity": "B",
+"type": "의류·생활용품",
+"w": 1,
+"h": 1
+},
+{
+"position": 81,
+"rarity": "S",
+"type": "의류·생활용품",
+"w": 1,
+"h": 2
+},
+{
+"position": 83,
+"rarity": "S",
+"type": "보석 장신구",
+"w": 1,
+"h": 1,
+"itemId": 176
+},
+{
+"position": 90,
+"rarity": "S",
+"type": "전술 장비",
+"w": 1,
+"h": 1
+},
+{
+"position": 91,
+"rarity": "S",
+"type": "전술 장비",
+"w": 2,
+"h": 1
+},
+{
+"position": 94,
+"rarity": "C",
+"type": "전술 장비",
+"w": 2,
+"h": 1
+}
+],
+"clues": [],
+"highest": null,
+"revealedTypes": [],
+"visibleColumns": 12,
+"seat": "bourgeois"
+},
+"unused": [],
+"nexact": 3,
+"fork": {
+"ev": 5419569,
+"p10": 3777061,
+"p90": 7248567,
+"source": "本盘组合推演"
+},
+"gavel": {
+"ev": 4534153,
+"p10": 2589900,
+"p90": 7158050
+}
+},
+{
+"file": "153132_log.json",
+"true": 3642750,
+"trueN": 97,
+"est_low": 1585600,
+"est_high": 7031250,
+"input": {
+"items": [
+{
+"position": 0,
+"rarity": "A",
+"type": "",
+"w": 2,
+"h": 1
+},
+{
+"position": 2,
+"rarity": "A",
+"type": "보석 장신구",
+"w": 2,
+"h": 2
+},
+{
+"position": 4,
+"rarity": "S",
+"type": "전술 장비",
+"w": 3,
+"h": 2
+},
+{
+"position": 7,
+"rarity": "C",
+"type": "전술 장비",
+"w": 2,
+"h": 1
+},
+{
+"position": 9,
+"rarity": "A",
+"type": "의류·생활용품",
+"w": 3,
+"h": 2,
+"itemId": 230
+},
+{
+"position": 12,
+"rarity": "A",
+"type": "공업 물자",
+"w": 2,
+"h": 2
+},
+{
+"position": 19,
+"rarity": "Z",
+"type": "의류·생활용품",
+"w": 1,
+"h": 1
+},
+{
+"position": 20,
+"rarity": "S",
+"type": "전술 장비",
+"w": 1,
+"h": 2,
+"itemId": 119
+},
+{
+"position": 26,
+"rarity": "A",
+"type": "공업 물자",
+"w": 2,
+"h": 3
+},
+{
+"position": 28,
+"rarity": "B",
+"type": "공업 물자",
+"w": 2,
+"h": 3
+},
+{
+"position": 30,
+"rarity": "A",
+"type": "의류·생활용품",
+"w": 2,
+"h": 1
+},
+{
+"position": 33,
+"rarity": "S",
+"type": "기념 소장"
+},
+{
+"position": 34,
+"rarity": "S",
+"type": "기념 소장"
+},
+{
+"position": 36,
+"rarity": "A",
+"type": "공업 물자",
+"w": 1,
+"h": 2
+},
+{
+"position": 37,
+"rarity": "A",
+"type": "전술 장비",
+"w": 1,
+"h": 1
+},
+{
+"position": 42,
+"rarity": "A",
+"type": "보석 장신구",
+"w": 2,
+"h": 2
+},
+{
+"position": 44,
+"rarity": "B",
+"type": "공업 물자",
+"w": 2,
+"h": 2
+},
+{
+"position": 49,
+"rarity": "",
+"type": "",
+"w": 1,
+"h": 1
+},
+{
+"position": 60,
+"rarity": "B",
+"type": "공업 물자",
+"w": 2,
+"h": 1
+},
+{
+"position": 62,
+"rarity": "C",
+"type": "의류·생활용품",
+"w": 3,
+"h": 3
+},
+{
+"position": 65,
+"rarity": "C",
+"type": "의류·생활용품",
+"w": 1,
+"h": 1
+},
+{
+"position": 66,
+"rarity": "C",
+"type": "의류·생활용품",
+"w": 3,
+"h": 3
+},
+{
+"position": 69,
+"rarity": "C",
+"type": "음향·영상 파일",
+"w": 3,
+"h": 2
+},
+{
+"position": 72,
+"rarity": "B",
+"type": "의류·생활용품",
+"w": 2,
+"h": 2
+},
+{
+"position": 77,
+"rarity": "B",
+"type": "음향·영상 파일",
+"w": 1,
+"h": 2
+},
+{
+"position": 93,
+"rarity": "B",
+"type": "의류·생활용품",
+"w": 2,
+"h": 1
+},
+{
+"position": 95,
+"rarity": "B",
+"type": "전술 장비",
+"w": 1,
+"h": 1
+},
+{
+"position": 96,
+"rarity": "B",
+"type": "전술 장비",
+"w": 1,
+"h": 1
+}
+],
+"clues": [
+{
+"kind": "count",
+"value": 1,
+"rarity": "Z"
+},
+{
+"kind": "sum",
+"value": 2050,
+"type": "음향·영상 파일"
+},
+{
+"kind": "count",
+"value": 4,
+"rarity": "S"
+}
+],
+"highest": null,
+"revealedTypes": [
+"공업 물자",
+"의류·생활용품",
+"전술 장비"
+],
+"visibleColumns": 12,
+"seat": "bourgeois"
+},
+"unused": [
+"随机1件占格最多藏品的价值为300"
+],
+"nexact": 2,
+"fork": {
+"ev": 2904306,
+"p10": 2036291,
+"p90": 3490346,
+"source": "本盘组合推演"
+},
+"gavel": {
+"ev": 2447406,
+"p10": 1836850,
+"p90": 3220800
+}
+},
+{
+"file": "153606_log.json",
+"true": 6584350,
+"trueN": 114,
+"est_low": 5386,
+"est_high": 15089850,
+"input": {
+"items": [
+{
+"position": 0,
+"rarity": "A",
+"type": "의류·생활용품",
+"w": 3,
+"h": 3
+},
+{
+"position": 3,
+"rarity": "A",
+"type": "공업 물자",
+"w": 3,
+"h": 2,
+"itemId": 160
+},
+{
+"position": 6,
+"rarity": "A",
+"type": "전술 장비",
+"w": 1,
+"h": 1
+},
+{
+"position": 7,
+"rarity": "A",
+"type": "공업 물자",
+"w": 3,
+"h": 3
+},
+{
+"position": 10,
+"rarity": "S",
+"type": "음향·영상 파일",
+"w": 2,
+"h": 2
+},
+{
+"position": 18,
+"rarity": "B",
+"type": "의류·생활용품",
+"w": 1,
+"h": 2,
+"itemId": 301
+},
+{
+"position": 27,
+"rarity": "",
+"type": "기념 소장",
+"w": 2,
+"h": 2
+},
+{
+"position": 29,
+"rarity": "S",
+"type": "음향·영상 파일",
+"w": 1,
+"h": 2
+},
+{
+"position": 34,
+"rarity": "A",
+"type": "전술 장비",
+"w": 2,
+"h": 3
+},
+{
+"position": 36,
+"rarity": "S",
+"type": "음향·영상 파일",
+"w": 2,
+"h": 2
+},
+{
+"position": 38,
+"rarity": "A",
+"type": "",
+"w": 1,
+"h": 2
+},
+{
+"position": 42,
+"rarity": "C",
+"type": "공업 물자",
+"w": 2,
+"h": 1
+},
+{
+"position": 44,
+"rarity": "C",
+"type": "보석 장신구",
+"w": 1,
+"h": 2
+},
+{
+"position": 45,
+"rarity": "S",
+"type": "음향·영상 파일",
+"w": 1,
+"h": 1
+},
+{
+"position": 51,
+"rarity": "A",
+"type": "공업 물자",
+"w": 3,
+"h": 2
+},
+{
+"position": 54,
+"rarity": "",
+"type": "공업 물자",
+"w": 1,
+"h": 2
+},
+{
+"position": 55,
+"rarity": "S",
+"type": "전술 장비",
+"w": 1,
+"h": 2
+},
+{
+"position": 57,
+"rarity": "S",
+"type": "기념 소장",
+"w": 1,
+"h": 1
+},
+{
+"position": 60,
+"rarity": "",
+"type": "공업 물자",
+"w": 3,
+"h": 3
+},
+{
+"position": 68,
+"rarity": "B",
+"type": "의류·생활용품",
+"w": 3,
+"h": 3
+},
+{
+"position": 71,
+"rarity": "A",
+"type": "음향·영상 파일",
+"w": 1,
+"h": 1
+},
+{
+"position": 75,
+"rarity": "",
+"type": "공업 물자",
+"w": 2,
+"h": 3
+},
+{
+"position": 77,
+"rarity": "C",
+"type": "보석 장신구",
+"w": 2,
+"h": 2
+},
+{
+"position": 79,
+"rarity": "A",
+"type": "전술 장비",
+"w": 1,
+"h": 2
+},
+{
+"position": 83,
+"rarity": "A",
+"type": "공업 물자",
+"w": 1,
+"h": 2
+},
+{
+"position": 96,
+"rarity": "B",
+"type": "의류·생활용품"
+},
+{
+"position": 97,
+"rarity": "Z",
+"type": "전술 장비",
+"w": 2,
+"h": 1
+},
+{
+"position": 101,
+"rarity": "C",
+"type": "공업 물자",
+"w": 1,
+"h": 1,
+"itemId": 347
+},
+{
+"position": 102,
+"rarity": "S",
+"type": "전술 장비",
+"w": 1,
+"h": 1
+},
+{
+"position": 103,
+"rarity": "",
+"type": "공업 물자",
+"w": 2,
+"h": 1
+},
+{
+"position": 105,
+"rarity": "S",
+"type": "보석 장신구",
+"w": 2,
+"h": 1
+},
+{
+"position": 107,
+"rarity": "",
+"type": "의류·생활용품",
+"w": 1,
+"h": 1
+},
+{
+"position": 109,
+"rarity": "C",
+"type": "공업 물자",
+"w": 1,
+"h": 1
+},
+{
+"position": 110,
+"rarity": "",
+"type": "의류·생활용품",
+"w": 1,
+"h": 1
+},
+{
+"position": 111,
+"rarity": "C",
+"type": "공업 물자",
+"w": 2,
+"h": 1
+},
+{
+"position": 113,
+"rarity": "C",
+"type": "",
+"w": 1,
+"h": 1
+}
+],
+"clues": [
+{
+"kind": "sum",
+"value": 136100,
+"type": "보석 장신구"
+},
+{
+"kind": "count",
+"value": 1,
+"rarity": "Z"
+},
+{
+"kind": "sum",
+"value": 1226000,
+"type": "기념 소장"
+}
+],
+"highest": null,
+"revealedTypes": [
+"공업 물자",
+"보석 장신구",
+"음향·영상 파일",
+"전술 장비"
+],
+"visibleColumns": 12,
+"seat": "bourgeois"
+},
+"unused": [],
+"nexact": 3,
+"fork": {
+"ev": 7522223,
+"p10": 6475227,
+"p90": 8436953,
+"source": "本盘组合推演"
+},
+"gavel": {
+"ev": 6836624,
+"p10": 5935650,
+"p90": 7812900
+}
+},
+{
+"file": "154204_log.json",
+"true": 8703800,
+"trueN": 109,
+"est_low": 4712300,
+"est_high": 18460400,
+"input": {
+"items": [
+{
+"position": 2,
+"rarity": "Z",
+"type": "기념 소장",
+"w": 3,
+"h": 2
+},
+{
+"position": 5,
+"rarity": "",
+"type": "음향·영상 파일",
+"w": 1,
+"h": 2
+},
+{
+"position": 9,
+"rarity": "S",
+"type": "기념 소장",
+"w": 3,
+"h": 2
+},
+{
+"position": 12,
+"rarity": "S",
+"type": "기념 소장",
+"w": 2,
+"h": 3
+},
+{
+"position": 27,
+"rarity": "S",
+"type": "보석 장신구",
+"w": 2,
+"h": 2
+},
+{
+"position": 45,
+"rarity": "S",
+"type": "기념 소장",
+"w": 3,
+"h": 3
+},
+{
+"position": 50,
+"rarity": "",
+"type": "음향·영상 파일",
+"w": 2,
+"h": 2
+},
+{
+"position": 67,
+"rarity": "A",
+"type": "전술 장비",
+"w": 2,
+"h": 1
+},
+{
+"position": 72,
+"rarity": "C",
+"type": "의류·생활용품",
+"w": 3,
+"h": 3
+},
+{
+"position": 77,
+"rarity": "S",
+"type": "기념 소장",
+"w": 3,
+"h": 2
+},
+{
+"position": 83,
+"rarity": "A",
+"type": "기념 소장",
+"w": 1,
+"h": 2
+},
+{
+"position": 92,
+"rarity": "S",
+"type": "의류·생활용품",
+"w": 2,
+"h": 2
+},
+{
+"position": 100,
+"rarity": "",
+"type": "음향·영상 파일",
+"w": 1,
+"h": 1
+},
+{
+"position": 101,
+"rarity": "S",
+"type": "의류·생활용품",
+"w": 2,
+"h": 1
+},
+{
+"position": 108,
+"rarity": "S",
+"type": "전술 장비",
+"w": 1,
+"h": 1
+}
+],
+"clues": [
+{
+"kind": "count",
+"value": 14,
+"rarity": "S"
+}
+],
+"highest": null,
+"revealedTypes": [
+"음향·영상 파일"
+],
+"visibleColumns": 12,
+"seat": "bourgeois"
+},
+"unused": [],
+"nexact": 0,
+"fork": {
+"ev": 10190356,
+"p10": 7936769,
+"p90": 12682330,
+"source": "本盘组合推演"
+},
+"gavel": {
+"ev": 8721682,
+"p10": 6599650,
+"p90": 11220600
+}
+},
+{
+"file": "154553_log.json",
+"true": 11673950,
+"trueN": 96,
+"est_low": 1970450,
+"est_high": 18515750,
+"input": {
+"items": [
+{
+"position": 7,
+"rarity": "S",
+"type": "기념 소장",
+"w": 3,
+"h": 3
+},
+{
+"position": 10,
+"rarity": "A",
+"type": "공업 물자"
+},
+{
+"position": 40,
+"rarity": "A",
+"type": "음향·영상 파일"
+},
+{
+"position": 43,
+"rarity": "S",
+"type": "기념 소장",
+"w": 3,
+"h": 2
+},
+{
+"position": 46,
+"rarity": "A",
+"type": "공업 물자"
+},
+{
+"position": 47,
+"rarity": "C",
+"type": "전술 장비",
+"w": 1,
+"h": 2
+},
+{
+"position": 52,
+"rarity": "B",
+"type": "전술 장비",
+"w": 3,
+"h": 2
+},
+{
+"position": 58,
+"rarity": "S",
+"type": "기념 소장",
+"w": 1,
+"h": 2
+},
+{
+"position": 60,
+"rarity": "S",
+"type": "기념 소장",
+"w": 1,
+"h": 2
+},
+{
+"position": 63,
+"rarity": "B",
+"type": "전술 장비",
+"w": 1,
+"h": 1
+},
+{
+"position": 67,
+"rarity": "S",
+"type": "의류·생활용품",
+"w": 2,
+"h": 2
+},
+{
+"position": 69,
+"rarity": "S",
+"type": "기념 소장",
+"w": 1,
+"h": 2
+},
+{
+"position": 71,
+"rarity": "S",
+"type": "전술 장비",
+"w": 1,
+"h": 2
+},
+{
+"position": 88,
+"rarity": "A",
+"type": "공업 물자"
+},
+{
+"position": 91,
+"rarity": "S",
+"type": "기념 소장",
+"w": 2,
+"h": 1
+}
+],
+"clues": [
+{
+"kind": "count",
+"value": 5,
+"rarity": "C"
+},
+{
+"kind": "count",
+"value": 13,
+"rarity": "A"
+}
+],
+"highest": "Z",
+"revealedTypes": [
+"기념 소장",
+"전술 장비"
+],
+"visibleColumns": 12,
+"seat": "bourgeois"
+},
+"unused": [],
+"nexact": 0,
+"fork": {
+"ev": 6296585,
+"p10": 4501638,
+"p90": 8320754,
+"source": "可行摆放粗估"
+},
+"gavel": {
+"ev": 6172446,
+"p10": 4042250,
+"p90": 9113900
+}
+},
+{
+"file": "154827_log.json",
+"true": 4358350,
+"trueN": 90,
+"est_low": 3283300,
+"est_high": 9609300,
+"input": {
+"items": [
+{
+"position": 0,
+"rarity": "B",
+"type": "보석 장신구",
+"w": 1,
+"h": 1,
+"itemId": 314
+},
+{
+"position": 1,
+"rarity": "A",
+"type": "음향·영상 파일",
+"w": 2,
+"h": 1
+},
+{
+"position": 3,
+"rarity": "A",
+"type": "전술 장비",
+"w": 2,
+"h": 1
+},
+{
+"position": 5,
+"rarity": "",
+"type": "의류·생활용품"
+},
+{
+"position": 8,
+"rarity": "",
+"type": "의류·생활용품"
+},
+{
+"position": 11,
+"rarity": "A",
+"type": "보석 장신구",
+"w": 1,
+"h": 2,
+"itemId": 234
+},
+{
+"position": 14,
+"rarity": "",
+"type": "공업 물자",
+"w": 2,
+"h": 3
+},
+{
+"position": 16,
+"rarity": "S",
+"type": "전술 장비",
+"w": 1,
+"h": 1
+},
+{
+"position": 24,
+"rarity": "",
+"type": "기념 소장",
+"w": 2,
+"h": 2
+},
+{
+"position": 28,
+"rarity": "S",
+"type": "보석 장신구",
+"w": 1,
+"h": 1,
+"itemId": 176
+},
+{
+"position": 32,
+"rarity": "S",
+"type": "음향·영상 파일",
+"w": 2,
+"h": 3
+},
+{
+"position": 34,
+"rarity": "",
+"type": "공업 물자",
+"w": 2,
+"h": 1
+},
+{
+"position": 40,
+"rarity": "C",
+"type": "보석 장신구",
+"w": 2,
+"h": 2,
+"itemId": 330
+},
+{
+"position": 42,
+"rarity": "",
+"type": "공업 물자",
+"w": 2,
+"h": 2
+},
+{
+"position": 46,
+"rarity": "",
+"type": "공업 물자",
+"w": 2,
+"h": 3
+},
+{
+"position": 48,
+"rarity": "",
+"type": "공업 물자",
+"w": 2,
+"h": 3
+},
+{
+"position": 50,
+"rarity": "",
+"type": "공업 물자",
+"w": 1,
+"h": 1
+},
+{
+"position": 51,
+"rarity": "",
+"type": "공업 물자",
+"w": 1,
+"h": 2
+},
+{
+"position": 64,
+"rarity": "",
+"type": "공업 물자",
+"w": 1,
+"h": 1
+},
+{
+"position": 65,
+"rarity": "C",
+"type": "보석 장신구",
+"w": 2,
+"h": 2,
+"itemId": 330
+},
+{
+"position": 67,
+"rarity": "",
+"type": "기념 소장",
+"w": 1,
+"h": 1
+},
+{
+"position": 68,
+"rarity": "S",
+"type": "전술 장비",
+"w": 1,
+"h": 2
+},
+{
+"position": 69,
+"rarity": "A",
+"type": "보석 장신구",
+"w": 1,
+"h": 2,
+"itemId": 225
+},
+{
+"position": 75,
+"rarity": "B",
+"type": "보석 장신구",
+"w": 1,
+"h": 1,
+"itemId": 305
+},
+{
+"position": 76,
+"rarity": "Z",
+"type": "전술 장비",
+"w": 1,
+"h": 2
+},
+{
+"position": 79,
+"rarity": "A",
+"type": "보석 장신구",
+"w": 1,
+"h": 1,
+"itemId": 235
+},
+{
+"position": 82,
+"rarity": "S",
+"type": "보석 장신구",
+"w": 2,
+"h": 1,
+"itemId": 140
+},
+{
+"position": 84,
+"rarity": "B",
+"type": "전술 장비",
+"w": 1,
+"h": 1
+},
+{
+"position": 85,
+"rarity": "B",
+"type": "전술 장비",
+"w": 1,
+"h": 1
+},
+{
+"position": 86,
+"rarity": "C",
+"type": "보석 장신구",
+"w": 2,
+"h": 1,
+"itemId": 331
+},
+{
+"position": 89,
+"rarity": "B",
+"type": "전술 장비",
+"w": 1,
+"h": 1
+}
+],
+"clues": [
+{
+"kind": "area",
+"value": 37,
+"rarity": "S"
+},
+{
+"kind": "sum",
+"value": 11450,
+"rarity": "B"
+},
+{
+"kind": "area",
+"value": 5,
+"rarity": "B"
+},
+{
+"kind": "avg",
+"value": 550000.0,
+"type": "기념 소장"
+},
+{
+"kind": "avg",
+"value": 667000.0,
+"type": "음향·영상 파일"
+},
+{
+"kind": "count",
+"value": 1,
+"rarity": "Z"
+}
+],
+"highest": null,
+"revealedTypes": [
+"공업 물자",
+"기념 소장",
+"보석 장신구",
+"음향·영상 파일",
+"전술 장비"
+],
+"visibleColumns": 12,
+"seat": "bourgeois"
+},
+"unused": [
+"所有级藏品的总数量为1件"
+],
+"nexact": 10,
+"fork": {
+"ev": 4715895,
+"p10": 3958700,
+"p90": 5489605,
+"source": "可行摆放粗估"
+},
+"gavel": {
+"ev": 4092791,
+"p10": 3283300,
+"p90": 5081900
+}
+},
+{
+"file": "155415_log.json",
+"true": 5079450,
+"trueN": 105,
+"est_low": 2563500,
+"est_high": 5912200,
+"input": {
+"items": [
+{
+"position": 4,
+"rarity": "S",
+"type": "음향·영상 파일",
+"w": 2,
+"h": 2
+},
+{
+"position": 8,
+"rarity": "C",
+"type": "보석 장신구",
+"w": 2,
+"h": 2
+},
+{
+"position": 10,
+"rarity": "A",
+"type": "보석 장신구",
+"w": 2,
+"h": 1
+},
+{
+"position": 28,
+"rarity": "",
+"type": "공업 물자",
+"w": 2,
+"h": 3
+},
+{
+"position": 36,
+"rarity": "A",
+"type": "음향·영상 파일",
+"w": 2,
+"h": 1
+},
+{
+"position": 38,
+"rarity": "",
+"type": "공업 물자",
+"w": 2,
+"h": 1
+},
+{
+"position": 65,
+"rarity": "",
+"type": "공업 물자",
+"w": 1,
+"h": 1
+},
+{
+"position": 69,
+"rarity": "",
+"type": "의류·생활용품"
+},
+{
+"position": 72,
+"rarity": "",
+"type": "공업 물자",
+"w": 2,
+"h": 3
+},
+{
+"position": 74,
+"rarity": "A",
+"type": "보석 장신구",
+"w": 1,
+"h": 1
+},
+{
+"position": 75,
+"rarity": "S",
+"type": "보석 장신구",
+"w": 1,
+"h": 2
+},
+{
+"position": 77,
+"rarity": "S",
+"type": "기념 소장",
+"w": 4,
+"h": 3,
+"itemId": 81
+},
+{
+"position": 86,
+"rarity": "S",
+"type": "음향·영상 파일",
+"w": 1,
+"h": 1
+},
+{
+"position": 88,
+"rarity": "",
+"type": "의류·생활용품"
+},
+{
+"position": 98,
+"rarity": "",
+"type": "의류·생활용품",
+"w": 1,
+"h": 1
+},
+{
+"position": 99,
+"rarity": "S",
+"type": "음향·영상 파일",
+"w": 1,
+"h": 1
+}
+],
+"clues": [],
+"highest": null,
+"revealedTypes": [
+"공업 물자",
+"보석 장신구",
+"음향·영상 파일"
+],
+"visibleColumns": 12,
+"seat": "bourgeois"
+},
+"unused": [],
+"nexact": 1,
+"fork": {
+"ev": 6972480,
+"p10": 5716795,
+"p90": 8318092,
+"source": "可行摆放粗估"
+},
+"gavel": {
+"ev": 5474900,
+"p10": 3572400,
+"p90": 7933050
+}
+},
+{
+"file": "155705_log.json",
+"true": 3319500,
+"trueN": 111,
+"est_low": 3123650,
+"est_high": 4115600,
+"input": {
+"items": [
+{
+"position": 0,
+"rarity": "S",
+"type": "전술 장비",
+"w": 3,
+"h": 2
+},
+{
+"position": 3,
+"rarity": "C",
+"type": "보석 장신구",
+"w": 2,
+"h": 1
+},
+{
+"position": 5,
+"rarity": "C",
+"type": "",
+"w": 1,
+"h": 1
+},
+{
+"position": 6,
+"rarity": "A",
+"type": "의류·생활용품",
+"w": 3,
+"h": 3
+},
+{
+"position": 9,
+"rarity": "A",
+"type": "의류·생활용품",
+"w": 1,
+"h": 1
+},
+{
+"position": 10,
+"rarity": "A",
+"type": "공업 물자",
+"w": 2,
+"h": 3
+},
+{
+"position": 15,
+"rarity": "S",
+"type": "의류·생활용품",
+"w": 3,
+"h": 3,
+"itemId": 168
+},
+{
+"position": 21,
+"rarity": "C",
+"type": "전술 장비",
+"w": 1,
+"h": 2,
+"itemId": 344
+},
+{
+"position": 24,
+"rarity": "A",
+"type": "전술 장비",
+"w": 2,
+"h": 3
+},
+{
+"position": 26,
+"rarity": "Z",
+"type": "보석 장신구",
+"w": 1,
+"h": 1,
+"itemId": 20
+},
+{
+"position": 38,
+"rarity": "A",
+"type": "음향·영상 파일",
+"w": 1,
+"h": 1
+},
+{
+"position": 42,
+"rarity": "A",
+"type": "의류·생활용품",
+"w": 1,
+"h": 2
+},
+{
+"position": 43,
+"rarity": "S",
+"type": "기념 소장",
+"w": 4,
+"h": 3
+},
+{
+"position": 47,
+"rarity": "S",
+"type": "음향·영상 파일",
+"w": 1,
+"h": 1
+},
+{
+"position": 50,
+"rarity": "S",
+"type": "의류·생활용품",
+"w": 1,
+"h": 2
+},
+{
+"position": 51,
+"rarity": "A",
+"type": "공업 물자",
+"w": 3,
+"h": 3
+},
+{
+"position": 59,
+"rarity": "S",
+"type": "의류·생활용품",
+"w": 1,
+"h": 2
+},
+{
+"position": 60,
+"rarity": "B",
+"type": "공업 물자",
+"w": 2,
+"h": 2
+},
+{
+"position": 66,
+"rarity": "C",
+"type": "보석 장신구",
+"w": 1,
+"h": 1
+},
+{
+"position": 74,
+"rarity": "B",
+"type": "보석 장신구",
+"w": 1,
+"h": 1
+},
+{
+"position": 78,
+"rarity": "B",
+"type": "의류·생활용품",
+"w": 3,
+"h": 3
+},
+{
+"position": 81,
+"rarity": "C",
+"type": "음향·영상 파일",
+"w": 3,
+"h": 2
+},
+{
+"position": 84,
+"rarity": "C",
+"type": "",
+"w": 2,
+"h": 1
+},
+{
+"position": 86,
+"rarity": "B",
+"type": "전술 장비",
+"w": 1,
+"h": 1,
+"itemId": 298
+},
+{
+"position": 87,
+"rarity": "C",
+"type": "공업 물자",
+"w": 1,
+"h": 1
+},
+{
+"position": 88,
+"rarity": "C",
+"type": "의류·생활용품",
+"w": 1,
+"h": 2
+},
+{
+"position": 89,
+"rarity": "C",
+"type": "보석 장신구",
+"w": 1,
+"h": 2,
+"itemId": 343
+},
+{
+"position": 96,
+"rarity": "C",
+"type": "",
+"w": 2,
+"h": 2
+},
+{
+"position": 98,
+"rarity": "B",
+"type": "의류·생활용품",
+"w": 2,
+"h": 1
+},
+{
+"position": 105,
+"rarity": "B",
+"type": "의류·생활용품",
+"w": 2,
+"h": 1
+},
+{
+"position": 107,
+"rarity": "C",
+"type": "공업 물자",
+"w": 1,
+"h": 1
+},
+{
+"position": 110,
+"rarity": "C",
+"type": "의류·생활용품",
+"w": 1,
+"h": 1
+}
+],
+"clues": [
+{
+"kind": "count",
+"value": 1,
+"rarity": "Z"
+},
+{
+"kind": "sum",
+"value": 423000,
+"type": "음향·영상 파일"
+},
+{
+"kind": "sum",
+"value": 10900,
+"rarity": "B"
+}
+],
+"highest": null,
+"revealedTypes": [
+"공업 물자",
+"보석 장신구",
+"의류·생활용품"
+],
+"visibleColumns": 12,
+"seat": "bourgeois"
+},
+"unused": [],
+"nexact": 5,
+"fork": {
+"ev": 3631911,
+"p10": 3308282,
+"p90": 4040045,
+"source": "本盘组合推演"
+},
+"gavel": {
+"ev": 3447525,
+"p10": 3172350,
+"p90": 3888100
+}
+},
+{
+"file": "160325_log.json",
+"true": 8884000,
+"trueN": 99,
+"est_low": 3528250,
+"est_high": 16668100,
+"input": {
+"items": [
+{
+"position": 0,
+"rarity": "S",
+"type": "음향·영상 파일",
+"w": 1,
+"h": 2
+},
+{
+"position": 2,
+"rarity": "A",
+"type": "공업 물자",
+"w": 3,
+"h": 2
+},
+{
+"position": 6,
+"rarity": "A",
+"type": "",
+"w": 1,
+"h": 1
+},
+{
+"position": 7,
+"rarity": "",
+"type": "전술 장비",
+"w": 2,
+"h": 1
+},
+{
+"position": 9,
+"rarity": "A",
+"type": "",
+"w": 1,
+"h": 2
+},
+{
+"position": 10,
+"rarity": "A",
+"type": "",
+"w": 1,
+"h": 1
+},
+{
+"position": 11,
+"rarity": "B",
+"type": "음향·영상 파일",
+"w": 1,
+"h": 2
+},
+{
+"position": 17,
+"rarity": "",
+"type": "전술 장비",
+"w": 2,
+"h": 1
+},
+{
+"position": 20,
+"rarity": "",
+"type": "전술 장비",
+"w": 1,
+"h": 1
+},
+{
+"position": 22,
+"rarity": "S",
+"type": "보석 장신구",
+"w": 1,
+"h": 2,
+"itemId": 163
+},
+{
+"position": 28,
+"rarity": "B",
+"type": "음향·영상 파일",
+"w": 2,
+"h": 2
+},
+{
+"position": 30,
+"rarity": "",
+"type": "전술 장비",
+"w": 1,
+"h": 2
+},
+{
+"position": 32,
+"rarity": "",
+"type": "전술 장비",
+"w": 2,
+"h": 1
+},
+{
+"position": 35,
+"rarity": "S",
+"type": "음향·영상 파일",
+"w": 1,
+"h": 1
+},
+{
+"position": 36,
+"rarity": "",
+"type": "전술 장비",
+"w": 1,
+"h": 2
+},
+{
+"position": 43,
+"rarity": "C",
+"type": "",
+"w": 2,
+"h": 1
+},
+{
+"position": 45,
+"rarity": "S",
+"type": "음향·영상 파일",
+"w": 2,
+"h": 2
+},
+{
+"position": 47,
+"rarity": "",
+"type": "전술 장비",
+"w": 1,
+"h": 1
+},
+{
+"position": 52,
+"rarity": "A",
+"type": "",
+"w": 3,
+"h": 3
+},
+{
+"position": 55,
+"rarity": "S",
+"type": "음향·영상 파일",
+"w": 2,
+"h": 3
+},
+{
+"position": 59,
+"rarity": "",
+"type": "전술 장비",
+"w": 1,
+"h": 2
+},
+{
+"position": 69,
+"rarity": "",
+"type": "전술 장비",
+"w": 1,
+"h": 2
+},
+{
+"position": 87,
+"rarity": "",
+"type": "전술 장비",
+"w": 2,
+"h": 1
+},
+{
+"position": 91,
+"rarity": "",
+"type": "전술 장비",
+"w": 1,
+"h": 1
+},
+{
+"position": 92,
+"rarity": "",
+"type": "전술 장비",
+"w": 2,
+"h": 1
+},
+{
+"position": 97,
+"rarity": "B",
+"type": "",
+"w": 2,
+"h": 1
+}
+],
+"clues": [
+{
+"kind": "avg",
+"value": 49836.36,
+"cells": 1
+}
+],
+"highest": null,
+"revealedTypes": [
+"공업 물자",
+"음향·영상 파일",
+"전술 장비"
+],
+"visibleColumns": 12,
+"seat": "bourgeois"
+},
+"unused": [],
+"nexact": 1,
+"fork": {
+"ev": 6252025,
+"p10": 5194060,
+"p90": 7686878,
+"source": "可行摆放粗估"
+},
+"gavel": {
+"ev": 6098386,
+"p10": 4598350,
+"p90": 8027900
+}
+},
+{
+"file": "160629_log.json",
+"true": 10916200,
+"trueN": 111,
+"est_low": 4326116,
+"est_high": 13411300,
+"input": {
+"items": [
+{
+"position": 2,
+"rarity": "",
+"type": "기념 소장"
+},
+{
+"position": 4,
+"rarity": "",
+"type": "전술 장비",
+"w": 3,
+"h": 2
+},
+{
+"position": 7,
+"rarity": "",
+"type": "전술 장비",
+"w": 1,
+"h": 2
+},
+{
+"position": 11,
+"rarity": "",
+"type": "전술 장비",
+"w": 1,
+"h": 2
+},
+{
+"position": 24,
+"rarity": "",
+"type": "의류·생활용품"
+},
+{
+"position": 27,
+"rarity": "S",
+"type": "보석 장신구",
+"w": 1,
+"h": 2,
+"itemId": 163
+},
+{
+"position": 31,
+"rarity": "B",
+"type": "보석 장신구",
+"w": 1,
+"h": 2
+},
+{
+"position": 35,
+"rarity": "S",
+"type": "보석 장신구",
+"w": 1,
+"h": 2
+},
+{
+"position": 46,
+"rarity": "A",
+"type": "보석 장신구",
+"w": 1,
+"h": 1
+},
+{
+"position": 59,
+"rarity": "A",
+"type": "공업 물자",
+"w": 1,
+"h": 1
+},
+{
+"position": 62,
+"rarity": "",
+"type": "전술 장비",
+"w": 3,
+"h": 2
+},
+{
+"position": 65,
+"rarity": "A",
+"type": "공업 물자",
+"w": 1,
+"h": 2
+},
+{
+"position": 71,
+"rarity": "C",
+"type": "공업 물자",
+"w": 1,
+"h": 1
+},
+{
+"position": 83,
+"rarity": "",
+"type": "전술 장비",
+"w": 1,
+"h": 1
+},
+{
+"position": 88,
+"rarity": "A",
+"type": "공업 물자",
+"w": 1,
+"h": 1
+},
+{
+"position": 89,
+"rarity": "S",
+"type": "음향·영상 파일",
+"w": 1,
+"h": 1
+},
+{
+"position": 92,
+"rarity": "S",
+"type": "보석 장신구",
+"w": 1,
+"h": 2
+},
+{
+"position": 93,
+"rarity": "A",
+"type": "공업 물자",
+"w": 2,
+"h": 2
+},
+{
+"position": 95,
+"rarity": "A",
+"type": "공업 물자",
+"w": 1,
+"h": 1
+},
+{
+"position": 96,
+"rarity": "",
+"type": "전술 장비",
+"w": 1,
+"h": 2
+},
+{
+"position": 97,
+"rarity": "A",
+"type": "공업 물자",
+"w": 1,
+"h": 1
+},
+{
+"position": 100,
+"rarity": "A",
+"type": "공업 물자",
+"w": 2,
+"h": 1
+},
+{
+"position": 102,
+"rarity": "S",
+"type": "음향·영상 파일",
+"w": 1,
+"h": 1
+},
+{
+"position": 103,
+"rarity": "",
+"type": "전술 장비",
+"w": 1,
+"h": 1
+},
+{
+"position": 107,
+"rarity": "A",
+"type": "보석 장신구",
+"w": 1,
+"h": 1
+},
+{
+"position": 109,
+"rarity": "A",
+"type": "공업 물자",
+"w": 2,
+"h": 1
+}
+],
+"clues": [
+{
+"kind": "avg",
+"value": 1300000.0,
+"rarity": "Z"
+},
+{
+"kind": "count",
+"value": 1,
+"rarity": "Z"
+},
+{
+"kind": "avg",
+"value": 357011.54,
+"cells": 2
+},
+{
+"kind": "avg",
+"value": 88358.33,
+"type": "보석 장신구"
+}
+],
+"highest": null,
+"revealedTypes": [
+"공업 물자",
+"보석 장신구",
+"음향·영상 파일",
+"전술 장비"
+],
+"visibleColumns": 12,
+"seat": "bourgeois"
+},
+"unused": [],
+"nexact": 1,
+"fork": {
+"ev": 10830608,
+"p10": 9774800,
+"p90": 12069380,
+"source": "可行摆放粗估"
+},
+"gavel": {
+"ev": 5259163,
+"p10": 4326116,
+"p90": 6716800
+}
+},
+{
+"file": "161206_log.json",
+"true": 8818100,
+"trueN": 116,
+"est_low": 1533729,
+"est_high": 11391450,
+"input": {
+"items": [
+{
+"position": 0,
+"rarity": "Z",
+"type": "기념 소장",
+"w": 2,
+"h": 2
+},
+{
+"position": 4,
+"rarity": "",
+"type": "기념 소장"
+},
+{
+"position": 7,
+"rarity": "C",
+"type": "공업 물자",
+"w": 3,
+"h": 2
+},
+{
+"position": 26,
+"rarity": "A",
+"type": "공업 물자",
+"w": 1,
+"h": 1
+},
+{
+"position": 27,
+"rarity": "",
+"type": "",
+"w": 1,
+"h": 1
+},
+{
+"position": 31,
+"rarity": "A",
+"type": "공업 물자",
+"w": 2,
+"h": 3
+},
+{
+"position": 34,
+"rarity": "A",
+"type": "기념 소장",
+"w": 1,
+"h": 2
+},
+{
+"position": 38,
+"rarity": "",
+"type": "",
+"w": 1,
+"h": 2
+},
+{
+"position": 57,
+"rarity": "A",
+"type": "의류·생활용품",
+"w": 1,
+"h": 1
+},
+{
+"position": 68,
+"rarity": "A",
+"type": "보석 장신구",
+"w": 1,
+"h": 2
+},
+{
+"position": 72,
+"rarity": "",
+"type": "",
+"w": 2,
+"h": 2
+},
+{
+"position": 86,
+"rarity": "C",
+"type": "보석 장신구",
+"w": 1,
+"h": 2
+},
+{
+"position": 107,
+"rarity": "C",
+"type": "공업 물자",
+"w": 1,
+"h": 1
+},
+{
+"position": 113,
+"rarity": "B",
+"type": "공업 물자",
+"w": 2,
+"h": 1
+},
+{
+"position": 115,
+"rarity": "C",
+"type": "보석 장신구",
+"w": 1,
+"h": 1
+}
+],
+"clues": [
+{
+"kind": "avg",
+"value": 96035.71,
+"rarity": "A"
+}
+],
+"highest": null,
+"revealedTypes": [
+"공업 물자",
+"보석 장신구"
+],
+"visibleColumns": 12,
+"seat": "bourgeois"
+},
+"unused": [],
+"nexact": 0,
+"fork": {
+"ev": 8357054,
+"p10": 6684100,
+"p90": 10343655,
+"source": "可行摆放粗估"
+},
+"gavel": {
+"ev": 5713094,
+"p10": 2820950,
+"p90": 9613850
+}
+},
+{
+"file": "161538_log.json",
+"true": 5257650,
+"trueN": 100,
+"est_low": 2965400,
+"est_high": 7599450,
+"input": {
+"items": [
+{
+"position": 0,
+"rarity": "A",
+"type": "의류·생활용품",
+"w": 3,
+"h": 3
+},
+{
+"position": 3,
+"rarity": "S",
+"type": "공업 물자"
+},
+{
+"position": 5,
+"rarity": "A",
+"type": "보석 장신구",
+"w": 2,
+"h": 1
+},
+{
+"position": 7,
+"rarity": "A",
+"type": "공업 물자"
+},
+{
+"position": 9,
+"rarity": "A",
+"type": "공업 물자"
+},
+{
+"position": 17,
+"rarity": "S",
+"type": "공업 물자"
+},
+{
+"position": 29,
+"rarity": "C",
+"type": "전술 장비"
+},
+{
+"position": 31,
+"rarity": "A",
+"type": "의류·생활용품",
+"w": 1,
+"h": 2
+},
+{
+"position": 32,
+"rarity": "B",
+"type": "보석 장신구",
+"w": 1,
+"h": 1
+},
+{
+"position": 36,
+"rarity": "A",
+"type": "의류·생활용품",
+"w": 1,
+"h": 1
+},
+{
+"position": 37,
+"rarity": "A",
+"type": "음향·영상 파일",
+"w": 2,
+"h": 1
+},
+{
+"position": 39,
+"rarity": "A",
+"type": "전술 장비",
+"w": 2,
+"h": 3
+},
+{
+"position": 41,
+"rarity": "S",
+"type": "음향·영상 파일",
+"w": 1,
+"h": 2
+},
+{
+"position": 42,
+"rarity": "A",
+"type": "음향·영상 파일",
+"w": 1,
+"h": 1
+},
+{
+"position": 44,
+"rarity": "S",
+"type": "기념 소장",
+"w": 4,
+"h": 3,
+"itemId": 53
+},
+{
+"position": 48,
+"rarity": "S",
+"type": "음향·영상 파일",
+"w": 1,
+"h": 1
+},
+{
+"position": 49,
+"rarity": "S",
+"type": "음향·영상 파일",
+"w": 1,
+"h": 1
+},
+{
+"position": 50,
+"rarity": "S",
+"type": "의류·생활용품",
+"w": 1,
+"h": 1
+},
+{
+"position": 54,
+"rarity": "B",
+"type": "",
+"w": 2,
+"h": 3
+},
+{
+"position": 60,
+"rarity": "A",
+"type": "의류·생활용품",
+"w": 3,
+"h": 3
+},
+{
+"position": 65,
+"rarity": "A",
+"type": "음향·영상 파일",
+"w": 1,
+"h": 1
+},
+{
+"position": 75,
+"rarity": "C",
+"type": "음향·영상 파일",
+"w": 3,
+"h": 2
+},
+{
+"position": 80,
+"rarity": "A",
+"type": "전술 장비",
+"w": 2,
+"h": 2
+},
+{
+"position": 82,
+"rarity": "",
+"type": "공업 물자",
+"w": 2,
+"h": 1
+},
+{
+"position": 90,
+"rarity": "A",
+"type": "공업 물자",
+"w": 1,
+"h": 1,
+"itemId": 101
+},
+{
+"position": 91,
+"rarity": "C",
+"type": "의류·생활용품",
+"w": 1,
+"h": 1
+},
+{
+"position": 94,
+"rarity": "A",
+"type": "공업 물자"
+},
+{
+"position": 96,
+"rarity": "",
+"type": "공업 물자",
+"w": 2,
+"h": 1
+},
+{
+"position": 98,
+"rarity": "A",
+"type": "공업 물자"
+}
+],
+"clues": [
+{
+"kind": "count",
+"value": 3,
+"rarity": "C"
+},
+{
+"kind": "sum",
+"value": 312500,
+"type": "전술 장비"
+},
+{
+"kind": "sum",
+"value": 1050000,
+"type": "기념 소장"
+}
+],
+"highest": null,
+"revealedTypes": [
+"보석 장신구",
+"음향·영상 파일",
+"의류·생활용품"
+],
+"visibleColumns": 12,
+"seat": "bourgeois"
+},
+"unused": [],
+"nexact": 2,
+"fork": {
+"ev": 4311960,
+"p10": 3672550,
+"p90": 5130550,
+"source": "可行摆放粗估"
+},
+"gavel": {
+"ev": 3655649,
+"p10": 3331450,
+"p90": 4018550
+}
+},
+{
+"file": "164046_log.json",
+"true": 3951400,
+"trueN": 105,
+"est_low": 3635450,
+"est_high": 7933850,
+"input": {
+"items": [
+{
+"position": 0,
+"rarity": "S",
+"type": "공업 물자",
+"w": 2,
+"h": 3
+},
+{
+"position": 2,
+"rarity": "C",
+"type": "공업 물자",
+"w": 1,
+"h": 1
+},
+{
+"position": 3,
+"rarity": "C",
+"type": "공업 물자",
+"w": 2,
+"h": 1
+},
+{
+"position": 5,
+"rarity": "C",
+"type": "의류·생활용품",
+"w": 1,
+"h": 1
+},
+{
+"position": 6,
+"rarity": "A",
+"type": "공업 물자",
+"w": 3,
+"h": 2
+},
+{
+"position": 9,
+"rarity": "S",
+"type": "공업 물자",
+"w": 2,
+"h": 3
+},
+{
+"position": 11,
+"rarity": "S",
+"type": "전술 장비"
+},
+{
+"position": 14,
+"rarity": "A",
+"type": "공업 물자",
+"w": 1,
+"h": 2,
+"itemId": 100
+},
+{
+"position": 15,
+"rarity": "C",
+"type": "보석 장신구",
+"w": 2,
+"h": 2
+},
+{
+"position": 17,
+"rarity": "C",
+"type": "공업 물자",
+"w": 1,
+"h": 1
+},
+{
+"position": 23,
+"rarity": "S",
+"type": "보석 장신구"
+},
+{
+"position": 29,
+"rarity": "A",
+"type": "보석 장신구"
+},
+{
+"position": 31,
+"rarity": "Z",
+"type": "기념 소장",
+"w": 2,
+"h": 3
+},
+{
+"position": 36,
+"rarity": "A",
+"type": "공업 물자",
+"w": 3,
+"h": 2
+},
+{
+"position": 39,
+"rarity": "A",
+"type": "공업 물자",
+"w": 2,
+"h": 3
+},
+{
+"position": 41,
+"rarity": "S",
+"type": ""
+},
+{
+"position": 42,
+"rarity": "A",
+"type": "공업 물자",
+"w": 1,
+"h": 1
+},
+{
+"position": 45,
+"rarity": "A",
+"type": "전술 장비",
+"w": 2,
+"h": 3
+},
+{
+"position": 53,
+"rarity": "C",
+"type": "공업 물자",
+"w": 1,
+"h": 1
+},
+{
+"position": 54,
+"rarity": "A",
+"type": "보석 장신구",
+"w": 1,
+"h": 2,
+"itemId": 225
+},
+{
+"position": 59,
+"rarity": "S",
+"type": "전술 장비",
+"w": 1,
+"h": 2
+},
+{
+"position": 60,
+"rarity": "",
+"type": "의류·생활용품",
+"w": 1,
+"h": 2
+},
+{
+"position": 61,
+"rarity": "S",
+"type": "의류·생활용품"
+},
+{
+"position": 65,
+"rarity": "A",
+"type": "보석 장신구"
+},
+{
+"position": 67,
+"rarity": "S",
+"type": "음향·영상 파일",
+"w": 1,
+"h": 2
+},
+{
+"position": 68,
+"rarity": "A",
+"type": "공업 물자",
+"w": 1,
+"h": 2
+},
+{
+"position": 74,
+"rarity": "A",
+"type": "공업 물자",
+"w": 2,
+"h": 3
+},
+{
+"position": 78,
+"rarity": "A",
+"type": "의류·생활용품",
+"w": 1,
+"h": 1,
+"itemId": 257
+},
+{
+"position": 81,
+"rarity": "C",
+"type": "보석 장신구"
+},
+{
+"position": 83,
+"rarity": "B",
+"type": "공업 물자",
+"w": 1,
+"h": 1
+},
+{
+"position": 84,
+"rarity": "B",
+"type": "공업 물자",
+"w": 2,
+"h": 2
+},
+{
+"position": 90,
+"rarity": "C",
+"type": "전술 장비"
+},
+{
+"position": 95,
+"rarity": "",
+"type": "의류·생활용품",
+"w": 1,
+"h": 1
+},
+{
+"position": 100,
+"rarity": "C",
+"type": "공업 물자",
+"w": 2,
+"h": 1
+}
+],
+"clues": [
+{
+"kind": "area",
+"value": 44,
+"rarity": "A"
+},
+{
+"kind": "avg",
+"value": 460000.0,
+"type": "음향·영상 파일"
+},
+{
+"kind": "count",
+"value": 8,
+"rarity": "S"
+},
+{
+"kind": "avg",
+"value": 184300.0,
+"type": "전술 장비"
+},
+{
+"kind": "avg",
+"value": 67946.88,
+"type": "공업 물자"
+}
+],
+"highest": null,
+"revealedTypes": [
+"공업 물자",
+"기념 소장",
+"음향·영상 파일"
+],
+"visibleColumns": 12,
+"seat": "bourgeois"
+},
+"unused": [],
+"nexact": 3,
+"fork": {
+"ev": 4178200,
+"p10": 4156300,
+"p90": 4178214,
+"source": "本盘组合推演"
+},
+"gavel": {
+"ev": 4207788,
+"p10": 3635450,
+"p90": 5099250
+}
+},
+{
+"file": "164603_log.json",
+"true": 4314500,
+"trueN": 91,
+"est_low": 2324350,
+"est_high": 6683700,
+"input": {
+"items": [
+{
+"position": 0,
+"rarity": "",
+"type": "보석 장신구",
+"w": 2,
+"h": 2
+},
+{
+"position": 5,
+"rarity": "Z",
+"type": "음향·영상 파일",
+"w": 3,
+"h": 4
+},
+{
+"position": 8,
+"rarity": "A",
+"type": "공업 물자",
+"w": 3,
+"h": 2
+},
+{
+"position": 11,
+"rarity": "A",
+"type": "전술 장비",
+"w": 1,
+"h": 2
+},
+{
+"position": 24,
+"rarity": "",
+"type": "보석 장신구",
+"w": 2,
+"h": 1
+},
+{
+"position": 32,
+"rarity": "A",
+"type": "의류·생활용품",
+"w": 1,
+"h": 2
+},
+{
+"position": 34,
+"rarity": "S",
+"type": "공업 물자",
+"w": 2,
+"h": 3
+},
+{
+"position": 36,
+"rarity": "A",
+"type": "전술 장비",
+"w": 1,
+"h": 1
+},
+{
+"position": 37,
+"rarity": "A",
+"type": "의류·생활용품",
+"w": 1,
+"h": 1
+},
+{
+"position": 38,
+"rarity": "S",
+"type": "음향·영상 파일",
+"w": 1,
+"h": 2
+},
+{
+"position": 39,
+"rarity": "S",
+"type": "의류·생활용품",
+"w": 2,
+"h": 1,
+"itemId": 178
+},
+{
+"position": 48,
+"rarity": "S",
+"type": "의류·생활용품",
+"w": 1,
+"h": 1,
+"itemId": 190
+},
+{
+"position": 49,
+"rarity": "B",
+"type": "전술 장비",
+"w": 1,
+"h": 1,
+"itemId": 298
+},
+{
+"position": 52,
+"rarity": "",
+"type": "보석 장신구",
+"w": 1,
+"h": 2
+},
+{
+"position": 56,
+"rarity": "B",
+"type": "공업 물자",
+"w": 2,
+"h": 3
+},
+{
+"position": 60,
+"rarity": "A",
+"type": "공업 물자",
+"w": 3,
+"h": 3
+},
+{
+"position": 63,
+"rarity": "",
+"type": "",
+"w": 1,
+"h": 2
+},
+{
+"position": 70,
+"rarity": "C",
+"type": "전술 장비",
+"w": 1,
+"h": 2
+},
+{
+"position": 71,
+"rarity": "B",
+"type": "전술 장비",
+"w": 1,
+"h": 1
+},
+{
+"position": 76,
+"rarity": "A",
+"type": "공업 물자",
+"w": 1,
+"h": 2
+},
+{
+"position": 83,
+"rarity": "A",
+"type": "공업 물자",
+"w": 1,
+"h": 1
+},
+{
+"position": 87,
+"rarity": "B",
+"type": "",
+"w": 1,
+"h": 1
+},
+{
+"position": 89,
+"rarity": "A",
+"type": "공업 물자",
+"w": 2,
+"h": 1
+}
+],
+"clues": [
+{
+"kind": "avg",
+"value": 78500.0,
+"cells": 6
+},
+{
+"kind": "area",
+"value": 33,
+"rarity": "A"
+},
+{
+"kind": "area",
+"value": 35,
+"rarity": "S"
+},
+{
+"kind": "sum",
+"value": 335500,
+"type": "공업 물자"
+}
+],
+"highest": null,
+"revealedTypes": [
+"공업 물자",
+"보석 장신구",
+"음향·영상 파일",
+"전술 장비"
+],
+"visibleColumns": 12,
+"seat": "bourgeois"
+},
+"unused": [],
+"nexact": 3,
+"fork": {
+"ev": 5256138,
+"p10": 3703308,
+"p90": 7164532,
+"source": "可行摆放粗估"
+},
+"gavel": {
+"ev": 4533157,
+"p10": 3114000,
+"p90": 6297500
+}
+},
+{
+"file": "165140_log.json",
+"true": 3393100,
+"trueN": 90,
+"est_low": 3140100,
+"est_high": 8431400,
+"input": {
+"items": [
+{
+"position": 0,
+"rarity": "",
+"type": "의류·생활용품",
+"w": 3,
+"h": 3
+},
+{
+"position": 3,
+"rarity": "",
+"type": "음향·영상 파일",
+"w": 1,
+"h": 2
+},
+{
+"position": 4,
+"rarity": "S",
+"type": "기념 소장",
+"w": 3,
+"h": 4,
+"itemId": 36
+},
+{
+"position": 7,
+"rarity": "S",
+"type": "기념 소장",
+"w": 3,
+"h": 4
+},
+{
+"position": 10,
+"rarity": "A",
+"type": "전술 장비",
+"w": 2,
+"h": 1
+},
+{
+"position": 22,
+"rarity": "",
+"type": "의류·생활용품",
+"w": 1,
+"h": 1
+},
+{
+"position": 23,
+"rarity": "",
+"type": "의류·생활용품",
+"w": 1,
+"h": 1
+},
+{
+"position": 27,
+"rarity": "",
+"type": "의류·생활용품",
+"w": 1,
+"h": 2
+},
+{
+"position": 34,
+"rarity": "",
+"type": "의류·생활용품",
+"w": 2,
+"h": 2
+},
+{
+"position": 36,
+"rarity": "B",
+"type": "공업 물자",
+"w": 2,
+"h": 2
+},
+{
+"position": 38,
+"rarity": "A",
+"type": "공업 물자",
+"w": 1,
+"h": 1
+},
+{
+"position": 50,
+"rarity": "Z",
+"type": "전술 장비",
+"w": 1,
+"h": 2
+},
+{
+"position": 51,
+"rarity": "",
+"type": "의류·생활용품",
+"w": 3,
+"h": 3
+},
+{
+"position": 54,
+"rarity": "S",
+"type": "전술 장비",
+"w": 2,
+"h": 2
+},
+{
+"position": 56,
+"rarity": "S",
+"type": "공업 물자",
+"w": 2,
+"h": 3
+},
+{
+"position": 58,
+"rarity": "B",
+"type": "전술 장비",
+"w": 1,
+"h": 2
+},
+{
+"position": 59,
+"rarity": "",
+"type": "의류·생활용품",
+"w": 1,
+"h": 1
+},
+{
+"position": 61,
+"rarity": "",
+"type": "의류·생활용품",
+"w": 1,
+"h": 1
+},
+{
+"position": 71,
+"rarity": "B",
+"type": "전술 장비",
+"w": 1,
+"h": 1
+},
+{
+"position": 73,
+"rarity": "",
+"type": "의류·생활용품",
+"w": 2,
+"h": 1
+},
+{
+"position": 78,
+"rarity": "",
+"type": "보석 장신구",
+"w": 2,
+"h": 1
+},
+{
+"position": 82,
+"rarity": "C",
+"type": "전술 장비",
+"w": 2,
+"h": 1
+},
+{
+"position": 84,
+"rarity": "C",
+"type": "공업 물자",
+"w": 1,
+"h": 1
+},
+{
+"position": 85,
+"rarity": "",
+"type": "의류·생활용품",
+"w": 1,
+"h": 1
+},
+{
+"position": 86,
+"rarity": "B",
+"type": "공업 물자",
+"w": 1,
+"h": 1
+},
+{
+"position": 89,
+"rarity": "",
+"type": "의류·생활용품",
+"w": 1,
+"h": 1
+}
+],
+"clues": [
+{
+"kind": "avg",
+"value": 551000.0,
+"rarity": "S"
+},
+{
+"kind": "avg",
+"value": 11660.0,
+"cells": 1
+},
+{
+"kind": "count",
+"value": 1,
+"rarity": "Z"
+},
+{
+"kind": "count",
+"value": 5,
+"rarity": "S"
+},
+{
+"kind": "area",
+"value": 2,
+"rarity": "Z"
+},
+{
+"kind": "sum",
+"value": 1550,
+"type": "음향·영상 파일"
+},
+{
+"kind": "area",
+"value": 8,
+"rarity": "A"
+}
+],
+"highest": null,
+"revealedTypes": [
+"공업 물자",
+"기념 소장",
+"의류·생활용품",
+"전술 장비"
+],
+"visibleColumns": 12,
+"seat": "bourgeois"
+},
+"unused": [],
+"nexact": 1,
+"fork": {
+"ev": 3394500,
+"p10": 3380060,
+"p90": 3394500,
+"source": "本盘组合推演"
+},
+"gavel": {
+"ev": 3758507,
+"p10": 3158650,
+"p90": 4538050
+}
+},
+{
+"file": "175941_log.json",
+"true": 4249050,
+"trueN": 96,
+"est_low": 3995350,
+"est_high": 12608500,
+"input": {
+"items": [
+{
+"position": 0,
+"rarity": "S",
+"type": "기념 소장",
+"w": 4,
+"h": 3
+},
+{
+"position": 4,
+"rarity": "A",
+"type": "의류·생활용품"
+},
+{
+"position": 5,
+"rarity": "B",
+"type": "전술 장비",
+"w": 1,
+"h": 2
+},
+{
+"position": 8,
+"rarity": "Z",
+"type": "음향·영상 파일",
+"w": 4,
+"h": 3
+},
+{
+"position": 18,
+"rarity": "A",
+"type": "기념 소장",
+"w": 2,
+"h": 2
+},
+{
+"position": 28,
+"rarity": "",
+"type": "보석 장신구"
+},
+{
+"position": 36,
+"rarity": "S",
+"type": "전술 장비",
+"w": 3,
+"h": 2
+},
+{
+"position": 39,
+"rarity": "",
+"type": "의류·생활용품",
+"w": 1,
+"h": 2
+},
+{
+"position": 42,
+"rarity": "S",
+"type": "공업 물자"
+},
+{
+"position": 44,
+"rarity": "S",
+"type": "기념 소장",
+"w": 4,
+"h": 3
+},
+{
+"position": 52,
+"rarity": "",
+"type": "보석 장신구",
+"w": 1,
+"h": 1
+},
+{
+"position": 53,
+"rarity": "A",
+"type": "기념 소장",
+"w": 1,
+"h": 2
+},
+{
+"position": 60,
+"rarity": "",
+"type": "의류·생활용품",
+"w": 3,
+"h": 3
+},
+{
+"position": 63,
+"rarity": "A",
+"type": "전술 장비",
+"w": 1,
+"h": 2
+},
+{
+"position": 64,
+"rarity": "A",
+"type": "음향·영상 파일",
+"w": 1,
+"h": 1
+},
+{
+"position": 76,
+"rarity": "",
+"type": "의류·생활용품",
+"w": 1,
+"h": 1
+},
+{
+"position": 77,
+"rarity": "",
+"type": "의류·생활용품",
+"w": 3,
+"h": 2
+},
+{
+"position": 80,
+"rarity": "B",
+"type": ""
+},
+{
+"position": 81,
+"rarity": "A",
+"type": "의류·생활용품"
+},
+{
+"position": 87,
+"rarity": "S",
+"type": "전술 장비",
+"w": 1,
+"h": 1
+},
+{
+"position": 88,
+"rarity": "",
+"type": "보석 장신구"
+}
+],
+"clues": [
+{
+"kind": "avg",
+"value": 382000.0,
+"rarity": "S"
+},
+{
+"kind": "count",
+"value": 1,
+"rarity": "Z"
+}
+],
+"highest": null,
+"revealedTypes": [
+"기념 소장",
+"음향·영상 파일",
+"전술 장비"
+],
+"visibleColumns": 12,
+"seat": "bourgeois"
+},
+"unused": [
+"随机1件最高品质藏品的占格数为12格，",
+"随机1件最高品质藏品的占格数为12格。"
+],
+"nexact": 0,
+"fork": {
+"ev": 5206775,
+"p10": 4546949,
+"p90": 5471986,
+"source": "本盘组合推演"
+},
+"gavel": {
+"ev": 4797732,
+"p10": 4215650,
+"p90": 5416850
+}
+},
+{
+"file": "181553_log.json",
+"true": 11939700,
+"trueN": 91,
+"est_low": 2712000,
+"est_high": 18392000,
+"input": {
+"items": [
+{
+"position": 0,
+"rarity": "S",
+"type": "보석 장신구",
+"w": 1,
+"h": 1
+},
+{
+"position": 1,
+"rarity": "A",
+"type": "",
+"w": 1,
+"h": 1
+},
+{
+"position": 2,
+"rarity": "",
+"type": "음향·영상 파일"
+},
+{
+"position": 4,
+"rarity": "A",
+"type": "보석 장신구",
+"w": 1,
+"h": 1
+},
+{
+"position": 5,
+"rarity": "Z",
+"type": "기념 소장",
+"w": 2,
+"h": 2
+},
+{
+"position": 7,
+"rarity": "",
+"type": "",
+"w": 3,
+"h": 3
+},
+{
+"position": 10,
+"rarity": "S",
+"type": "보석 장신구",
+"w": 1,
+"h": 2
+},
+{
+"position": 12,
+"rarity": "B",
+"type": "보석 장신구",
+"w": 2,
+"h": 1
+},
+{
+"position": 23,
+"rarity": "",
+"type": "음향·영상 파일"
+},
+{
+"position": 28,
+"rarity": "B",
+"type": "보석 장신구",
+"w": 2,
+"h": 2
+},
+{
+"position": 34,
+"rarity": "C",
+"type": "보석 장신구",
+"w": 1,
+"h": 2
+},
+{
+"position": 52,
+"rarity": "S",
+"type": ""
+},
+{
+"position": 58,
+"rarity": "",
+"type": "공업 물자",
+"w": 1,
+"h": 2
+},
+{
+"position": 63,
+"rarity": "A",
+"type": "의류·생활용품",
+"w": 1,
+"h": 2
+},
+{
+"position": 68,
+"rarity": "A",
+"type": "기념 소장",
+"w": 1,
+"h": 2
+},
+{
+"position": 69,
+"rarity": "A",
+"type": "기념 소장",
+"w": 1,
+"h": 2
+},
+{
+"position": 72,
+"rarity": "S",
+"type": "",
+"w": 2,
+"h": 2
+},
+{
+"position": 78,
+"rarity": "",
+"type": "공업 물자"
+},
+{
+"position": 79,
+"rarity": "C",
+"type": "보석 장신구",
+"w": 1,
+"h": 1
+},
+{
+"position": 82,
+"rarity": "A",
+"type": ""
+},
+{
+"position": 83,
+"rarity": "Z",
+"type": "의류·생활용품",
+"w": 1,
+"h": 1
+},
+{
+"position": 86,
+"rarity": "C",
+"type": "보석 장신구",
+"w": 1,
+"h": 1
+},
+{
+"position": 87,
+"rarity": "",
+"type": "공업 물자"
+},
+{
+"position": 89,
+"rarity": "C",
+"type": "의류·생활용품",
+"w": 1,
+"h": 1
+},
+{
+"position": 90,
+"rarity": "B",
+"type": "보석 장신구",
+"w": 1,
+"h": 1
+}
+],
+"clues": [
+{
+"kind": "area",
+"value": 38,
+"rarity": "S"
+},
+{
+"kind": "count",
+"value": 10,
+"rarity": "S"
+}
+],
+"highest": null,
+"revealedTypes": [
+"기념 소장",
+"보석 장신구",
+"의류·생활용품"
+],
+"visibleColumns": 12,
+"seat": "bourgeois"
+},
+"unused": [],
+"nexact": 0,
+"fork": {
+"ev": 8661232,
+"p10": 5772095,
+"p90": 11656975,
+"source": "可行摆放粗估"
+},
+"gavel": {
+"ev": 5916819,
+"p10": 4056700,
+"p90": 8208250
+}
+},
+{
+"file": "181942_log.json",
+"true": 7796700,
+"trueN": 107,
+"est_low": 4962817,
+"est_high": 11862300,
+"input": {
+"items": [
+{
+"position": 4,
+"rarity": "B",
+"type": "의류·생활용품",
+"w": 3,
+"h": 3
+},
+{
+"position": 7,
+"rarity": "S",
+"type": "전술 장비",
+"w": 3,
+"h": 2,
+"itemId": 136
+},
+{
+"position": 10,
+"rarity": "S",
+"type": "음향·영상 파일",
+"w": 2,
+"h": 2
+},
+{
+"position": 31,
+"rarity": "S",
+"type": "음향·영상 파일",
+"w": 2,
+"h": 3
+},
+{
+"position": 33,
+"rarity": "A",
+"type": "의류·생활용품",
+"w": 1,
+"h": 1
+},
+{
+"position": 35,
+"rarity": "B",
+"type": "의류·생활용품",
+"w": 1,
+"h": 1
+},
+{
+"position": 36,
+"rarity": "A",
+"type": "의류·생활용품",
+"w": 3,
+"h": 3
+},
+{
+"position": 40,
+"rarity": "S",
+"type": "음향·영상 파일",
+"w": 1,
+"h": 2
+},
+{
+"position": 45,
+"rarity": "A",
+"type": ""
+},
+{
+"position": 47,
+"rarity": "B",
+"type": "음향·영상 파일",
+"w": 1,
+"h": 2
+},
+{
+"position": 54,
+"rarity": "B",
+"type": "의류·생활용품",
+"w": 1,
+"h": 1
+},
+{
+"position": 64,
+"rarity": "S",
+"type": "기념 소장",
+"w": 3,
+"h": 4
+},
+{
+"position": 67,
+"rarity": "S",
+"type": "의류·생활용품",
+"w": 2,
+"h": 1
+},
+{
+"position": 69,
+"rarity": "S",
+"type": "공업 물자",
+"w": 2,
+"h": 3
+},
+{
+"position": 71,
+"rarity": "S",
+"type": "음향·영상 파일",
+"w": 1,
+"h": 1
+},
+{
+"position": 72,
+"rarity": "S",
+"type": "공업 물자",
+"w": 2,
+"h": 3
+},
+{
+"position": 74,
+"rarity": "A",
+"type": "",
+"w": 2,
+"h": 2
+},
+{
+"position": 79,
+"rarity": "S",
+"type": "공업 물자",
+"w": 2,
+"h": 3
+},
+{
+"position": 83,
+"rarity": "B",
+"type": "공업 물자",
+"w": 1,
+"h": 2
+},
+{
+"position": 98,
+"rarity": "S",
+"type": "음향·영상 파일",
+"w": 2,
+"h": 1
+}
+],
+"clues": [
+{
+"kind": "avg",
+"value": 53916.67,
+"rarity": "A"
+},
+{
+"kind": "count",
+"value": 1,
+"rarity": "Z"
+}
+],
+"highest": null,
+"revealedTypes": [
+"공업 물자",
+"음향·영상 파일",
+"의류·생활용품"
+],
+"visibleColumns": 12,
+"seat": "bourgeois"
+},
+"unused": [],
+"nexact": 1,
+"fork": {
+"ev": 8088393,
+"p10": 6956600,
+"p90": 8960535,
+"source": "可行摆放粗估"
+},
+"gavel": {
+"ev": 6840588,
+"p10": 5924500,
+"p90": 7664000
+}
+},
+{
+"file": "182327_log.json",
+"true": 4430750,
+"trueN": 109,
+"est_low": 864450,
+"est_high": 7663750,
+"input": {
+"items": [
+{
+"position": 0,
+"rarity": "A",
+"type": "전술 장비",
+"w": 2,
+"h": 3
+},
+{
+"position": 2,
+"rarity": "A",
+"type": "전술 장비",
+"w": 2,
+"h": 2
+},
+{
+"position": 5,
+"rarity": "A",
+"type": "전술 장비",
+"w": 2,
+"h": 3
+},
+{
+"position": 7,
+"rarity": "S",
+"type": "전술 장비",
+"w": 1,
+"h": 2
+},
+{
+"position": 26,
+"rarity": "S",
+"type": "공업 물자",
+"w": 2,
+"h": 3
+},
+{
+"position": 31,
+"rarity": "",
+"type": "",
+"w": 1,
+"h": 1
+},
+{
+"position": 40,
+"rarity": "A",
+"type": "공업 물자",
+"w": 1,
+"h": 2
+},
+{
+"position": 48,
+"rarity": "B",
+"type": "전술 장비",
+"w": 1,
+"h": 2
+},
+{
+"position": 49,
+"rarity": "",
+"type": "",
+"w": 1,
+"h": 1
+},
+{
+"position": 61,
+"rarity": "A",
+"type": "공업 물자",
+"w": 3,
+"h": 3
+},
+{
+"position": 65,
+"rarity": "A",
+"type": "공업 물자",
+"w": 2,
+"h": 1
+},
+{
+"position": 67,
+"rarity": "S",
+"type": "전술 장비",
+"w": 1,
+"h": 2
+},
+{
+"position": 76,
+"rarity": "B",
+"type": "공업 물자",
+"w": 2,
+"h": 3
+},
+{
+"position": 80,
+"rarity": "C",
+"type": "전술 장비",
+"w": 1,
+"h": 2
+},
+{
+"position": 93,
+"rarity": "C",
+"type": "공업 물자",
+"w": 1,
+"h": 1
+},
+{
+"position": 94,
+"rarity": "",
+"type": "",
+"w": 2,
+"h": 1
+},
+{
+"position": 96,
+"rarity": "B",
+"type": "전술 장비",
+"w": 1,
+"h": 1
+},
+{
+"position": 97,
+"rarity": "C",
+"type": "전술 장비",
+"w": 2,
+"h": 1
+},
+{
+"position": 99,
+"rarity": "B",
+"type": "전술 장비",
+"w": 1,
+"h": 1
+},
+{
+"position": 103,
+"rarity": "C",
+"type": "공업 물자",
+"w": 1,
+"h": 1
+},
+{
+"position": 107,
+"rarity": "C",
+"type": "공업 물자",
+"w": 1,
+"h": 1
+}
+],
+"clues": [
+{
+"kind": "avg",
+"value": 51381.25,
+"type": "공업 물자"
+}
+],
+"highest": null,
+"revealedTypes": [],
+"visibleColumns": 12,
+"seat": "bourgeois"
+},
+"unused": [],
+"nexact": 0,
+"fork": {
+"ev": 4757809,
+"p10": 3591400,
+"p90": 5835200,
+"source": "本盘组合推演"
+},
+"gavel": {
+"ev": 3607006,
+"p10": 1678000,
+"p90": 6117350
+}
+},
+{
+"file": "202424_log.json",
+"true": 3600900,
+"trueN": 95,
+"est_low": 1337350,
+"est_high": 3740850,
+"input": {
+"items": [
+{
+"position": 0,
+"rarity": "C",
+"type": "의류·생활용품",
+"w": 3,
+"h": 3
+},
+{
+"position": 3,
+"rarity": "S",
+"type": "전술 장비",
+"w": 1,
+"h": 1
+},
+{
+"position": 4,
+"rarity": "B",
+"type": "공업 물자",
+"w": 2,
+"h": 2
+},
+{
+"position": 6,
+"rarity": "A",
+"type": "전술 장비",
+"w": 2,
+"h": 2
+},
+{
+"position": 15,
+"rarity": "A",
+"type": "공업 물자",
+"w": 1,
+"h": 1
+},
+{
+"position": 20,
+"rarity": "A",
+"type": "공업 물자",
+"w": 2,
+"h": 2
+},
+{
+"position": 22,
+"rarity": "A",
+"type": "의류·생활용품",
+"w": 1,
+"h": 2
+},
+{
+"position": 27,
+"rarity": "C",
+"type": "의류·생활용품",
+"w": 1,
+"h": 2
+},
+{
+"position": 28,
+"rarity": "S",
+"type": "기념 소장",
+"w": 3,
+"h": 3,
+"itemId": 66
+},
+{
+"position": 35,
+"rarity": "A",
+"type": "의류·생활용품",
+"w": 1,
+"h": 2
+},
+{
+"position": 38,
+"rarity": "S",
+"type": "전술 장비",
+"w": 1,
+"h": 2
+},
+{
+"position": 43,
+"rarity": "C",
+"type": "의류·생활용품",
+"w": 3,
+"h": 3
+},
+{
+"position": 46,
+"rarity": "S",
+"type": "전술 장비",
+"w": 1,
+"h": 1
+},
+{
+"position": 61,
+"rarity": "C",
+"type": "의류·생활용품",
+"w": 3,
+"h": 3
+},
+{
+"position": 64,
+"rarity": "S",
+"type": "공업 물자",
+"w": 2,
+"h": 3
+},
+{
+"position": 66,
+"rarity": "A",
+"type": "전술 장비",
+"w": 1,
+"h": 2
+},
+{
+"position": 79,
+"rarity": "A",
+"type": "의류·생활용품",
+"w": 2,
+"h": 2
+},
+{
+"position": 81,
+"rarity": "A",
+"type": "공업 물자",
+"w": 1,
+"h": 1
+},
+{
+"position": 84,
+"rarity": "S",
+"type": "전술 장비",
+"w": 1,
+"h": 1
+},
+{
+"position": 94,
+"rarity": "C",
+"type": "공업 물자",
+"w": 1,
+"h": 1
+}
+],
+"clues": [
+{
+"kind": "avg",
+"value": 340000.0,
+"type": "기념 소장"
+}
+],
+"highest": null,
+"revealedTypes": [],
+"visibleColumns": 12,
+"seat": "bourgeois"
+},
+"unused": [],
+"nexact": 1,
+"fork": {
+"ev": 3464783,
+"p10": 2532340,
+"p90": 4588532,
+"source": "本盘组合推演"
+},
+"gavel": {
+"ev": 2977883,
+"p10": 2019500,
+"p90": 4361650
+}
+},
+{
+"file": "202755_log.json",
+"true": 7838850,
+"trueN": 95,
+"est_low": 1513650,
+"est_high": 5660900,
+"input": {
+"items": [
+{
+"position": 5,
+"rarity": "S",
+"type": "의류·생활용품",
+"w": 2,
+"h": 2
+},
+{
+"position": 10,
+"rarity": "B",
+"type": "의류·생활용품",
+"w": 1,
+"h": 1
+},
+{
+"position": 12,
+"rarity": "A",
+"type": "보석 장신구",
+"w": 1,
+"h": 1
+},
+{
+"position": 16,
+"rarity": "C",
+"type": "보석 장신구",
+"w": 1,
+"h": 2
+},
+{
+"position": 36,
+"rarity": "C",
+"type": "보석 장신구",
+"w": 1,
+"h": 1
+},
+{
+"position": 44,
+"rarity": "C",
+"type": "의류·생활용품",
+"w": 1,
+"h": 2
+},
+{
+"position": 47,
+"rarity": "S",
+"type": "보석 장신구",
+"w": 1,
+"h": 1
+},
+{
+"position": 48,
+"rarity": "S",
+"type": "의류·생활용품",
+"w": 2,
+"h": 1
+},
+{
+"position": 57,
+"rarity": "A",
+"type": "보석 장신구",
+"w": 2,
+"h": 2
+},
+{
+"position": 59,
+"rarity": "Z",
+"type": "의류·생활용품",
+"w": 1,
+"h": 1
+},
+{
+"position": 68,
+"rarity": "S",
+"type": "보석 장신구",
+"w": 1,
+"h": 1
+},
+{
+"position": 71,
+"rarity": "A",
+"type": "보석 장신구",
+"w": 1,
+"h": 1
+},
+{
+"position": 74,
+"rarity": "A",
+"type": "보석 장신구",
+"w": 2,
+"h": 2
+},
+{
+"position": 80,
+"rarity": "A",
+"type": "의류·생활용품",
+"w": 1,
+"h": 2
+},
+{
+"position": 81,
+"rarity": "C",
+"type": "보석 장신구",
+"w": 1,
+"h": 1
+},
+{
+"position": 83,
+"rarity": "B",
+"type": "의류·생활용품",
+"w": 1,
+"h": 1
+},
+{
+"position": 89,
+"rarity": "C",
+"type": "보석 장신구",
+"w": 1,
+"h": 1
+},
+{
+"position": 90,
+"rarity": "B",
+"type": "보석 장신구",
+"w": 1,
+"h": 1
+},
+{
+"position": 91,
+"rarity": "C",
+"type": "의류·생활용품",
+"w": 1,
+"h": 1
+},
+{
+"position": 93,
+"rarity": "B",
+"type": "보석 장신구",
+"w": 1,
+"h": 1
+},
+{
+"position": 94,
+"rarity": "C",
+"type": "보석 장신구",
+"w": 1,
+"h": 1
+}
+],
+"clues": [
+{
+"kind": "avg",
+"value": 89750.0,
+"cells": 4
+},
+{
+"kind": "sum",
+"value": 1114200,
+"type": "의류·생활용품"
+}
+],
+"highest": null,
+"revealedTypes": [],
+"visibleColumns": 12,
+"seat": "bourgeois"
+},
+"unused": [],
+"nexact": 0,
+"fork": {
+"ev": 6082544,
+"p10": 4181417,
+"p90": 7731405,
+"source": "本盘组合推演"
+},
+"gavel": {
+"ev": 4040053,
+"p10": 2171700,
+"p90": 6762150
+}
+},
+{
+"file": "203031_log.json",
+"true": 4402200,
+"trueN": 95,
+"est_low": 3253100,
+"est_high": 9756100,
+"input": {
+"items": [
+{
+"position": 0,
+"rarity": "S",
+"type": "전술 장비",
+"w": 3,
+"h": 2
+},
+{
+"position": 3,
+"rarity": "Z",
+"type": "기념 소장",
+"w": 2,
+"h": 2
+},
+{
+"position": 5,
+"rarity": "B",
+"type": "전술 장비",
+"w": 3,
+"h": 2
+},
+{
+"position": 8,
+"rarity": "S",
+"type": "기념 소장",
+"w": 2,
+"h": 1
+},
+{
+"position": 10,
+"rarity": "C",
+"type": ""
+},
+{
+"position": 11,
+"rarity": "A",
+"type": "의류·생활용품",
+"w": 1,
+"h": 2
+},
+{
+"position": 20,
+"rarity": "C",
+"type": "보석 장신구",
+"w": 1,
+"h": 1
+},
+{
+"position": 21,
+"rarity": "C",
+"type": "전술 장비",
+"w": 1,
+"h": 2
+},
+{
+"position": 24,
+"rarity": "Z",
+"type": "전술 장비",
+"w": 3,
+"h": 2,
+"itemId": 65
+},
+{
+"position": 30,
+"rarity": "S",
+"type": "기념 소장",
+"w": 2,
+"h": 1
+},
+{
+"position": 32,
+"rarity": "A",
+"type": "보석 장신구",
+"w": 1,
+"h": 1
+},
+{
+"position": 34,
+"rarity": "S",
+"type": "보석 장신구",
+"w": 1,
+"h": 2
+},
+{
+"position": 35,
+"rarity": "A",
+"type": "보석 장신구",
+"w": 1,
+"h": 2
+},
+{
+"position": 42,
+"rarity": "C",
+"type": "보석 장신구",
+"w": 1,
+"h": 2
+},
+{
+"position": 43,
+"rarity": "A",
+"type": "전술 장비",
+"w": 1,
+"h": 2
+},
+{
+"position": 44,
+"rarity": "A",
+"type": "전술 장비",
+"w": 2,
+"h": 3
+},
+{
+"position": 48,
+"rarity": "B",
+"type": "전술 장비",
+"w": 3,
+"h": 2
+},
+{
+"position": 58,
+"rarity": "A",
+"type": "의류·생활용품",
+"w": 2,
+"h": 2
+},
+{
+"position": 64,
+"rarity": "A",
+"type": "전술 장비",
+"w": 2,
+"h": 2
+},
+{
+"position": 66,
+"rarity": "C",
+"type": "보석 장신구",
+"w": 1,
+"h": 1
+},
+{
+"position": 72,
+"rarity": "",
+"type": "",
+"w": 3,
+"h": 2
+},
+{
+"position": 78,
+"rarity": "Z",
+"type": "전술 장비",
+"w": 1,
+"h": 2
+},
+{
+"position": 82,
+"rarity": "A",
+"type": "공업 물자",
+"w": 2,
+"h": 1
+},
+{
+"position": 87,
+"rarity": "A",
+"type": "전술 장비",
+"w": 1,
+"h": 1
+},
+{
+"position": 91,
+"rarity": "A",
+"type": "보석 장신구",
+"w": 2,
+"h": 1
+},
+{
+"position": 93,
+"rarity": "A",
+"type": "의류·생활용품",
+"w": 2,
+"h": 1
+}
+],
+"clues": [
+{
+"kind": "avg",
+"value": 164600.0,
+"type": "공업 물자"
+},
+{
+"kind": "sum",
+"value": 40500,
+"rarity": "B"
+},
+{
+"kind": "count",
+"value": 3,
+"rarity": "Z"
+},
+{
+"kind": "avg",
+"value": 19375.0,
+"cells": 1
+}
+],
+"highest": null,
+"revealedTypes": [
+"기념 소장",
+"보석 장신구",
+"전술 장비"
+],
+"visibleColumns": 12,
+"seat": "bourgeois"
+},
+"unused": [
+"显示所有C级藏品的轮廓。6,000购买",
+"随机选择1种品类，显示所选品类全部藏品的品质。6,000购买"
+],
+"nexact": 1,
+"fork": {
+"ev": 5026064,
+"p10": 4501880,
+"p90": 5765530,
+"source": "可行摆放粗估"
+},
+"gavel": {
+"ev": 4220388,
+"p10": 3462500,
+"p90": 5121300
+}
+}
+]

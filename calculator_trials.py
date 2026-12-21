@@ -577,21 +577,31 @@ class SubtotalSampler:
         return mass
 
 
-def board_profiles(edges,area_limits,count,rng,widths=None):
+def board_profiles(edges,area_limits,count,rng,widths=None,*,area_hint=None):
     """Draw fresh left-packed row ends starting at this board's rightmost sightings."""
     edges=np.asarray(edges,dtype=int)
     caps=np.full_like(edges,12) if widths is None else np.asarray(widths,dtype=int)
-    if caps.shape!=edges.shape or np.any(edges>caps):return np.empty((0,len(edges)),int)
+    def empty():
+        profiles = np.empty((0,len(edges)),int)
+        return profiles if area_hint is None else (profiles, np.empty(0))
+    if caps.shape!=edges.shape or np.any(edges>caps):return empty()
     capacity=int(caps.sum())
     lower=max(sum(edges),int(np.ceil(area_limits[0])))
     upper=min(capacity,int(np.floor(area_limits[1])))
-    if lower>upper:return np.empty((0,len(edges)),int)
+    if lower>upper:return empty()
     areas=np.arange(max(1,lower),upper+1)
-    if not len(areas):return np.empty((0,len(edges)),int)
+    if not len(areas):return empty()
     # Keep sparser feasible boards in the prior, including those forced by clues.
     excess=np.maximum(0,capacity-areas-DEFAULT_EMPTY_CELLS)/12
     prior=1/(1+excess**2)
-    targets=rng.choice(areas,count,p=prior/prior.sum())
+    proposal = prior/prior.sum()
+    if area_hint is not None:
+        # Few remaining items rarely fill a nearly empty board. Propose
+        # smaller footprints more often, retaining the full feasible tail.
+        center, spread = area_hint
+        local = np.exp(-.5*((areas-np.clip(center,lower,upper))/spread)**2)
+        proposal = .2*proposal + .8*local/local.sum()
+    targets=rng.choice(areas,count,p=proposal)
     # A row can grow only at its right edge. Vary the order of row extensions
     # around the game's upper-left packing tendency, without copying another lot.
     columns=np.arange(12)
@@ -603,6 +613,9 @@ def board_profiles(edges,area_limits,count,rng,widths=None):
         order=np.argsort(row_priority[:,y]+slope*(x-edges[y]),axis=1)
         simulations,positions=np.nonzero(np.arange(len(y))<(targets-edges.sum())[:,None])
         np.add.at(profiles,(simulations,y[order[simulations,positions]]),1)
+    if area_hint is not None:
+        correction = prior/prior.sum()/proposal
+        return profiles, correction[targets-lower]
     return profiles
 
 
@@ -660,8 +673,12 @@ def counted_price_trials(anchors,pools,hidden,facts,rows,missing,area_limits,wei
     return np.asarray(v),np.asarray(m)
 
 
-def partial_trials(anchors,pools,hidden_pool,facts,profiles,item_weights,room_counts,*,conditional=False,seed=43081,board_only=False,subtotals=False,control=None,on_first=None,adjust_red=False,domain=None,history=()):
+def partial_trials(anchors,pools,hidden_pool,facts,profiles,item_weights,room_counts,*,conditional=False,seed=43081,board_only=False,subtotals=False,control=None,on_first=None,adjust_red=False,domain=None,history=(),rejections=None):
     """Propose occupied row ends, complete the board and sample items within each footprint."""
+    def reject(stage):
+        if rejections is not None:
+            rejections[stage] = rejections.get(stage, 0) + 1
+
     rng=np.random.default_rng(seed)
     geometry=Random(seed)
     rows=profiles.shape[1]
@@ -788,19 +805,25 @@ def partial_trials(anchors,pools,hidden_pool,facts,profiles,item_weights,room_co
             choices=[i for i,w in enumerate(widths) if (w<caps[i] if grow else w>minimum[i])]
             if not choices:break
             widths[geometry.choice(choices)]+=1 if grow else -1
-        if sum(widths)!=target:continue
+        if sum(widths)!=target:
+            reject('area')
+            continue
         board=row_mask(widths)
         layout_mass*=bottom_empty_weight(board,history)
         free=board^fixed
         slots=list(pools)
         for i in unknown:
             fits=[p for p in placements[i] if p[0]&free==p[0]]
-            if not fits:break
+            if not fits:
+                reject('profile')
+                break
             mask,slots[i],_=geometry.choices(fits,weights=[p[2] for p in fits])[0]
             free^=mask
         else:
             need_peak=bool(peak) and not any(can_witness(g) for g in slots)
-            if need_peak and not witness_space(free):continue
+            if need_peak and not witness_space(free):
+                reject('profile')
+                continue
             batch_lo,batch_hi=n_min,n_max
             if board_only and room_counts:
                 # Forced footprints and the occupied area bound the number of
@@ -822,11 +845,11 @@ def partial_trials(anchors,pools,hidden_pool,facts,profiles,item_weights,room_co
                     area_bounds.append((max(certain_a[g],amin),amax))
                 area_floor=sum(a for a,_ in area_bounds)
                 if area_floor>target:continue
-                caps=[min(hi,min(area_bounds[g][1],target-area_floor+area_bounds[g][0])-certain_a[g]+certain_n[g])
+                count_caps=[min(hi,min(area_bounds[g][1],target-area_floor+area_bounds[g][0])-certain_a[g]+certain_n[g])
                       for g,(_,hi) in enumerate(count_bounds)]
-                if any(lo>hi for (lo,_),hi in zip(count_bounds,caps)):continue
+                if any(lo>hi for (lo,_),hi in zip(count_bounds,count_caps)):continue
                 batch_lo=max(batch_lo,sum(lo for lo,_ in count_bounds))
-                batch_hi=min(batch_hi,sum(caps))
+                batch_hi=min(batch_hi,sum(count_caps))
             guide=conditional and bool(free) and (batch_hi==batch_lo or board_only and (batch_hi<len(slots)+free.bit_count() or batch_lo>len(slots)+1))
             if guide:
                 try:
@@ -834,7 +857,9 @@ def partial_trials(anchors,pools,hidden_pool,facts,profiles,item_weights,room_co
                 except OverflowError:
                     # The unguided proposal still has the original catalog law.
                     guide=False
-                if not layout_mass:continue
+                if not layout_mass:
+                    reject('count')
+                    continue
             while free and len(slots)<batch_hi:
                 fits=hidden_fits(free)
                 if can_fill_singles and len(slots)+free.bit_count()<=batch_hi and len(slots)+1>=batch_lo:guide=False
@@ -862,13 +887,17 @@ def partial_trials(anchors,pools,hidden_pool,facts,profiles,item_weights,room_co
                 else:mask,group,_=geometry.choices(fits,weights=probabilities)[0]
                 if need_peak and can_witness(group):need_peak=False
                 slots.append(group);free^=mask
-            if free or not batch_lo<=len(slots)<=batch_hi:continue
+            if free or not batch_lo<=len(slots)<=batch_hi:
+                reject('count')
+                continue
             # Exact conditioning on revealed maxima: restrict identities, keep
             # the layout prior and carry P(all allowed | layout) as mass.
             cap_mass=1.
             if experimental:
                 slots,cap_mass=truncate_slots(slots,capped,item_weights)
-                if not cap_mass:continue
+                if not cap_mass:
+                    reject('identity')
+                    continue
                 layout_mass*=cap_mass
                 for group in slots:
                     if conditional and group not in cdfs:
@@ -890,7 +919,9 @@ def partial_trials(anchors,pools,hidden_pool,facts,profiles,item_weights,room_co
                         first.append(remaining*p);remaining*=1-p
                     chance=np.prod([part[3] for part in parts])*sum(first)
                     if chance>0:branches.append((parts,first,chance))
-                if not branches:continue
+                if not branches:
+                    reject('identity')
+                    continue
                 odds=[b[2] for b in branches]
                 parts,first,_=geometry.choices(branches,weights=odds)[0]
                 selected=geometry.choices(range(len(slots)),weights=first)[0]
@@ -903,7 +934,9 @@ def partial_trials(anchors,pools,hidden_pool,facts,profiles,item_weights,room_co
                         if solver:solver.register(group)
             if conditional:
                 pair=matched_picks(slots,cdfs,features,targets,rng,1024,per_layout)
-                if pair is None:continue
+                if pair is None:
+                    reject('clue')
+                    continue
                 picks,mass=pair
                 if solver:mass*=solver.draw(picks,slots,rng)
                 # Each layout is one proposal even when the number of
@@ -919,7 +952,9 @@ def partial_trials(anchors,pools,hidden_pool,facts,profiles,item_weights,room_co
             for g,(lo,hi) in zip((3,4),room_counts):
                 n=(GRADE[picks]==g).sum(axis=0)
                 valid &= (n>=lo)&(n<=hi)
-            if valid.any():
+            if not valid.any():
+                reject('identity' if not np.any(mass>0) else 'compatibility')
+            else:
                 if adjust_red:
                     reds=(GRADE[picks[:,valid]]==4).sum(axis=0)
                     red_counts.extend(reds)

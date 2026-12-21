@@ -165,8 +165,6 @@ def initial_hit(state):
     if state.entry not in ROOMS:return None
     point=quick_board_value(state)
     if point is None:return None
-    if state.reference and (limits[0]>state.reference[1] or
-                            limits[1] is not None and limits[1]<state.reference[0]):return None
     return board_hit_estimate(limits,state.reference,mean=point)
 
 
@@ -1336,11 +1334,16 @@ class Calculator:
         settings_only=r.get('_settings_only',False)
         manual_cells=self.manual_cells
         reference=r.get('reference')
-        stable_reference=reference if reference and reference==self.previous_reference else None
-        if not settings_only:self.previous_reference=reference
-        if stable_reference and stage=='最终拍卖' and stable_reference!=s.ref:
-            s.ref=stable_reference
-            self.final_settings=None
+        # Observe once per capture, even when a cached final view is reused.
+        if not settings_only:
+            previous=self.previous_reference
+            # The advisory upper endpoint can change while a lower correction persists.
+            correcting=bool(reference and s.ref and reference[0]<s.ref[0])
+            stable_reference=reference if reference and previous and (
+                reference==previous or correcting and reference[0]==previous[0]) else None
+            self.previous_reference=reference
+            if s.observe_reference(stable_reference) and stage=='最终拍卖':
+                self.final_settings=None
         if stage=='最终拍卖':
             self.final_controls=r.get('final',{})
             if self.best_board:self.final_board=self.best_board
@@ -1380,7 +1383,7 @@ class Calculator:
         rejected=len(raw_marks)-len(marks) if marks is not None else 0
         r=dict(r,rows=height,marks=marks)
         if rejected:r['board_complete']=False
-        clean=dict(r,manual_roles=[self.own_role,'','',''],reference=stable_reference,early_role='',offers=[],
+        clean=dict(r,manual_roles=[self.own_role,'','',''],early_role='',offers=[],
                    stats=[f for f in r.get('stats',[]) if f.get('owner','1P') in ('1P','公共')])
         if checked_record:
             # A record has no visible acquisition round unless corroborated live.
@@ -1389,6 +1392,7 @@ class Calculator:
         previous_notice=s.read_notice
         previous_stats=dict(s.stats)
         self.evidence.observe_shop_replacement(r,r.get('turn') or s.turn or None)
+        clean.pop('reference',None)  # Already observed before the final-view cache.
         s.ingest(clean,restart=False)
         if s.rows:self.board_memory=[m for m in self.board_memory if fits_board(m,s.rows)]
         fresh=s.marks if marks is not None and marks==previous else stable_tiles(previous,marks)
@@ -1814,6 +1818,8 @@ class Calculator:
             floors,widths=packing_footprint(packing_state)
             if applied and pairs:pairs=grid_totals(forecast_state)
             quick=quick_estimate if applied or not conditional else None
+            grouped=bool(result and result.rough_mean is not None and not pairs)
+            if grouped:quick=result.rough_mean
             if selected is not None and (rejected_choice or result and result.default_overruled):
                 red_info=f'手选 {selected} 红与已知线索冲突，采用盘面结果'
             elif known_red is not None:red_info=f'盘面已确定 {known_red} 红'
@@ -1830,12 +1836,6 @@ class Calculator:
                     self.failed_board_states.add(state)
                     self.retry_records=True
                 caption,interval='已读线索冲突',None
-            if result and interval and state.reference:
-                low=max(interval[0],state.reference[0])
-                high=min(interval[1],state.reference[1]) if interval[1] is not None else state.reference[1]
-                if low<=high:
-                    interval=(low,high)
-                    caption='按游戏参考暂估'
             display_caption='藏品总值' if caption=='线索已确定' else '预计藏品总值'
             if caption=='已算组合范围':
                 display_caption='本盘可行组合示例' if interval[0]==interval[1] else '本盘已算组合的总值范围'
@@ -1856,17 +1856,22 @@ class Calculator:
                 display_caption='游戏参考范围' if interval==tuple(s.ref or ()) else '盘面与游戏参考范围'
             main_amount=span(interval)
             if sampled:
-                if sampled.reliability_source=='可行摆放粗估':
-                    evidence+=f'\n{result.layouts} 种可行分组等权粗估，组内按候选价值抽样'
-                else:
-                    evidence+=f'\n{result.layouts} 次摆放产生 {result.draws:,} 个符合本盘线索的总价结果'
+                evidence+=f'\n{result.layouts} 次摆放产生 {result.draws:,} 个符合本盘线索的总价结果'
                 if result.mcse is not None and result.layout_ess is not None:
                     evidence+=f'\n抽样标准误 ±{round(result.mcse):,}，有效摆放 {result.layout_ess:.1f}'
                     if result.layout_ess<8:evidence+='\n有效摆放少，输入的小变化也可能明显移动估值'
             elif quick is not None and caption!='已读线索冲突':
                 display_caption='本盘快速估值'
                 main_amount=f'{quick:,}'
-                evidence+='\n按汇总线索暂估，尚未验证完整摆放'
+                if grouped:
+                    display_caption='Rough estimate'
+                    evidence+='\nFeasible groups only. No hit probability.'
+                else:
+                    evidence+='\n按汇总线索暂估，尚未验证完整摆放'
+            if result and result.temper:
+                evidence+='\nFlatter catalog prior (level 1)'
+            if result and result.warning and not pairs:
+                evidence+='\nSampling limited by '+result.warning
             if pairs and caption!='已读线索冲突':
                 display_caption='全箱格均价 · 候选总价' if len(pairs)>1 else '全箱格均价 · 总价已确定'
                 if len(pairs)<=3:main_amount=' / '.join(f'{v:,}' for _,v in pairs)
@@ -1885,9 +1890,6 @@ class Calculator:
                 support=((int(result.samples[0].min()),int(result.samples[0].max())) if sampled else (int(grid_values[0]),int(grid_values[-1])) if grid_values is not None
                          else hit.support if hit else interval)
                 hit=BoardHit(distribution.mean,support,distribution.reliability_pct,distribution.reliability_source)
-            rough_conflict=bool(state.reference and hit and not distribution and not pairs and
-                                caption!='线索已确定' and
-                                (hit.support[0]>state.reference[1] or hit.support[1]<state.reference[0]))
             if quick is not None and not distribution and not pairs and hit and hit.mean!=quick:
                 display_caption='参考区间中点'
                 main_amount=f'{hit.mean:,}'
@@ -1940,16 +1942,9 @@ class Calculator:
             elif hit and not distribution:
                 self.forecast=(hit.support,hit.mean)
                 if forecast_available:center=hit.mean
-            if rough_conflict:
-                display_caption='游戏参考范围'
-                main_amount=span(state.reference)
-                evidence+='\n粗估与游戏参考范围冲突'
-                self.forecast=None
-                self.operator.board_hit=hit=None
-                forecast_available=False
             if stage=='最终拍卖':
                 quote_interval,quote_caption=(interval,caption) if forecast_available else (limits,'仅按已证下限')
-                self.final_quote_basis=(None if rough_conflict else quote_interval,caption if caption=='已读线索冲突' else quote_caption,center)
+                self.final_quote_basis=(quote_interval,caption if caption=='已读线索冲突' else quote_caption,center)
             allow_located=not pairs and state.turn<2
             occupancy=space_estimate(state,allow_located) if caption!='已读线索冲突' else None
             space_text=''
@@ -2095,7 +2090,7 @@ class Calculator:
             if grade_conflict:
                 cap,observed_grade=grade_conflict
                 risk=f'Highest-grade clue caps the lot at {cap}. The board shows a stable {observed_grade}-grade item.'
-            if caption=='已读线索冲突' or reference_conflict or rough_conflict or '冲突' in red_info:
+            if caption=='已读线索冲突' or reference_conflict or '冲突' in red_info:
                 risk='\n'.join(filter(None,(REVIEW_CLUES,risk)))
             view=Display(status,role,display_caption,main_amount,evidence,cards,action=action,space=space_text,
                          cell_counts=cell_counts,suggested_cells=suggested_cells,
@@ -2174,7 +2169,9 @@ class Calculator:
                     accepted_marks=active_marks,accepted_clue_facts=list(s.stats.values()),
                     normalized_offers=offers,clue_quotes=quotes,purchase_history=[(*key,cid) for key,cid in self.purchase_history.items()],
                     reference_interval=state.reference,reference_mass_pct=reference_mass,
+                    rejected_reference=s.rejected_reference,reference_recovery=s.reference_recovery,
                     highest_grade_conflict=grade_conflict,limits=limits,interval=interval,
+                    raw_interval=interval,calibrated=False,
                     red_signal=red_signal,requested_red=requested,manual_red=selected,
                     red_condition_applied=applied,auto_zero=False,manual_cells=manual_cells,
                     cells_applied=cells_applied,packing_footprint=packing_footprint(logged_state),
@@ -2182,7 +2179,8 @@ class Calculator:
                                 failed=result.failed,infeasible=result.infeasible,
                                 default_overruled=result.default_overruled,attempts=result.attempts,
                                 stop=result.stop,reproducible=result.reproducible,layout_ess=result.layout_ess,
-                                mean_standard_error=result.mcse,seeds=SAMPLER_SEEDS) if result else None,
+                                rejected=dict(result.rejected),temper=result.temper,warning=result.warning,
+                                rough_mean=result.rough_mean,mean_standard_error=result.mcse,seeds=SAMPLER_SEEDS) if result else None,
                     displayed_preview=used_preview,
                     selection_active=selection_active,selection_requested=experimental,
                     selection_facts=[fact for fact in solver_state.facts if fact not in forecast_state.facts],
@@ -2190,6 +2188,8 @@ class Calculator:
                     sampling_state=(solver_observed if result and result.default_overruled else solver_state)
                                    if result else prior_state if prior else None,
                     method='reference' if reference_only else 'preview' if used_preview else
+                           'grouped' if grouped else
+                           'quick' if quick is not None and not distribution and not pairs and caption!='已读线索冲突' else
                            'weighted' if logged_distribution and logged_distribution.reliability_pct is not None else
                            'exact' if caption=='线索已确定' else 'conflict' if caption=='已读线索冲突' else 'bounds'),
                     logged_distribution,logged_samples)
