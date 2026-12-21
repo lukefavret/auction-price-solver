@@ -50,4 +50,11 @@ with open(out, 'a') as fo:
             dc = res['dark_components']
             rec.update(ev=res['ev_total'], p10=dc['p10'], p50=dc['p50'], p90=dc['p90'], caption=dc['caption'], source=dc['reliability_source'],
                        ess=dc['ess'], max_bid=res['max_bid'], eff_round=res.get('eff_round'))
+        # The pinned adapter reads only distribution and misses the overlay's
+        # rough grouped mean. Preserve its historical ev and quote unchanged.
+        if backend == 'luke' and res and len(ece._SOLVE_CACHE) == 1:
+            search = next(iter(ece._SOLVE_CACHE.values()))
+            rough = getattr(search, 'rough_mean', None)
+            if search.distribution is None and rough is not None:
+                rec['rough_mean'] = int(rough)
         fo.write(json.dumps(rec, ensure_ascii=False) + '\n'); fo.flush()

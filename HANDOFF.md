@@ -1,3 +1,52 @@
+# Solver integration review, 2026-12-21
+
+Start here. Older handoffs below describe the individual branches at their original revisions. Their open items and code references may have changed.
+
+## Integrated work
+
+The base is `integration/evidence-ui` at `e93285c`. The integration commit `9050e3d` combines #4 (`7a7c901`), #6 (`9e2cdb0`, includes #5 at `70c281b`) and #7 (`83070ba`). Only this handoff needed a manual merge. Commit `d02fd8b` fixes F9. The built-in banks, bidding margins and historical results are unchanged. Fitted intervals remain offline only.
+
+## Payout and bidding
+
+- For each eligible loser, use `floor(max(0, winning_bid - box_value) / 4)`. Clue ceilings, clue ranking and final quotes share the same calculation. Apply rounding per outcome before averaging. The model still assumes eligibility whenever we lose.
+- All 27 winner nets reconcile. Of 12 overpayments, 11 have all three loser nets. The 144300 and 143144 receipts support shares of 114,350 and 109,037. Three other seats have unexplained nets. Get bid participation and itemized spending before inferring an eligibility rule.
+- In the two-outcome test with an 80,000 threshold, a perfect clue turns a loss of 80,000 into a share of 20,000 half the time. The strictly profitable ceiling rises from 39,900 to 49,900. In the turn-two empty Tycoon fixture for clue 16001 with a 5M wallet, it rises from 235,600 to 247,900. These are model outputs, not measured profits.
+- The F1 test still expects a bid of 4.6M on a known 4.7M box after 160k in costs. The current cap blocks it. Decide separately whether a smaller loss should be preferred over passing. The payout correction does not change that policy.
+
+## Verification
+
+Python 3.12 on Linux with Xvfb, NumPy 2.5.5, HiGHS 1.16.1, OpenCV headless 5.1.0.95, ONNX Runtime 1.32.0 and tesserocr 2.13.0. The suite ran 102 tests, including the Tk window test. There were 101 passes, one expected failure (F1) and no skips.
+
+- Both [pinned regression checks](docs/improvement-plan/BENCHMARK.md) passed on the 69 original labels. All 138 live/bank rows matched across modes on estimates, methods, raw bounds and failures. All live forecasts returned estimates. The bank alone lacked support on seven. The 33 held-out live cases had 26.92% MAPE and 84.85% raw containment, including 21 rough estimates. Mean live time was 2.36 s on this split during concurrent replays. These checks preserve logged room labels, including the known mislabels, and two questionable snapshots. Use them to detect code drift.
+- Re-scoring the archived results with the pinned logs reproduced the [63-board Tycoon comparison](docs/improvement-plan/RECONCILIATION.md). The earlier fork scored 17.94% MAPE. The website returned 38 estimates, with 19.3% MAPE versus 19.5% for the earlier fork on that subset. All 144 parsed clues agreed with the settlements. This reuses the saved website runs.
+- Re-running the [settlement analysis](tools/settlement_dataset/README.md) confirmed the Rising Star discrepancy (median 2.76M versus 1.77M in the bank). Only ten boards across both rooms have independent art-only sums. Sixteen used the receipt to complete item recognition and one is partial. No original screenshots are tracked here.
+- For a separate fixed-work check, select the 63 filenames from `tools/solver_comparison/results/zzzcalc/boards.json`, set each in-memory log's `tier` to `vip` before calling `benchmark.real_state`, then run `benchmark.forecast(state, 'live')`. All 63 returned estimates, with MAPE 21.79%, median absolute percentage error 16.93% and bias +6.28%. Only 19 returned sampled intervals (15 hits). The other 32 grouped and 12 quick estimates have no probability claim. The historical comparison uses a different adapter and time budget.
+
+## Timed Tycoon comparison
+
+[Paired board results](tools/solver_comparison/results/integration_tycoon.csv) and [protocol](tools/solver_comparison/README.md#integration-check-2026-12-21). Four workers ran the 63 clean boards with an eight-second budget. These are offline adapter measurements.
+
+| Revision | MAPE | Median absolute percentage error | Mean time | Interval hits / issued |
+| --- | ---: | ---: | ---: | ---: |
+| Base | 20.91% | 16.93% | 5.10 s | 29 / 51 |
+| Integrated | 22.42% | 17.08% | 5.16 s | 14 / 21 |
+
+The paired difference was +1.51 percentage points (95% bootstrap interval −2.11 to +5.17, 10,000 resamples of boards, seed 6). The interval excludes neither improvement nor worsening and does not measure run-to-run timing variance. The base counted 24 grouped distributions. The integrated solver withheld probabilities on 30 grouped and 12 quick estimates. Coverage on the smaller subset cannot show better calibration.
+
+The external adapter skips grouped means when probabilities are withheld. Scoring its unchanged output gives 23.48% MAPE in this run. The integrated row uses the separately logged grouped means where available, mirroring the overlay. Review 143613 (sample overestimate), 202755 and 164046 (timed and fixed-work paths disagree) before promoting this build. No gain in accuracy or profit has been demonstrated.
+
+## Remaining checks
+
+1. Verify Windows capture, English OCR and HDR during live play. Include four-frame recovery from an overstated reference low, a room change and a rough estimate without hit probabilities.
+2. Record the last bidding frame, settlement, actual bids and personal spending together. Check eligibility on seats that abstain. Obtain more independent Rising Star labels before adjusting priors.
+3. Investigate sparse evidence and fallback frequency. The archived synthetic Tycoon comparison still shows 55.3% MAPE for sparse boards. Repeat the timed check before drawing conclusions about small changes. Verify net profits on observed bid sequences before tuning policy.
+
+---
+
+# Historical branch notes
+
+The following sections preserve the original state of each branch, including earlier conclusions superseded above.
+
 # Handoff: settlement dataset from screenshots (first Rising Star data)
 
 **Describes:** branch `claude/project-thread-46iy12` at commit **`e7e7468`**, the parent of the commit that updates this file. That commit adds only `tools/settlement_dataset/`. **No app code changed** since `23d7da9`.
@@ -22,7 +71,7 @@ If that prints any commit, things have changed since this was written. If `e7e74
 1. **Rising Star prior.** Real boxes are worth more than `calculator-50000.npz` expects: median 2.76M against 1.77M, PIT 0.69. They occupy about 103 cells against 60 in the bank. Z is rare (2 of 14 boards, never 2), while the bank has Z on 50% of boards. The `ROOMS[50000]` clamps (S 2–10, Z 0–1) contain every board. Feeds PLAN P1.2; keep Z tight in Rising Star.
 2. **Tycoon prior.** PIT is 0.87 here and 0.76 on the Wuwang logs. The bank is too low there as well.
 3. **No board exceeds `USUAL_TOP`** (8M and 12M) in this sample.
-4. **F9 is answered by the receipts.** Each losing seat gets floor(0.25 × (winning bid − box value)), not split. Its displayed net also subtracts its own entry fee and clue spend. 3 of 33 loser slots got nothing, for a reason the screen does not show. `clue_value.final_payoff` subtracts one bid step before taking 25%, and the receipts contradict that. Fix it (with a test) before unblocking F1.
+4. **F9 is answered by the receipts.** Each losing seat gets floor(0.25 × (winning bid − box value)), not split. Its displayed net also subtracts its own entry fee and clue spend. Three of 33 loser nets have uncertain eligibility. `clue_value.final_payoff` subtracts one bid step before taking 25%, and the receipts contradict that. Fix it (with a test) before unblocking F1.
 5. The solver benchmark cannot run on settlement screens, which lack the pre-final-bid state. Capture final-auction screens to benchmark Rising Star.
 
 ## Do not do
@@ -32,7 +81,7 @@ If that prints any commit, things have changed since this was written. If `e7e74
 
 ---
 
-# Handoff: zzzauctioncalc.com comparison (latest)
+# Handoff: zzzauctioncalc.com comparison
 
 **Describes:** branch `claude/project-thread-is8q1c` at commit **`70c281b`** (the tip of `claude/project-thread-0iwh3b`, PR 5), the parent of the commit that adds this section. Research only: it adds `tools/solver_comparison/zzzcalc/` and `tools/solver_comparison/results/zzzcalc/`. No app code changed. The older handoff below still describes the rest of the branch.
 

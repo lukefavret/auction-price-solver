@@ -72,3 +72,11 @@ INPUTS=$I python -I $T/reconcile.py
 - Some fallback paths are time-bounded, so results vary with CPU load. The published runs used an 8 s budget with 4 jobs on 4 cores.
 - The data covers one player over two days. All clean boards are Tycoon (500,000 bid step and 6,000 shop clues), despite the `mid` label. Luke confirmed that Rising Star's step is not +500,000. There is no New Money data.
 - Board 173619 is excluded: its settlement record contradicts its own pre-auction board. Board 162126 is excluded: it was captured in round 3, not at the final bid.
+
+## Integration check (2026-12-21)
+
+`results/integration_tycoon.csv` pairs the 63 files in `results/zzzcalc/boards.json`. Use the pinned input checkout and `TIER=vip`. For the timed columns, run this version of `bench.py luke` with the fork path pointing first at `e93285c` (base), then at `d02fd8b` (integrated). Pass only those filenames, with full paths. Use a fresh output path per worker. We split the sorted paths round-robin across four workers, one BLAS thread each, with an eight-second search budget. Machine load affects timed outputs.
+
+- `base_ev` is the original estimate. `adapter_ev` is the new estimate as seen by the pinned external adapter. That adapter only consumes distributions, so it misses grouped point estimates. The added optional `rough_mean` field records the actual grouped result from the single cached search for that board. `integrated_ev` uses that value when available and falls back to `adapter_ev` otherwise. This approximates the overlay's point selection. The adapter's own bid output still uses its original inputs.
+- `*_s` measures wall time in seconds. `*_lo` and `*_hi` record endpoints only for distribution outputs. Empty fields indicate no probability interval. For the base, a grouped distribution counted toward coverage under the earlier protocol. The new solver explicitly withholds probabilities for that case. Report the denominator with each coverage figure.
+- `fixed_*` uses the integrated fixed-work replay described in the top section of `HANDOFF.md`. It runs without a wall-clock deadline. These estimates are separate from the timed adapter comparison.
